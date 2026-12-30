@@ -1,6 +1,6 @@
 """Armed campaign fights, using ordinary mGBA controller input only.
 
-Run python3 test_intent.py [rail|hideout|scanner|parry|interrupt]. The ordinary
+Run python3 test_intent.py [rail|hideout|scanner|parry|interrupt|blades|lens]. The ordinary
 routes tap A just once per command and wait for all rolling HP to settle.
 """
 from pathlib import Path
@@ -27,8 +27,7 @@ def until(condition, frames=260, key=''):
 
 
 def enter_battle(scene):
-    count = {RAIL: 10, HIDEOUT: 7, REACH: 4}[scene]
-    play('80 ' + '4:L 12 ' * count + '4:A 26')
+    play('80 ' + title_path(scene) + '4:A 26')
     assert val('room') == scene and flag('rehearsal') and flag('armed')
     if scene == HIDEOUT:
         assert mode() == TALK and val('idx') == 143
@@ -56,7 +55,8 @@ def attack():
     frame('A')
     until(lambda: mode() == RHYTHM, 12)
     until(lambda: mode() == RESULT, 80)
-    assert val('hits') == 1 and val('damage') == 9
+    expected = {RAIL: 9, HIDEOUT: 11, REACH: 8}[val('room')]
+    assert val('hits') == 1 and val('damage') == expected
 
 
 def settle(health):
@@ -108,6 +108,37 @@ def parry():
     print('PASS tapped and held guard, forced recovery')
 
 
+def blades():
+    # The charged rotor is especially vulnerable at close range. It only
+    # takes two timed taps to knock a Manhack off course.
+    enter_battle(HIDEOUT)
+    until(lambda: val('pulseTick') % 24 == 0, 65)
+    play('1:A 29 ' * 2)
+    until(lambda: mode() == RESULT, 100)
+    assert val('hits') == 2 and val('damage') > 11
+    assert flag('interrupted') and not flag('guardWindow') and not val('stun')
+    settle(48)
+    attack()
+    assert not val('stun') and not flag('guardWindow')
+    settle(48)
+    print('PASS two-hit Manhack interrupt and recovery')
+
+
+def lens():
+    # A round can break the whole lens while the scanner is focusing.
+    enter_battle(REACH)
+    before = val('ammo')
+    play('4:d 14')
+    assert val('selected') == 1 and before > 0
+    frame('A')
+    until(lambda: mode() == RESULT, 70)
+    assert val('damage') == 24 and flag('win') and not val('foe')
+    assert val('ammo') == before - 1 and val('target') == 48
+    until(lambda: mode() == FIELD, 410)
+    assert val('found') & 32  # clear sky, no repeated patrol
+    print('PASS one-shot scanner lens and patrol removal')
+
+
 def interrupt():
     enter_battle(RAIL)
     until(lambda: val('pulseTick') % 24 == 0, 65)
@@ -126,7 +157,8 @@ def interrupt():
 if __name__ == '__main__':
     harness()
     routes = {'rail': lambda: ordinary(RAIL), 'hideout': lambda: ordinary(HIDEOUT),
-              'scanner': lambda: ordinary(REACH), 'parry': parry, 'interrupt': interrupt}
+              'scanner': lambda: ordinary(REACH), 'parry': parry, 'interrupt': interrupt,
+              'blades': blades, 'lens': lens}
     for i, name in enumerate(routes if case == 'all' else [case]):
         if i:
             emu.L.retro_reset()

@@ -1,0 +1,30 @@
+N|A shell went through the floor. A note on the railing says, "Two blue drums in the basket. The ramp will float."
+N|There's a lunch pail under the stairs. Someone wrapped the rounds in a napkin.
+I|Three rounds. Suit power restored.
+N|An oily thumbprint marks the middle of the ramp, directly east.
+N|One drum bobs in the basket. Still a little low.
+N|The ramp lifts clear of the water. The arrows point east.
+P|Control, I have a suspect at the gate. He's carrying a crowbar.
+N|The padlock's gone. The release cable is cut, too. A red drum hangs above the hinges.
+N|A single pistol shot should do it. Use R at the padlock.
+N|The drum drops. The blast tears the gate off its rails!
+L|See that little shed on the south bank? Get the boat inside before the chopper sees you.
+I|Recovered a focus coil. Mounted attacks gain four damage.
+T|You're Freeman! Park it here. Eli's just beyond the dam, but there's a hunter-chopper in the way.
+V|We have found a better place for its gun.
+T|That used to hang off one of those things. I've always liked a little irony in a firefight.
+I|Pulse gun connected. Hold R on the water to clear mines. Suit recharged.
+N|A faint purr comes over the radio. The radio isn't plugged in.
+I|Salvaged hull plates. Four less damage per hit in the basin.
+R|Doc, those mines are still live in the bomb bay. Try hitting them before they drop.
+R|The sky's clear. There's a control room on the north side of the dam.
+N|The blades start to turn. A heavy chain rattles below the floor.
+N|The downstream gate is open. The last stretch of water is perfectly still.
+A|Gordon? I can hear the boat! Bring it in by the old power station. Dad's waiting.
+N|A clean rectangle in the dust. Nothing else here.
+T|The gun will handle the mines. Bank away from gunfire, then make your next burst count.
+N|Two blue drums under the lip. The ramp holds steady.
+N|The officer's log is open at today's date. No one signed out.
+N|The map has a drawing of a little boat. Someone gave it teeth.
+N|The cat turns over. It has decided you're all right.
+R|There's a gun crew south of here. Look for a green shed and a hanging tyre.

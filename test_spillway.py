@@ -75,7 +75,7 @@ def chart():
 
 
 def start():
-    play('80 ' + '4:L 12 ' * 4 + '4:A 26')
+    play('80 ' + title_path(REACH) + '4:A 26')
     at(1, 8)
     inventory(VISITED, 3)
 

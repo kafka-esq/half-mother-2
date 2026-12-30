@@ -32,7 +32,12 @@ def capture():
             continue
         name=cmd[1:]
         seen.add(name)
-        assert val('room')==RIVER and flag('rehearsal') and not flag('hasSave')
+        assert flag('rehearsal') and not flag('hasSave')
+        if name=='rrBarn':
+            assert val('room')==HAZARD and mode()==FIELD and point('pip')==(7,8)
+            assert val('ammo')==5 and val('hp')==48
+            continue
+        assert val('room')==RIVER
         if name in expected:assert val('shore')==expected[name],(name,val('shore'))
         if name in pages:assert mode()==TALK and val('idx')==pages[name],(name,mode(),val('idx'))
         if name=='rrMap':
@@ -44,12 +49,11 @@ def capture():
         if name=='rrPass':assert position()[0]>1000 and val('found')&LOCK
         if name=='rrDoneMap':assert flag('chart') and val('found')==LOCK|BEACONS|WEST
         if name=='rrEnd':assert position()==(1453,189) and val('hp')==48 and val('ammo')==5
-        if name=='rrTitle':assert mode()==7
-    assert seen.issuperset(set(expected)|set(pages)|{'rrMap','rrBump','rrPass','rrDoneMap','rrTitle'})
-    print('PASS chart freeze, ram, pier, lock, all beacons, mooring and end screen')
+    assert seen.issuperset(set(expected)|set(pages)|{'rrMap','rrBump','rrPass','rrDoneMap','rrBarn'})
+    print('PASS chart freeze, ram, pier, lock, all beacons, mooring and Station 7 arrival')
 
 def short():
-    play('80 '+'4:L 13 '*3+'4:A 34')
+    play('80 '+title_path(RIVER,13)+'4:A 34')
     assert val('room')==RIVER
     play('4:b 56')
     assert flag('anchored') and position()==(80,232)
@@ -89,6 +93,8 @@ def short():
     steer(1,238)
     until(lambda:mode()==TALK,'r')
     assert val('idx')==185 and not val('found')&BEACONS
+    play('4:A 40')
+    assert val('room')==HAZARD and mode()==FIELD and point('pip')==(7,8)
     print('PASS parking, closed lock hint, east pier, single-use tin and no-beacon finish')
 
 if case in ('all','capture'):capture()

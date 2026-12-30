@@ -2,6 +2,12 @@
 
 Each link downloads a continuous mGBA recording with game audio, using a 4× integer enlargement of the 240 × 160 display. On a GitHub file page, use **Download raw file** if there is no player.
 
+## 0.10
+
+| Video | Time | What to watch for |
+| --- | --- | --- |
+| [Water Hazard](0.10/Water-Hazard-0.10-4x.mp4?raw=1) | 2:49 | Float the ramp, breach the gate, visit both optional stops, fit the gun and take down the helicopter without a scratch. |
+
 ## 0.9
 
 | Video | Time | What to watch for |

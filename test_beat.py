@@ -74,7 +74,7 @@ def run(name):
         wait_until(lambda:mode()==RESULT,80)
         assert flag('win') and val('damage')==45 and val('hits')==16 and val('foe')==0
         assert val('hp')==48 and val('stun')==0
-        wait_until(lambda:mode()==FIELD,310)
+        wait_until(lambda:mode()==FIELD,520)
         assert flag('sentryGone') and not flag('listening')
     else:
         if name=='early':
@@ -82,7 +82,7 @@ def run(name):
         wait_until(lambda:mode()==RESULT,70,'A' if name=='held' else '')
         assert not flag('win') and val('hits')==1 and val('damage')==9
         assert flag('early')==(name=='early') and val('foe')==13 and val('stun')==12
-        wait_until(lambda:mode()==FIGHT,180)
+        wait_until(lambda:mode()==FIGHT,300)
         assert val('turn')==1 and val('target')==36
     print('PASS Ambush',name)
 

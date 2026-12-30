@@ -29,6 +29,7 @@ def vl(n):
  return bytes(b)
 def midi(name):
  data=b'\0\xff\x51\x03'+round(60000000/bpm).to_bytes(3,'big')+bytes([0,192,89,0,193,10,0,194,38]);prev=0
+ if name=='squall':data+=bytes([0,198,62]) # synthetic brass on channel 7
  for t,c,m,v in sorted(events):
   z=round(t*bpm*8);data+=vl(z-prev)+bytes([c,m,v]);prev=z
  data+=b'\0\xff\x2f\0'
@@ -40,7 +41,7 @@ def score(name,vol):
  # All cues draw on the same small set of patches. mmutil shares identical samples.
  speed=3
  rowtime=2.5*speed/bpm
- rows={'arrival':256,'pursuit':256,'impeller':256,'downstream':256,'suit':94}[name]
+ rows={'arrival':256,'pursuit':256,'impeller':256,'downstream':256,'squall':256,'suit':94}[name]
  # 168 whole cycles, with two other oscillators exactly one cycle detuned.
  f=440*2**((48-69)/12)
  length=round(R*168/f)
@@ -58,10 +59,19 @@ def score(name,vol):
           patch('Kick',s(tau*(49*x-1.7*np.exp(-40*x)))*np.exp(-x*12),60),
           patch('Snare',(noise0*.73+s(tau*179*x)*.4)*np.exp(-x*20),60),
           patch('Hat',np.diff(noise0,prepend=0)*np.exp(-x*58),60)]
- ids=sorted(set(q[4] for q in sequence));notes=[];count=[0]*6
+ if name=='squall':
+  # A detuned pair of short horn stabs. The bite closes down to a hollow
+  # fifth harmonic, leaving space for the next drum and the input chime.
+  x=tm(.46);z=tau*(220*x-.12*np.exp(-x*55))
+  air=np.exp(-x*13)
+  reed=s(z+.71*air*s(2*z))+.64*s(z*1.007)+.31*s(2*z)+.13*s(5*z)
+  horn=np.tanh(reed*(.85+air))*np.minimum(1,x*165)*np.exp(-x*6)*np.minimum(1,(.46-x)*16)
+  samples.append(patch('Horn',horn,57))
+ ids=sorted(set(q[4] for q in sequence));notes=[];count=[0]*len(samples)
  for t,m,d,g,i in sequence:
   row=round(t/rowtime)
   if name=='arrival':lane=count[i]%4 if i==0 else 4+count[i]%2
+  elif name=='squall':lane={1:4,6:5}.get(i,i-2)
   elif name in ('pursuit','impeller','downstream'):lane=4+count[i]%2 if i==1 else i-2
   else:lane=count[i]%3 if i==0 else 3+count[i]%3 if i==1 else 4 if i==2 else 5
   count[i]+=1
@@ -70,7 +80,7 @@ def score(name,vol):
    time=np.arange(min(rows-row,round(d/rowtime)+1))*rowtime
    length=min(d,(rows-row-1)*rowtime)
    levels=g*(270 if name=="arrival" else 225)*vol/.5*np.minimum((time+.025)/.48,1)*np.exp(-.25*time)*np.clip((length-time)/.52,0,1)
-  elif i==2:
+  elif i in (2,6):
    time=np.arange(0,d+rowtime,rowtime)
    levels=levels*np.clip((d-time)*10,0,1)
   notes.append((row,lane,ids.index(i)+1,m,levels))
@@ -186,3 +196,44 @@ for bar,m in enumerate([36,43,41,38,36,39,41,43]):
  for off,v in [[(1,24),(5,31),(12,26)],[(3,19),(10,24)],[(0,28),(4,24),(11,31)],[(7,29),(13,24)]][bar%4]:
   tone((bar*16+off)*15/104,m+v,.59,.12,1)
 save('downstream',.51)
+
+# Squall. A stuttering low riff and two answering voices chase each other
+# around a very literal backbeat. One sixteenth = two rows at 120 BPM.
+# Keeping the main kick or snare on every quarter is part of combat timing.
+start(960,120)
+for bar,root in enumerate([40,40,34,33,40,36,41,35]):
+ beat=2*bar
+ def when(step):return beat+step/8
+ # The bass jumps an octave, ducks for the backbeat and comes back low.
+ riff=[
+  [(0,0,3),(3,12,1),(6,7,2),(8,0,2),(11,6,1),(12,7,1),(15,12,1)],
+  [(0,0,2),(2,7,1),(5,12,2),(8,0,3),(11,12,1),(14,7,1)],
+  [(0,0,3),(3,12,1),(6,7,1),(7,12,1),(8,0,3),(12,7,2),(15,-1,1)],
+  [(0,0,2),(3,12,1),(5,7,2),(8,0,3),(11,7,1),(14,12,1)]
+ ][bar%4]
+ if bar==7:riff=riff[:4]+[(11,12,1),(12,0,1),(13,2,1),(14,3,1),(15,4,1)]
+ for step,v,dur in riff:tone(when(step),root+v,dur/8,.23 if v else .305,2)
+ for i in range(4):drum(when(i*4),i%2,.35)
+ for i in [(6,11),(3,10),(7,14),(5,11)][bar%4]:drum(when(i),0,.20)
+ for i in ([10,13,15] if bar==7 else [7,14] if bar%2 else [9]):
+  drum(when(i),1,.16 if bar==7 else .092)
+ for i in range(16):
+  if i%2==0 or i in (3,11) or (bar%4==3 and i>12):
+   drum(when(i),2,[.102,.055,.136,.067][i%4])
+ # The two calls share an E-F-E turn. The second one climbs over a
+ # changing bass, then cuts out for the last half-bar of the turnaround.
+ calls=[
+  [(2,64,2),(5,65,1),(7,64,3),(13,58,2)],
+  [(2,59,3),(7,62,1),(10,59,2)],
+  [(2,65,2),(5,64,1),(7,62,3),(13,58,2)],
+  [(2,57,3),(6,60,1),(10,64,2),(14,63,1)],
+  [(2,64,2),(5,65,1),(7,64,3),(13,70,2)],
+  [(2,67,3),(7,63,1),(10,60,2)],
+  [(2,65,2),(5,67,1),(7,68,3),(13,65,2)],
+  [(0,66,3),(3,62,1),(6,59,2)]
+ ][bar]
+ for step,m,dur in calls:tone(when(step),m,dur/8,.175 if dur>1 else .145,6)
+ for step,m in [[(10,71),(15,70)],[(5,67),(12,64)],[(10,70),(15,65)],[(4,64),(12,67)],
+                [(10,71),(15,76)],[(5,70),(12,67)],[(10,72),(15,68)],[(3,69),(8,71)]][bar]:
+  tone(when(step),m,.52,.115,1)
+save('squall',.53)

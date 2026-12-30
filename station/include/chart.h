@@ -1,7 +1,7 @@
 #pragma once
 // Select opens a folded map. The simulation does not advance while reading.
 bool readingChart(){
- if(room!=Reach&&room!=River)return false;
+ if(room!=Reach&&room!=River&&room!=Hazard)return false;
  if(chart){
   if(keypad::select_pressed()||keypad::a_pressed()||keypad::b_pressed()||keypad::start_pressed()){
    chart=false;arrivalKey=heldDir();FX(closefx);
@@ -16,7 +16,9 @@ bool readingChart(){
 void pin(int x,int y,int c){
  rect(x-3,y-3,7,7,40);rect(x-2,y-2,5,5,c);pixel(x,y,119);
 }
+void hazardMap();
 void paintChart(){
+ if(room==Hazard){hazardMap();return;}
  panel(5,5,230,150,93);
  text(15,14,room==River?"CANAL CHART":"SPILLWAY",62);
  text(175,14,"~ Close",86);

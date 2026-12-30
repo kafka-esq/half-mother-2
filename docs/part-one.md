@@ -33,3 +33,17 @@ I sampled the uploaded `videoplayback_part01.mp4` through 2:13:59, checking the 
 | 1:55:00–2:12:30 | A saw blade hangs in the gun’s grip. Electric fences, wall switches and blood-streaked passages give way to raised walkways and rooftops. | Show a trap operating from a safe spot before asking the player to redirect it. Keep the switch and its effect visible together. |
 
 **Final minute, 2:13:00–2:13:59.** Father Grigori calls from a lit balcony across a gap between shotgun reports and the clack of the pump. The player reloads, climbs past a rusty ladder and reaches another roof. Health returns to 100. An enemy leaps over the roofline and a headcrab fills the foreground. The recording cuts off mid-fight beside a metal railing, still in Ravenholm.
+
+## Water Hazard · Part 1 continuation
+
+Sampled from the supplied recording at the following approximate times. The chapter is condensed in [the Water Hazard build](water-hazard.md).
+
+| Footage | Observation | Adaptation |
+| --- | --- | --- |
+| 52:00–54:47 | Airboat approaches the barn. A blue drum fills the frame. Concrete and wreckage close off the water. | Note under a shell, floating basket and momentum over a raised ramp |
+| 56:10–1:10:00 | Dim checkpoint interiors alternate with sunlit containers, fences and gunfire. The player returns to the boat. | Officer duel, dropped ammunition, suspended drum and a gate breach |
+| 1:12:46–1:18:20 | The hunter crosses overhead. Open sky gives way to dark spaces, then broad banks. | Moving shadow, strafe warning, cover inside the lookout |
+| 1:19:43–1:21:13 | The crew meets Gordon, and the weapon is visible on the boat after departure. | An illuminated workshop, Vortigaunt arc, empty gun stand and four mounted hull views |
+| 1:24:00–1:28:13 | Sloping concrete, a chimney and rusted ship sides. | A grounded trawler with armour, a radio and a sleeping cat |
+| 1:29:33–1:31:00 | Orange sky and the helicopter above the open basin. Around 1:29:55, rapid gun reports cut across the lower rotor sound, punctuated by blasts. | A separate battle cue, spaced tracer bursts, mine explosions, crash and a quiet return to the field |
+| 1:33:43–1:34:05 | Industrial controls near the dam. | Open the outlet and leave for the power plant. |

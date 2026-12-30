@@ -1,7 +1,7 @@
 #pragma once
 #include <maxmod.h>
 #include "sound_battle.h"
-#include "intent.h"
+#include "matchup.h"
 // Sampling the controller here gives a single-frame tap a timestamp even if
 // the CPU is still drawing. Maxmod calls this before advancing the mixer.
 volatile int pulseTick,edgeTicks[8],writeHead;
@@ -27,15 +27,17 @@ enemy_intent::Kind enemyKind;
 enemy_intent::Move enemyMove;
 bool guarded,interrupted;
 int impactAge(){return enemy_intent::contact(enemyMove);}
+#include "hunt.h"
+void hazardReturn();
 void trialReturn();
 void kanalReturn();
 void fight(bool cop,bool saw=false,bool surpriseAttack=false){
- patrol=cop;blade=saw;ran=win=shooting=false;
- foe=base=saw?36:cop?34:24;target=hp;turn=hits=damage=stun=encounter=0;
- if(!armed){mode=INTERLUDE;FX(wash);return;}
- guardWindow=false;guardReady=false;guarded=interrupted=false;
+ hunterFight=false;patrol=cop;blade=saw;ran=win=shooting=false;
  using enemy_intent::Kind;
  enemyKind=saw?Kind::Manhack:cop?Kind::Officer:Kind::Scanner;
+ foe=base=matchup::file(enemyKind).hp;target=hp;turn=hits=damage=stun=encounter=0;
+ if(!armed){mode=INTERLUDE;FX(wash);return;}
+ guardWindow=false;guardReady=false;guarded=interrupted=false;
  enemyMove=enemy_intent::first(enemyKind,surpriseAttack);
  if(saw){BED(impeller);}else{BED(pursuit);}selected=0;mode=FIGHT;
  note=enemy_intent::forecast(enemyMove);
@@ -44,6 +46,7 @@ void fight(bool cop,bool saw=false,bool surpriseAttack=false){
 void leaveFight(){
  listening=false;guardWindow=false;
  if(room==escape::Arena){BED(air);trialReturn();}
+ else if(room==escape::Hazard)hazardReturn();
  else if(room>=escape::Rail&&room<=escape::Reach)kanalReturn();
  else{
   if(room==1||room==4){SCORE(arrival);}else{BED(air);}
@@ -59,7 +62,7 @@ void resolve(){
  if(win){foe=0;note=blade?"The blades fly apart!":patrol?"The officer drops his baton!":"The scanner shorts out!";FX(hitfx);}
  else if(!enemy_intent::power(enemyMove)){
   note=enemy_intent::forecast(enemyMove);
- }else if(hits>=enemy_intent::interruptAt){
+ }else if(hits>=matchup::file(enemyKind).stability){
   interrupted=true;
   note="Combo! The attack is interrupted.";FX(ding);
  }else{
@@ -84,7 +87,7 @@ void enemyContact(){
 }
 void strikeNow(){
  ++hits;hitAge=0;hitTick=pulseTick;
- hitValue=shooting?19:sound_battle::strike(hits);
+ hitValue=hits==1?matchup::primary(matchup::file(enemyKind),shooting):sound_battle::strike(hits);
  damage+=hitValue;
  if(shooting){--ammo;FX(sidearm);}
  else if(hits==1)FX(barclang);
@@ -95,6 +98,7 @@ void strikeNow(){
  }
 }
 void combat(){
+ if(hunterFight){gunCombat();return;}
  if(mode==INTERLUDE){
   ++encounter;
   if(encounter==26){if(patrol)FX(rattle);else FX(cursorfx);}

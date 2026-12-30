@@ -13,3 +13,4 @@ done
 python3 test_intent.py
 python3 test_spillway.py
 python3 test_river.py
+python3 test_hazard.py

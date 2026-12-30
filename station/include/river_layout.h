@@ -47,7 +47,7 @@ struct Hull{
  int y()const{return v/4;}
  int speed()const{return mag(dx)>mag(dy)?mag(dx):mag(dy);}
  void stop(){dx=dy=0;}
- void run(int a,int b,bool fast,bool open){
+ template<class Can> void glide(int a,int b,bool fast,Can can){
   int limit=fast?22:14;
   if(a&&b)limit=fast?16:10;
   dx=axis(dx,limit*a);dy=axis(dy,limit*b);
@@ -55,11 +55,12 @@ struct Hull{
   else if(b&&!a)look=b>0?0:1;
   else if(a&&b&&look!=(a>0?2:3)&&look!=(b>0?0:1))look=a>0?2:3;
   int next=u+dx;
-  if(pass(next/4,y(),open))u=next;
+  if(can(next/4,y()))u=next;
   else {dx=0;if(b)look=b>0?0:1;}
   next=v+dy;
-  if(pass(x(),next/4,open))v=next;
+  if(can(x(),next/4))v=next;
   else{dy=0;if(a)look=a>0?2:3;}
  }
+ void run(int a,int b,bool fast,bool open){glide(a,b,fast,[open](int x,int y){return pass(x,y,open);});}
 };
 }

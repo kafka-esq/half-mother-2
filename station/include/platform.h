@@ -53,11 +53,24 @@ void stationTime(){
   if(distanceI(pip.x*16+8-pos)<38&&distanceI(pip.y*16+16-y)<38){flightTime=1;birdX=pos;birdY=y;break;}
  }
 }
+// Darken the actual surface in its local ramp. A soft outside step and
+// short core preserve the seams of the floor and the colour of the water.
+void shadePixel(int x,int y,int level){
+ if(unsigned(x)>=240||unsigned(y)>=160)return;
+ int c=(screen[120*y+x/2]>>(8*(x&1)))&255;
+ if(c>=40&&c<128)pixel(x,y,(c&~7)+clampI((c&7)-level,7));
+ else if(c<40)pixel(x,y,49);
+}
+void footShade(int x,int y){
+ constexpr int width[]={4,7,8,7,4};
+ for(int j=0;j<5;j++)for(int i=-width[j];i<width[j];i++)
+  shadePixel(x+i+1,y-4+j,int(j>=1&&j<=3&&i>=-5&&i<4)+1);
+}
 void finishWorld(){
  // Ground paint is complete before any opaque body, gear or upright prop.
  for(int i=0;i<numPeople;i++){
   auto u=people[i];int foot=u.y+u.h;
-  if((u.h==28&&u.w!=24)||(u.h==24&&u.w==16))clipped({u.x+u.w/2-8,foot-4,0,16,4,groundContact});
+  if((u.h==28&&u.w!=24)||(u.h==24&&u.w==16)||u.image==kkVort||u.image==kkVort+1024||u.image==kkVort+2048)footShade(u.x+u.w/2,foot);
   else if(u.h==76)clipped({u.x,foot-8,0,24,8,postContact});
   else if((u.h==12||u.h==16)&&u.depth==foot)clipped({u.x+2,foot-4,0,12,4,smallContact});
  }

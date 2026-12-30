@@ -16,7 +16,7 @@ def check(scene,state,idx=None):
     if scene<16 and scene!=15:assert not flag('hasPistol')
     print('checked',scene,state,val('idx'),point('pip'),val('ammo'),val('hp'),flush=True)
 def boot(scene):
-    play('80 '+'4:L 12 '*(25-scene)+'4:A 24')
+    play('80 '+title_path(scene)+'4:A 24')
 def resume():
     assert not flag('rehearsal') and flag('hasSave')
     saved=save_bytes()
@@ -48,11 +48,12 @@ def campaign():
     check(15,1)
     assert not flag('hasPistol')
     run(seq.split('!canalTrain')[1].split('!canalPistol')[0])
+    wait_state(TALK,300)
     check(15,2,134)
     assert val('hits')==16 and val('damage')==45 and val('ammo')==3
-    run(seq.split('!canalPistol')[1].split('!canalTunnel')[0])
+    run(seq.split('!canalPistol')[1].split('!canalReach')[0])
     check(21,1)
-    play("41:d 19 451:r 22 40:u 19 4:r 26")
+    run(seq.split('!canalReach')[1].split('!canalTunnel')[0])
     check(17,1)
     assert val('hp')==48 and val('ammo')==3
     run(seq.split('!canalTunnel')[1].split('!canalHome')[0])
@@ -63,10 +64,18 @@ def campaign():
     assert val('ammo')==2 and flag('hasPistol')
     # A reboot shifts the LCD phase. Synchronize the conversation to
     # the actual end of battle instead of racing the next button press.
-    run(seq.split('!canalHome')[1].split('!canalShot2')[0])
-    for _ in range(440):
-        if mode()==TALK:break
-        frame()
+    run(seq.split('!canalHome')[1].split('!canalShot ')[0])
+    wait_state(FIGHT,330)
+    assert val('foe')==28 and val('ammo')==1 and val('selected')==1
+    play('4:A 18')
+    # The two cartridges only chip the Manhack. Once empty, the cursor
+    # must return to the crowbar. Two single strikes finish the fight.
+    for remaining in (20,9):
+        wait_state(FIGHT,340)
+        assert val('selected')==0 and not val('ammo')
+        assert val('foe')==remaining
+        play('4:A 18')
+    wait_state(TALK,580)
     check(18,TALK,146)
     play('12')
     run(seq.split('!canalThanks')[1].split('!canalPump')[0])
@@ -84,17 +93,83 @@ def campaign():
     resume()
     check(22,1)
     # Start from the launch again after a real SRAM reload. Finish all
-    # beacons, moor and check that progress survives the end card.
+    # beacons, moor and check that progress survives entry to Station 7.
     controls=take('river09').split('+film09')[1]
     run(controls.split('!rrThree')[0])
     check(22,TALK,184)
-    run(controls.split('!rrThree')[1])
-    check(22,7,185)
+    run(controls.split('!rrThree')[1].split('!rrEnd')[0])
+    check(22,TALK,185)
+    run(controls.split('!rrEnd')[1])
+    check(HAZARD,FIELD)
+    assert point('pip')==(7,8)
     assert val('ammo')==2 and val('hp')==48
     bits=val('found')
     resume()
-    check(22,1)
+    check(HAZARD,FIELD)
+    assert point('pip')==(7,8)
     assert val('found')==bits and val('ammo')==2 and val('hp')==48
+    # Stay on the same save through the two floats. Reset the core and
+    # make sure they stay in the basket on return to the pontoon.
+    tape=take('take10').split('+film10')[1]
+    run(tape.split('!wTwo')[0])
+    check(HAZARD,TALK,198)
+    resume()
+    check(HAZARD,FIELD)
+    assert val('shore')==1 and val('found')&3==3
+    run('4:d 42 '+tape.split('!wRide')[1].split('!wCop')[0])
+    check(HAZARD,FIGHT)
+    assert val('ammo')==2
+    # Spend both cartridges. The officer drops one for the gate.
+    play('6:r 32 4:A 19')
+    wait_state(FIGHT,400)
+    play('4:A 19')
+    wait_state(FIGHT,400)
+    assert val('selected')==0 and val('foe')==2 and val('ammo')==0
+    play('4:A 19')
+    wait_state(FIELD,600)
+    assert val('ammo')==1
+    run('31 '+tape.split('!wPost')[1].split('!wLeave')[0])
+    check(HAZARD,FIELD)
+    assert val('ammo')==0 and val('found')&15==15
+    # Skip the lookout and drive straight from the open checkpoint to
+    # the workshop. Skip the wreck too. Clear the mines and fight with
+    # base equipment and a single repeated command.
+    def steer(test,key):
+        for _ in range(450):
+            if test():break
+            frame(key)
+        assert test(),(key,mode(),val('boat')//4,val('boat',4)//4)
+        play('22')
+    steer(lambda:val('boat',4)//4>=224,'dA')
+    steer(lambda:val('boat')//4>=1325,'rA')
+    steer(lambda:val('boat',4)//4>=346,'dA')
+    steer(lambda:val('boat')//4>=1448,'rA')
+    run(tape.split('!wGarage')[1].split('!wArmed')[0])
+    check(HAZARD,TALK,208)
+    resume()
+    check(HAZARD,FIELD)
+    assert val('shore')==4 and val('found')&112==32
+    play('4:d 30')
+    steer(lambda:val('boat')//4>=1604,'rAR')
+    steer(lambda:val('boat',4)//4<=243,'uAR')
+    steer(lambda:mode()==TALK,'rAR')
+    check(HAZARD,TALK,211)
+    play('4:A 25')
+    for turn in range(6):
+        check(HAZARD,FIGHT)
+        assert flag('hunterFight') and not flag('plated') and not flag('boostCoil')
+        assert val('turn')==turn and val('selected')==0
+        play('5:A 15')
+        wait_state(FIGHT if turn<5 else FIELD,640)
+    wait_state(TALK,90)
+    check(HAZARD,TALK,212)
+    assert val('hp')==8
+    resume()
+    check(HAZARD,FIELD)
+    assert val('shore')==6 and val('found')&128
+    run(tape.split('!wDam 4:b')[1])
+    check(HAZARD,7,215)
+    assert val('found')&256
 def alternate():
     boot(17)
     # Walking and dashing cannot cross a live tongue. A barrel can be
@@ -119,7 +194,8 @@ def alternate():
         if val('pulseTick')%24==0:break
         frame()
     assert val('pulseTick')%24==0
-    play('2:A 28 '*16+'305')
+    play('2:A 28 '*16)
+    wait_state(TALK,540)
     check(18,2,146)
     assert val('ammo')==3 and val('hits')==16
 def dry():

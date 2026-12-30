@@ -8,6 +8,7 @@ import os
 import subprocess
 import sys
 import record as emu
+from room_keys import RAIL, HAZARD, ARENA, PRACTICE, title_path
 
 case=sys.argv[1]
 nm=os.environ.get('ARM_NM','arm-none-eabi-nm')
@@ -36,6 +37,14 @@ def play(script):
         for _ in range(int(count)):
             frame(buttons)
 
+def wait_state(expected,limit):
+    # Animation updates can span multiple display refreshes. Release all
+    # keys and wait for control to return, with a hard timeout.
+    for _ in range(limit):
+        if mode()==expected:return
+        frame()
+    assert mode()==expected,(expected,mode(),val('room'),val('idx'),val('delay'))
+
 def advance(count):
     return '4:A 10 '*count
 
@@ -47,7 +56,6 @@ def save_bytes():
     return c.string_at(emu.L.retro_get_memory_data(0),size)
 
 FIELD,TALK,FIGHT,RESULT,INTERLUDE=1,2,4,6,10
-RAIL,ARENA,PRACTICE=15,23,24
 
 def point(name,offset=0):
     return val(name,offset),val(name,offset+4)
@@ -125,12 +133,16 @@ def climb_puzzle(route):
 
 if case=='rooms':
     play('80')
-    pages=[1,3,8,1,0,1,1,1,0,0,0,0,0,2,1,0,3,0,1,0,1,0,0,0,0]
+    pages=[1,3,8,1,0,1,1,1,0,0,0,0,0,2,1,0,3,0,1,0,1,0,0,0,0,0]
     assert len(pages)==PRACTICE+1
     for j,count in enumerate(pages):
         play('4:R 15 4:A 30')
         assert flag('rehearsal') and val('room')==j,(j,val('room'),mode())
         assert flag('armed')==(j>=RAIL),(j,flag('armed'))
+        if j==HAZARD:
+            assert point('pip')==(7,8) and val('face')==1
+            assert flag('suited') and flag('hasPistol') and val('hp')==48
+            assert not val('found') and not flag('hasSave')
         if j==9:
             play('42 '+advance(3))
             assert val('room')==10 and val('idx')==83
@@ -275,7 +287,7 @@ elif case.startswith('trial'):
         assert mode()==FIGHT and val('selected')==1 and not flag('hasPistol')
         play('4:A 10')
         assert mode()==RESULT and flag('ran')
-        play('105')
+        wait_state(FIELD,225)
         assert mode()==FIELD and not flag('sentryGone') and val('hp')==48
     elif case=='trial_short':
         play('3:r 18 10:b 28')

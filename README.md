@@ -1,12 +1,14 @@
 # Half-Mother 2
 
-A work-in-progress Game Boy Advance RPG built with Butano. Build 0.9 runs from the opening through Point Insertion, A Red Letter Day, Route Kanal and a playable first stretch of Water Hazard. The demo ends at the Station 7 barn. This is an unofficial fan project.
+A work-in-progress Game Boy Advance RPG built with Butano. Build 0.10 runs from Point Insertion through the Water Hazard helicopter fight and the dam. Black Mesa East is the next chapter. This is an unofficial fan project.
 
-[Gameplay videos](videos/README.md) · [River Run and Spillway guide](docs/river-run.md)
+**Play the new section** — Tap L three times at the title and press A. Walk down to board the airboat. Select shows the chart and your current goal.
+
+[Water Hazard and combat guide](docs/water-hazard.md) · [Gameplay videos](videos/README.md) · [River Run and Spillway guide](docs/river-run.md)
 
 ## Play
 
-Open the compiled ROM in mGBA with integer scaling. The native picture is 240 × 160. The story saves at room entry and after discoveries. On the river, Continue returns to the launch with saved progress.
+Open the compiled ROM in mGBA with integer scaling. The native picture is 240 × 160. The story saves at room entry and after discoveries. Continue returns to the River Run launch or a Water Hazard landing with your saved progress.
 
 | Input | Action |
 | --- | --- |
@@ -20,11 +22,13 @@ Open the compiled ROM in mGBA with integer scaling. The native picture is 240 ×
 | L / R near a crate | Pull / push the crate you face |
 | Start, then Select | Restart the room |
 | A in an armed encounter | Choose a command. Tap with the drums for up to 16 crowbar hits. |
-| L during the incoming attack bar | Guard for one point of damage. Four crowbar hits interrupt the attack instead. |
+| L before enemy contact | Guard for one point of damage. A Manhack can also be jammed by a two-hit crowbar attack. |
 | Select on the spillway or river | Pause and read the chart |
 | D-pad on the river | Steer. Hold A to boost. |
 | B on the river | Park or land at a striped berth. A at the boarding point gets you back on. |
-| B in an armed encounter | Highlight Run away. A confirms. |
+| B in a regular armed encounter | Highlight Escape. A confirms. |
+| R at the checkpoint padlock | Shoot the suspended red drum |
+| R afloat after the upgrade | Hold for pulse fire. The gun tracks nearby mines. |
 | R facing a barnacle | Spend one pistol round |
 | L / A / R at the wheel | Lift the left, centre or right bridge section |
 
@@ -40,15 +44,16 @@ Press B to return to the default title selection before counting taps. Press A t
 | Back room | R three times |
 | Checkpoint | R four times |
 | Passage | R eleven times |
-| Rail siding, before the crowbar | L eleven times |
-| Route Kanal, after the handoff | L ten times |
-| Boxcar | L nine times |
-| Drain | L eight times |
-| Safe house | L seven times |
-| Pump room | L six times |
-| Airboat launch | L five times |
-| Spillway | L four times |
-| River Run | L three times |
+| Rail siding, before the crowbar | L twelve times |
+| Route Kanal, after the handoff | L eleven times |
+| Boxcar | L ten times |
+| Drain | L nine times |
+| Safe house | L eight times |
+| Pump room | L seven times |
+| Airboat launch | L six times |
+| Spillway | L five times |
+| River Run | L four times |
+| Water Hazard | L three times |
 | Ambush | L twice |
 | Practice | L once |
 
@@ -68,7 +73,7 @@ bash tools/assets.sh
 make -C station -j4 LIBBUTANO=/absolute/path/to/butano/butano
 ```
 
-Load `station/station.gba`. Regenerate the assets after editing JavaScript, sound sources or dialogue in `station/script.txt`, `station/red.txt`, `station/kanal.txt` or `station/delta.txt`. Each dialogue line maps to a numeric dialogue ID. The intro captions live in `station/include/projection.h`. Keep those IDs stable when extending the script.
+Load `station/station.gba`. Regenerate the assets after editing JavaScript, sound sources or dialogue in `station/script.txt`, `station/red.txt`, `station/kanal.txt`, `station/delta.txt` or `station/hazard.txt`. Each dialogue line maps to a numeric dialogue ID. The intro captions live in `station/include/projection.h`. Keep those IDs stable when extending the script.
 
 ## Test and record
 
@@ -78,13 +83,17 @@ Use a C++20 host compiler for the path and crate checks. For the emulator tests 
 bash tools/test.sh
 export MGBA_CORE=/absolute/path/to/mgba_libretro.so
 bash tools/emulator.sh
+bash encode10 Water-Hazard-0.10-4x.mp4
 bash encode09 Spillway-0.9-4x.mp4
 bash encode09 River-Run-0.9-4x.mp4 river
 ```
 
-The capture commands need FFmpeg with libx264 and about 1 GB of temporary space per run. They record continuous mGBA runs with scripted button presses and 4× nearest-neighbour scaling. The first visits both banks, restores the radio, then re-enters the room in test mode to try the scanner battle. The second runs from launch to the barn. Older numbered capture scripts target earlier ROMs. Keep the [video index](videos/README.md) current when publishing a new build.
+The capture commands need FFmpeg with libx264 and up to 1.3 GB of temporary space per run. They record continuous mGBA runs with scripted button presses and 4× nearest-neighbour scaling. The first visits both banks, restores the radio, then re-enters the room in test mode to try the scanner battle. The second runs from launch to the barn. Older numbered capture scripts target earlier ROMs. Keep the [video index](videos/README.md) current when publishing a new build.
 
 ## Source guide
+
+- `hazard_layout.h` defines the waterway. `hazard.h` and `hazard_field.h` handle travel, exploration and encounters. `hazard.js`, `havens10.js`, `hunter10.js` and `hero10.js` draw the shoreline, interiors, helicopter, Gordon and the boat.
+- `matchup.h` holds damage profiles. `hunt.h` and `hunter_art.h` handle the helicopter battle and its animation.
 
 - `station/src/main.cpp` handles the room state, dialogue, controls and transitions.
 - `station/include/battle.h`, `battle_ui.h`, `sound_battle.h` and `fightart.h` own combat. `kanal.h` stages the chapter.

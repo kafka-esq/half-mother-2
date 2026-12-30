@@ -135,6 +135,7 @@ void fieldArt(int x,int y,int pose){
  }else{
   const u8* art=(suited?hevSteps:carrying==1&&!cleared?tinCarry:stepsArt)+560*(9*face+pose);
   if(dash.charge)art=(suited?hevWindup:windup)+560*(face*2+(dash.charge==Dash::full));
+  else if(suited&&!pose&&clockTime%157<3)art=hevBlink+560*face;
   put(cx-10,cy,20,28,art);
  }
  if(dash.puff)put(dash.origin.x-6,dash.origin.y,12,8,dust+96*((12-dash.puff)/4),-100);

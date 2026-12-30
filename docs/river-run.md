@@ -1,10 +1,10 @@
-# Build 0.9 • From the boxcar to Station 7
+# From the boxcar to Station 7
 
 The campaign now follows the boxcar with a walkable spillway. The drain, shelter, pump room and launch follow it. The launch leads into an open stretch of water ending at the red barn. The extra rooms appear at the end of the test selector to preserve the original chapter numbers in SRAM.
 
 ## Two quick starts
 
-At the title press B to clear any room selection, tap L three times for River Run or four times for Spillway, then press A. Test rooms leave the campaign save alone. Start opens help. From that menu, R returns to the selector in a test room, and Select restarts the room. Select during exploration opens the local map and freezes the action.
+At the title press B to clear any room selection, tap L four times for River Run or five times for Spillway, then press A. Test rooms leave the campaign save alone. Start opens help. From that menu, R returns to the selector in a test room, and Select restarts the room. Select during exploration opens the local map and freezes the action.
 
 ### The boat
 
@@ -13,7 +13,7 @@ At the title press B to clear any room selection, tap L three times for River Ru
 - Look for yellow stripes. Press B under a berth to land. On the two supply piers, face the tin and press A. Each tin supplies two rounds and up to 12 HP once. Return to the centre of the lower edge and press A or walk south to board.
 - The lock house is north of the channel, just west of the floodgate. Land and press A at the wall switch, then return to your boat. If you restored the radio earlier, the crew has already opened it.
 - Touch the three signal buoys in any order for a radio reply and full health. They turn green on the chart. They are optional. Head east through the gap and pass below the red barn to moor automatically.
-- Continue returns to the launch. The lock, beacons, finds, health and ammo are saved. Boat position, speed and disabled flyers reset. There is no chapter beyond this landing yet.
+- Continue returns to the launch. The lock, beacons, finds, health and ammo are saved. Boat position, speed and disabled flyers reset. The barn leads into [Water Hazard](water-hazard.md).
 
 ### The two bridges
 
@@ -27,7 +27,7 @@ For the long route, enter the workshop above the west bank, speak to the operato
 
 The command screen describes the next action and its damage. The officer alternates baton strikes, recharging and low sweeps. The Manhack follows its flyby with a dive and a recovery. The scanner needs a focusing turn before it can fire. An enemy commits to its move before the player chooses a command.
 
-Hold L through the incoming bar, or tap it while the bar is visible, to reduce the hit to one HP. A four-hit crowbar chain stops it entirely. Both force a recovery or focus turn. A single A press per turn still deals nine damage, even when the player misses the rhythm. The three individual test encounters, each started with 48 HP and played with no extra taps, pistols or guards, finish at 30 HP for the officer, 35 for the Manhack and 43 for the scanner. These are separate encounters started at full health.
+Hold L before contact to reduce a hit to one HP. Two crowbar hits interrupt a Manhack, four stop an officer or scanner. Both tactics force a recovery or focus turn. The initial hit always lands for the damage shown on the card. The three individual test encounters, each started with 48 HP and played with no extra taps, pistols or guards, finish at 30 HP for the officer, 35 for the Manhack and 43 for the scanner. These are separate encounters started at full health.
 
 ## Regression coverage
 

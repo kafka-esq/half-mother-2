@@ -1,4 +1,5 @@
 """Chapter 2 from the lift, with deliberate reading pauses. Native LCD frames."""
+from room_keys import LIFT, title_path
 parts=[]
 def q(s):
  parts.extend(str(s).split())
@@ -6,7 +7,7 @@ def a(n=114):q(f'4:A {n}')
 def snap(label):q('!'+label)
 def taps(*lengths):
  for t in lengths:a(t)
-q('80 '+'4:L 10 '*16+'+film07 56')
+q('80 '+title_path(LIFT,10)+'+film07 56')
 a(134);snap('lift07')
 taps(134,95,141);snap('passage07')
 a(114);a(72);snap('secret07');q('111')
@@ -16,7 +17,7 @@ taps(151,121,118,128,62,119,71)
 a(60);snap('lamarr07');q('168')
 taps(62,170,87,79,106)
 a(18);q('36:r 20 22:u 42');snap('cabinet07')
-a(64);snap('rack07');q('156');snap('mark07');q('115');snap('gloves07');q('58');snap('fist07');q('97');snap('online07')
+a(64);snap('rack07');q('156');snap('mark07');q('155');snap('gloves07');q('58');snap('fist07');q('144');snap('online07')
 taps(89,151,38)
 q('20:d 22 117:r 24 38:u 75');snap('trans07')
 taps(94,97,136,96,34)

@@ -2,25 +2,26 @@
 FAST void interference(){
  screen=(volatile u16*)(0x6000000+page*0xa000);
  int t=frameNo;
+ rect(0,0,240,21,80);rect(0,102,240,58,80);
  if(patrol||blade){
-  rect(0,0,240,160,80);
-  for(int y=0;y<84;y++){
+  // Reuse one periodic strip per tone pair. The two phases below
+  // preserve sub-tile scroll while DMA copies the visible 240 pixels.
+  auto dma=(volatile unsigned*)0x40000d4;
+  for(int y=21;y<102;y++){
    int wave=(sineLut[(y*5+2*t)&255]-127)/(blade?5:16);
-   int off=(2*y+t/2+wave+72)%64;if(blade&&y>40)off=63-off;
-   for(int x=off-64;x<240;x+=64){
-    int a=x<0?0:x,b=x+24>240?240:x+24;
-    if(a<b)rect(a,y,b-a,1,blade?(((y+t/2)&31)<5?76:65):((y+t/2)&31)<4?83:81);
-    if(x>=0&&x<237)rect(x,y,3,1,((y+t)&31)<7?86:82);
-   }
+   int off=(2*y+t/2+wave+72)&63;if(blade&&y>40)off=63-off;
+   int level=blade?(2+(((y+t/2)&31)<5)):(((y+t/2)&31)<4);
+   int accent=((y+t)&31)<7;
+   const u8* strip=kkWaves+304*(level*2+accent);
+   dma[0]=(unsigned)(strip+((64-off)&62));dma[1]=(unsigned)(screen+y*120);
+   dma[2]=0x80000000+120;
+   asm volatile("nop; nop; nop":::"memory");
   }
   return;
  }
  auto pal=(volatile u16*)0x5000000+128;
  for(int i=0;i<48;i++)pal[i]=lensPalette[48*((t/3)&31)+i];
- auto dma=(volatile unsigned*)0x40000d4;
- dma[0]=(unsigned)optics;dma[1]=(unsigned)(screen+84*120);dma[2]=0x84000000+4560;
- asm volatile("nop; nop; nop":::"memory");
- for(int y=0;y<84;y++){
+ for(int y=21;y<102;y++){
   int shift=(int(sineLut[(3*y+2*t)&255])-127)*(turn%3==2?18:8)/128;
   int bend=(int(sineLut[(2*y-t)&255])-127)/13;
   int x1=(8+shift+256)&254;
