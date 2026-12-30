@@ -1,4 +1,6 @@
-# Build 0.8 playtest
+# Build 0.9 playtest
+
+Try the [new river and patrol routes](river-run.md) first. Both are available from the title without touching a campaign save.
 
 Open the ROM at 2×, 3× or 4× with frame blending off. All field art and hit poses are authored on the 240 × 160 grid. The two rooms below share the same movement and rendering code as the chapter. They never write the story save.
 

@@ -1,10 +1,14 @@
 #pragma once
 #include <maxmod.h>
 #include "sound_battle.h"
+#include "intent.h"
 // Sampling the controller here gives a single-frame tap a timestamp even if
 // the CPU is still drawing. Maxmod calls this before advancing the mixer.
 volatile int pulseTick,edgeTicks[8],writeHead;
 volatile bool listening;
+// L is sampled like A. Even a tap between two slow frames counts. The
+// window opens when the chain ends and closes on the enemy's contact cel.
+volatile bool guardWindow,guardReady;
 int readHead;
 void sampleBeat(){
  static bool held;
@@ -12,26 +16,35 @@ void sampleBeat(){
  if(listening){
   int stamp=((mmGetPosition()*64+mmGetPositionRow())*3+mmGetPositionTick())%768;
   pulseTick=stamp;
+  if(guardWindow&&!(IO(0x130)&512))guardReady=true;
   if(a&&!held){int w=writeHead;edgeTicks[w]=stamp;writeHead=(w+1)&7;}
  }
  held=a;
 }
 int foe,base,target,turn,hits,damage,stun,beatDue,hitAge,hitValue,hitTick,encounter,returnLight,ammo;
 bool patrol,blade,win,ran,shooting,early,hasPistol;
+enemy_intent::Kind enemyKind;
+enemy_intent::Move enemyMove;
+bool guarded,interrupted;
+int impactAge(){return enemy_intent::contact(enemyMove);}
 void trialReturn();
 void kanalReturn();
-void fight(bool cop,bool saw=false){
+void fight(bool cop,bool saw=false,bool surpriseAttack=false){
  patrol=cop;blade=saw;ran=win=shooting=false;
  foe=base=saw?36:cop?34:24;target=hp;turn=hits=damage=stun=encounter=0;
  if(!armed){mode=INTERLUDE;FX(wash);return;}
+ guardWindow=false;guardReady=false;guarded=interrupted=false;
+ using enemy_intent::Kind;
+ enemyKind=saw?Kind::Manhack:cop?Kind::Officer:Kind::Scanner;
+ enemyMove=enemy_intent::first(enemyKind,surpriseAttack);
  if(saw){BED(impeller);}else{BED(pursuit);}selected=0;mode=FIGHT;
- note=saw?"The blades are picking up speed!":cop?"The officer raises his stun baton.":"The scanner swings into view.";
+ note=enemy_intent::forecast(enemyMove);
  readHead=writeHead;listening=true;FX(hitfx);
 }
 void leaveFight(){
- listening=false;
+ listening=false;guardWindow=false;
  if(room==escape::Arena){BED(air);trialReturn();}
- else if(room>=escape::Rail&&room<=escape::Dock)kanalReturn();
+ else if(room>=escape::Rail&&room<=escape::Reach)kanalReturn();
  else{
   if(room==1||room==4){SCORE(arrival);}else{BED(air);}
   if(patrol){cleared=true;carrying=0;guardY=(pip==Pt{11,7}?5:7);retreat=16;}
@@ -41,14 +54,33 @@ void leaveFight(){
 }
 void resolve(){
  foe-=damage;win=foe<=0;delay=win?88:50;stun=0;
+ interrupted=guarded=false;
+ guardWindow=false;guardReady=false;
  if(win){foe=0;note=blade?"The blades fly apart!":patrol?"The officer drops his baton!":"The scanner shorts out!";FX(hitfx);}
- else if(hits==sound_battle::limit){note="Perfect! You evade the counter.";FX(ding);}
- else{
-  stun=(blade?9:patrol?12:6)+(turn%3==2?4:0);
-  target-=stun;
-  note=blade?"Blades scrape the suit!":patrol?"The baton catches your arm!":"The flash blinds you!";
+ else if(!enemy_intent::power(enemyMove)){
+  note=enemy_intent::forecast(enemyMove);
+ }else if(hits>=enemy_intent::interruptAt){
+  interrupted=true;
+  note="Combo! The attack is interrupted.";FX(ding);
+ }else{
+  stun=enemy_intent::power(enemyMove);
+  guardReady=keypad::l_held();guardWindow=true;
+  note=blade?"The blades close in!":patrol?"The baton crackles!":"The lens flares!";
  }
  ++turn;mode=RESULT;
+}
+void enemyContact(){
+ guardWindow=false;
+ guarded=guardReady;
+ stun=enemy_intent::incoming(enemyMove,hits,guarded);
+ target-=stun;
+ if(guarded){
+  note=patrol?"You parry the blow!":blade?"You deflect the blades!":"You shield your eyes!";
+  FX(barclang);
+ }else{
+  note=enemy_intent::impact(enemyMove);
+  if(patrol)FX(zap);else if(blade)FX(cutter);else FX(shutter);
+ }
 }
 void strikeNow(){
  ++hits;hitAge=0;hitTick=pulseTick;
@@ -76,18 +108,16 @@ void combat(){
   return;
  }
  if(mode!=RESULT||(!win&&!ran)){
-  if(hp>target&&frameNo%8==0&&(mode!=RESULT||delay<=((patrol||blade)?29:16)))--hp;
-  if(hp<=0){mode=DOWN;listening=false;ping(720,7);return;}
+  if(hp>target&&frameNo%8==0&&(mode!=RESULT||delay<=50-impactAge()))--hp;
+  if(hp<=0){mode=DOWN;listening=false;guardWindow=false;ping(720,7);return;}
  }
  if(mode==RESULT){
-  if(!win&&!ran&&stun){
-   if(delay==16&&!blade&&!patrol)FX(shutter);
-   if(delay==29){if(patrol)FX(zap);else if(blade)FX(cutter);}
-  }
+  if(guardWindow&&delay==51-impactAge())enemyContact();
   if(win&&delay==65){if(patrol)FX(tin);else FX(shortout);}
   if(--delay<=0){
    if(win||ran){leaveFight();return;}
-   readHead=writeHead;mode=FIGHT;note=blade?"The blades spin up again.":patrol?"Electricity arcs along the baton.":"The scanner zooms in.";
+   enemyMove=enemy_intent::next(enemyKind,enemyMove,guarded||interrupted);
+   readHead=writeHead;mode=FIGHT;note=enemy_intent::forecast(enemyMove);
    if(!ammo)selected=0;
   }return;
  }

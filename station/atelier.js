@@ -434,5 +434,5 @@ eval(fs.readFileSync('projection.js','utf8'))
 const ir=fs.readFileSync('include/iris.h','utf8').match(/irisArt\[\]=\{([^}]+)/)[1]
 emit('eyePlate',Buffer.from(ir.trim().split(',').map(v=>Number(v)+192)))
 eval(fs.readFileSync("square.js","utf8"))
-for(const scene of ["block","roof","rescuer","lift","lab","dash","pry","tractor","windwalk","hev","fieldscanner","red_streets","lab_red","ceremony","gloves","misfire","hevswing","battlescanner","retreat","locker","grasp","brace","privacy","haul","kkrail","kksluice","kkdock","kkgrip","kkstrike"])eval(fs.readFileSync(scene+".js","utf8"))
+for(const scene of ["block","roof","rescuer","lift","lab","dash","pry","tractor","windwalk","hev","fieldscanner","red_streets","lab_red","ceremony","gloves","misfire","hevswing","battlescanner","retreat","locker","grasp","brace","privacy","haul","kkrail","kksluice","kkdock","kkgrip","kkstrike","spillway","sideways","river"])eval(fs.readFileSync(scene+".js","utf8"))
 fs.writeFileSync('include/art.h',src)

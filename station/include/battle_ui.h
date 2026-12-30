@@ -1,10 +1,29 @@
 void cutterEnemy(){
+ using enemy_intent::Move;
  int age=resultAge();
  if(!win||age<18){
-  int pose=mode==RESULT&&!win&&!ran?(age>20&&age<36?3:2):(frameNo/3)&1;
+  int pose=(frameNo/3)&1;
   int x=88+(sineLut[(frameNo*5)&255]-127)/14;
   int y=24+(sineLut[(frameNo*3)&255]-127)/48;
-  if(pose==3)y+=4;
+  if((mode==FIGHT||mode==RESULT)&&!ran&&!win){
+   if(enemyMove==Move::Coast||interrupted||enemyMove==Move::Caught){
+    pose=(frameNo/12)&1;
+    y=26+(sineLut[(frameNo*2)&255]-127)/90;
+   }else if(mode==RESULT&&stun){
+    // The flyby crosses the screen. The dive hangs back for a longer
+    // windup, then comes straight down. Both recoil on a successful guard.
+    int t=age-impactAge();
+    pose=t<0?2:t<9?3:pose;
+    if(enemyMove==Move::Clip){
+     int u=t<-10?-clampI(20+t,10):t>10?clampI(20-t,10):t;
+     x+=u*(t>=0&&guarded?-2:2);
+    }else{
+     int u=t<-4?-clampI(t+16,7):t<0?9+4*t:clampI(9-t,9);
+     y+=u;
+     if(guarded&&t>=0)x-=clampI(13-t,11);
+    }
+   }else if(enemyMove==Move::Spin)pose=2;
+  }
   if(mode==RHYTHM&&hitAge<8)x+=hits%2?-4:4;
   draw(x,y,kkBlade+3584*pose,64,56);
  }
@@ -40,7 +59,17 @@ void surprise(){
 }
 void heart(int x,int y){
  int t=sound_battle::phase(pulseTick);
- bool lit=t<5;
+ // Bring the accents inward before the beat. The bright heart is
+ // inside the playable window, even along the leading edge.
+ bool lit=t>=sound_battle::period-2||t<=2;
+ if(t>=13&&t<sound_battle::period-2){
+  int d=6+(sound_battle::period-2-t)/2;
+  for(int sign:{-1,1}){
+   pixel(x+3+sign*d,y+2,62);
+   pixel(x+3+sign*(d+1),y+1,94);
+   pixel(x+3+sign*(d+1),y+3,94);
+  }
+ }
  int c=lit?62:125;
  if(lit){
   rect(x-1,y-2,4,1,c);rect(x+4,y-2,4,1,c);
@@ -61,8 +90,8 @@ void battleScreen(){
  if(blade)cutterEnemy();else if(patrol)batonEnemy();else scanner();
  panel(3,83,234,19);const char* message=note;
  if(mode==RHYTHM)message=shooting?"Gordon fires a round!":hits==16?"Perfect!":hits<2?"Tap @ with the kick and snare.":"Keep time with the drums!";
- if(mode==RESULT&&!ran&&!win&&resultAge()<19&&!shooting)
-  message=early?"Too soon!":hits==16?"Perfect rhythm!":hits>1?"The combo ends.":"One clean hit.";
+ if(mode==RESULT&&!ran&&!win&&!interrupted&&resultAge()<15&&!shooting&&hits==1)
+  message=early?"A little early. Watch the heart.":"One hit! Tap @ as the heart lights.";
  text(10,89,message,8);
  if(room==Arena&&turn==0&&mode==FIGHT&&openingDamage){
   text(104,89,"-",62);num(110,89,openingDamage,62);text(154,89,"Foe HP");num(198,89,foe,13);
@@ -74,7 +103,12 @@ void battleScreen(){
   int lastOption=hasPistol&&ammo?2:1;
   for(int k=0;k<=lastOption;k++)text(100,110+k*12,k==0?"Crowbar":k==lastOption?"Run away":"Pistol",selected==k?62:8);
   text(89,110+selected*12,">",13);heart(209,117);
-  text(91,146,selected==0?"@ Hit   Tap on the beat":selected==1&&ammo?"@ Fire   1 round":"@ Escape",21);
+  int risk=enemy_intent::power(enemyMove);
+  if(risk){
+   text(153,111,"Risk",21);num(179,111,risk,62);
+   text(153,129,"{ Guard",94);
+  }else text(153,129,"Safe turn",21);
+  text(91,146,selected==0?(turn&&hits==1&&!shooting?"Tap @ on each pulse":"@ Hit   Tap on the beat"):selected==1&&ammo?"@ Fire   1 round":"@ Escape",21);
  }else if(mode==RHYTHM){
   heart(211,115);
   num(95,114,hits,62);text(112,114,hits==1?"HIT":"HITS");
@@ -86,6 +120,15 @@ void battleScreen(){
   text(94,113,blade?"Manhack":patrol?"Metrocop":"Scanner");text(149,113,"-");num(156,113,damage,13);
   num(181,113,hits,62);text(197,113,hits==1?"hit":"hits");
   if(win){if(resultAge()>=18)text(94,135,"CLEAR!",21);}
-  else if(!stun||resultAge()>=((patrol||blade)?21:34)){text(94,135,"Gordon   -",21);num(156,135,stun,33);}
+  else if(!stun)text(94,135,interrupted?"Interrupted!":"No counter",21);
+  else if(guardWindow){
+   text(94,131,guardReady?"Guard ready!":"Hold { to guard",guardReady?21:62);
+   rect(94,144,126,2,82);
+   int guardLength=126*(impactAge()-resultAge())/impactAge();
+   rect(94,144,guardLength,2,guardReady?21:62);
+  }else{
+   text(94,135,guarded?"Guarded":"Gordon",21);
+   text(149,135,"-");num(156,135,stun,guarded?21:33);
+  }
  }
 }

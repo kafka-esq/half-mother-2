@@ -107,7 +107,7 @@ void fieldArt(int x,int y,int pose){
  }else if(tool==Hauling||(tool==Throwing&&manualRelease)){
   int u=tool==Hauling?haulRise/2:clampI(magnet.age/2,3);
   put(cx-10,cy,20,28,crateGrip+560*(4*face+u));
- }else if(tinAction==Reach){
+ }else if(tinAction==ReachTin){
   int phase=tinTime<3?0:tinTime<6?1:2;
   put(cx-10,cy,20,28,tinLift+560*(3*face+phase));
  }else if(boxStep.active()){

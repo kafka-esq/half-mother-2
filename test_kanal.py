@@ -16,7 +16,7 @@ def check(scene,state,idx=None):
     if scene<16 and scene!=15:assert not flag('hasPistol')
     print('checked',scene,state,val('idx'),point('pip'),val('ammo'),val('hp'),flush=True)
 def boot(scene):
-    play('80 '+'4:L 12 '*(23-scene)+'4:A 24')
+    play('80 '+'4:L 12 '*(25-scene)+'4:A 24')
 def resume():
     assert not flag('rehearsal') and flag('hasSave')
     saved=save_bytes()
@@ -51,6 +51,8 @@ def campaign():
     check(15,2,134)
     assert val('hits')==16 and val('damage')==45 and val('ammo')==3
     run(seq.split('!canalPistol')[1].split('!canalTunnel')[0])
+    check(21,1)
+    play("41:d 19 451:r 22 40:u 19 4:r 26")
     check(17,1)
     assert val('hp')==48 and val('ammo')==3
     run(seq.split('!canalTunnel')[1].split('!canalHome')[0])
@@ -77,7 +79,22 @@ def campaign():
     check(19,1)
     assert flag('connected') and not flag('operating')
     run(seq.split('!canalBridge')[1])
-    check(20,7)
+    check(22,TALK,179)
+    play("4:A 44")
+    resume()
+    check(22,1)
+    # Start from the launch again after a real SRAM reload. Finish all
+    # beacons, moor and check that progress survives the end card.
+    controls=take('river09').split('+film09')[1]
+    run(controls.split('!rrThree')[0])
+    check(22,TALK,184)
+    run(controls.split('!rrThree')[1])
+    check(22,7,185)
+    assert val('ammo')==2 and val('hp')==48
+    bits=val('found')
+    resume()
+    check(22,1)
+    assert val('found')==bits and val('ammo')==2 and val('hp')==48
 def alternate():
     boot(17)
     # Walking and dashing cannot cross a live tongue. A barrel can be

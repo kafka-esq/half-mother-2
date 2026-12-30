@@ -6,7 +6,7 @@ def a(n=114):q(f'4:A {n}')
 def snap(label):q('!'+label)
 def taps(*lengths):
  for t in lengths:a(t)
-q('80 '+'4:L 10 '*14+'+film07 56')
+q('80 '+'4:L 10 '*16+'+film07 56')
 a(134);snap('lift07')
 taps(134,95,141);snap('passage07')
 a(114);a(72);snap('secret07');q('111')

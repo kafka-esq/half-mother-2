@@ -6,7 +6,7 @@ constexpr Pt packing={3,8},binTile={10,4};
 Pt canTile;
 int swing;
 bool splintered,pullingBox;
-enum TossKind{Still,Reach,Lower,FreeThrow,Recycle,Rebuke,Ricochet};
+enum TossKind{Still,ReachTin,Lower,FreeThrow,Recycle,Rebuke,Ricochet};
 TossKind tinAction;
 kinetics::Body tin,magnet;
 int tinTime;
@@ -37,7 +37,7 @@ void tossCan(TossKind kind,Pt dest){
 bool grip(Pt p,int action){
  if(!canRoom()||cleared||!action)return false;
  if((action==3||action==1)&&!carrying&&p==canTile){
-  tinAction=Reach;tinTime=0;motionFrame=false;FX(clickfx);return true;
+  tinAction=ReachTin;tinTime=0;motionFrame=false;FX(clickfx);return true;
  }
  if(!carrying){
   if(room==3&&action==1&&p==Pt{11,guardY}){begin(18,18);return true;}
@@ -61,7 +61,7 @@ bool grip(Pt p,int action){
 }
 void advanceTin(){
  ++tinTime;
- if(tinAction==Reach){
+ if(tinAction==ReachTin){
   if(tinTime==4)FX(tin);
   if(tinTime==10){tinAction=Still;carrying=1;if(room==3)begin(19,19);}
   return;
@@ -92,14 +92,14 @@ void advanceTin(){
  }
 }
 void renderTin(int,int){
- if(looseTin()||(tinAction==Reach&&tinTime<3)){
+ if(looseTin()||(tinAction==ReachTin&&tinTime<3)){
   int sx=16*canTile.x,sy=16*canTile.y;
-  if(tinAction==Reach){auto d=field::direction[face];sx-=d.x*tinTime*3;sy-=d.y*tinTime*3;}
+  if(tinAction==ReachTin){auto d=field::direction[face];sx-=d.x*tinTime*3;sy-=d.y*tinTime*3;}
   put(sx,sy+16,16,16,tinSpin);
   if(frameNo%107<8){rect(sx+10,sy,1,5,9);rect(sx+8,sy+2,5,1,9);}
  }
  put(160,80,16,20,trash);
- if(tinAction!=Still&&tinAction!=Reach){
+ if(tinAction!=Still&&tinAction!=ReachTin){
   int x=tin.left(),y=tin.foot(),z=tin.elevation();
   int spin=tinAction==Lower?0:(tinTime/2+(tinAction==Ricochet?2:0))%6;
   put(x-6,y,12,4,smallContact,-256);

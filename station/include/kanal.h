@@ -1,7 +1,7 @@
 #pragma once
-// Six connected encounters. Scene-local events never advance while text,
+// Route Kanal and the river. Scene-local events never advance while text,
 // menus or the battle system own the controls.
-bool inKanal(){return room>=Rail&&room<=Dock;}
+bool inKanal(){return room>=Rail&&room<=River;}
 enum KanalAction{KFree,KCharge,KThrow,KFire,KTurn,KBoat,KThreat,KPick};
 KanalAction eventK;
 int eventTime,railTime,stepK,kanalIdle,carried,liveMouth,drumId;
@@ -15,14 +15,29 @@ void kCue(KanalAction e){
 void kBegin(int a,int b){
  kCue(KFree);begin(a,b);
 }
-void startKanal(){
+#include "spillway.h"
+#include "river.h"
+#include "chart.h"
+int turnsK;
+void startKanal(int from){
+ turnsK=0;
  kCue(KFree);
  stepK=railTime=kanalIdle=wheel=0;
  carried=liveMouth=-1;operating=connected=false;
  drums[0]={3,6};drums[1]={7,4};drums[2]={9,8};
  for(int i=0;i<3;++i){fed[i]=shot[i]=false;levelK[i]=i==2;deckY[i]=96+8*(2-levelK[i]);}
  if(room==Rail){ammo=0;BED(rails);FX(whistle);}
- if(room==Refuge)kBegin(136,138);
+ if(room==Refuge){
+  if(got(RefugeCharge))stepK=1;
+  if(from==Reach){place({13,6},3);kBegin(got(Live)?178:175,got(Live)?178:175);}
+  else if(!got(Visited))kBegin(136,138);
+ }
+ if(room==Reach)freshReach(from);
+ if(room==River)startRiver();
+ if(room==Drain)for(int i=0;i<3;i++){
+  fed[i]=got(Mouth0<<i);shot[i]=got(Round0<<i);
+  if(fed[i]&&!shot[i])drums[i]={-5,-5};
+ }
  if(room==Drain)FX(splash);
  if(room==Hideout){kBegin(143,143);FX(radio);}
  if(room==Sluice)FX(splash);
@@ -30,12 +45,15 @@ void startKanal(){
 }
 void kanalReturn(){
  BED(air);kCue(KFree);
+ if(room==Reach){reachReturn();return;}
  if(win){
   stepK=3;
   if(room==Rail){hasPistol=true;ammo=3;FX(acceptfx);}
  }else stepK=2;
 }
 const char* kanalHelp(){
+ if(room==Reach)return reachHelp();
+ if(room==River)return riverHelp();
  if(room==Rail)return "Wait for green, then cross the rails.\n@ Crowbar. Tap @ on the drums.\nA missed beat ends the combo.";
  if(room==Refuge)return "Talk to the Vortigaunt by the battery\nto recharge. The exit is on the right.";
  if(room==Drain)return "Face a drum. @ Lift   @ Toss right\n{ Put down. A live tongue stops you.\nFace it and press } to fire one round.";
@@ -53,6 +71,8 @@ int drumAt(Pt p){
  return -1;
 }
 bool kBlock(Pt p){
+ if(room==Reach)return reachBlock(p);
+ if(room==River)return bankBlock(p);
  if(p.x<1||p.x>13||p.y<4||p.y>8)return true;
  if(room==Rail)return (p.x>=7&&p.x<=9&&railTime<105)||(p==Pt{12,5})||(stepK<3&&p.x>=11);
  if(room==Refuge)return p==Pt{9,5}||p==Pt{5,5};
@@ -62,17 +82,20 @@ bool kBlock(Pt p){
  return p.x>=10||p==Pt{7,5};
 }
 void kBattle(bool cop){
- kCue(KFree);openingDamage=0;fight(cop,!cop);
+ kCue(KFree);openingDamage=0;fight(cop,!cop,!cop&&got(Live));
 }
 bool kAction(Pt p,int action,bool walking){
+ if(room==Reach)return reachAction(p,action,walking);
+ if(room==River)return bankAction(p,action,walking);
  bool a=action==1;
  if(room==Rail){
   if(p==Pt{12,5}&&a){kBegin(157,157);return true;}
   if(stepK==2&&p.x==11&&(walking||a)){kBattle(true);return true;}
  }else if(room==Refuge){
   if(a&&(p==Pt{9,5}||p==Pt{7,3})){kBegin(stepK?154:139,stepK?154:139);return true;}
-  if(a&&p==Pt{5,5}){kBegin(141,141);return true;}
+  if(a&&p==Pt{5,5}){kBegin(159,160);return true;}
  }else if(room==Drain){
+  if((a||walking)&&p==Pt{0,6}&&carried<0){enter(Reach);return true;}
   if(carried<0&&(a||action==3)&&drumAt(p)>=0){
    drumId=drumAt(p);kCue(KPick);FX(clickfx);return true;
   }
@@ -107,11 +130,12 @@ bool kAction(Pt p,int action,bool walking){
  }
  if(p==Pt{14,6}&&(a||walking)&&room!=Dock){
   if(carried>=0){carrying=0;carried=-1;}
-  enter(room+1);return true;
+  enter(room==Refuge?Reach:room+1);return true;
  }
  return false;
 }
 void advanceKanal(){
+ if(idx==185){mode=ENDING;music::stop();FX(ding);return;}
  if(idx==133){stepK=1;kBattle(true);}
  else if(idx==135||idx==147)stepK=4;
  else if(idx==139)kCue(KCharge);
@@ -127,14 +151,17 @@ void operate(){
  if(n<0)return;
  if(n!=1)levelK[n]=(levelK[n]+1)&3;
  levelK[1]=(levelK[1]+1)&3;
- kCue(KTurn);FX(rattle);
+ ++turnsK;kCue(KTurn);FX(rattle);
 }
 bool kanalTick(){
+ if(readingChart())return true;
+ if(room==Reach&&reachTick())return true;
+ if(room==River&&riverTick())return true;
  if(eventK!=KFree){
   int t=++eventTime;
   if(eventK==KCharge){
    if(t==10)FX(coil);
-   if(t==30){hp=48;FX(ding);stepK=1;}
+   if(t==30){hp=48;FX(ding);stepK=1;found|=RefugeCharge;keep();}
    if(t==50)kBegin(140,141);
   }else if(eventK==KPick){
    if(t==6){drums[drumId]={-5,-5};carried=drumId;carrying=4;FX(tin);}
@@ -142,7 +169,7 @@ bool kanalTick(){
   }else if(eventK==KThrow||eventK==KFire){
    if(eventK==KThrow&&t==15){carried=-1;carrying=0;FX(tin);}
    if(t==30)FX(crack);
-   if(t==46){fed[liveMouth]=true;shot[liveMouth]=eventK==KFire;kCue(KFree);}
+   if(t==46){fed[liveMouth]=true;shot[liveMouth]=eventK==KFire;found|=Mouth0<<liveMouth;if(eventK==KFire)found|=Round0<<liveMouth;kCue(KFree);}
   }else if(eventK==KTurn){
    if(t%3==1)wheel=(wheel+1)&3;
    for(int j=0;j<3;++j)approach(deckY[j],96+8*(2-levelK[j]),2);
@@ -153,7 +180,7 @@ bool kanalTick(){
   }else if(eventK==KBoat){
    if(t==20)FX(splash);
    if(t==44)FX(motor);
-   if(t==102){mode=ENDING;music::stop();FX(ding);}
+   if(t==102){enter(River);kBegin(got(LockOpen)?181:179,got(LockOpen)?181:179);FX(radio);}
   }else if(eventK==KThreat){
    if(t==1)FX(cutter);
    if(t==33){stepK=1;kBattle(false);}
@@ -228,6 +255,8 @@ void drawDrain(){
  }
 }
 void kanalArt(){
+ if(room==Reach){reachArt();return;}
+ if(room==River){riverArt();return;}
  int t=eventTime;
  if(room==Rail){
   draw(98,47,kkSignal+192*(railTime>=105),12,16);
@@ -281,6 +310,7 @@ void kanalArt(){
  }
 }
 bool kanalActor(int pose){
+ if(room==River&&shore<0)return true;
  if(room==Dock&&eventK==KBoat)return true;
  if(room==Drain&&eventK!=KThrow&&carried>=0){
   Pt f=player.foot();
@@ -292,6 +322,8 @@ bool kanalActor(int pose){
  return false;
 }
 void kanalOverlay(){
+ if(room==Reach){reachOverlay();return;}
+ if(room==River){riverOverlay();return;}
  if(room==Refuge&&eventK==KCharge&&eventTime>=8&&eventTime<42){
   Pt p=player.foot();
   for(int i=0;i<36;++i){
@@ -301,6 +333,8 @@ void kanalOverlay(){
   glint(p.x,p.y-15,4+eventTime%3,21);
  }
  if(room==Sluice&&operating&&mode==FIELD){
+  if(turnsK>=5&&eventK==KFree)
+   tipK(levelK[0]!=2?"Turn { to the green marks":levelK[2]!=2?"Turn } to the green marks":"Now tap @ to line up the middle");
   panel(5,4,230,32,94);
   text(13,10,"Match bank height",8);text(13,22,"~ Leave",21);
   for(int i=0;i<3;i++){

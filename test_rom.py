@@ -47,7 +47,7 @@ def save_bytes():
     return c.string_at(emu.L.retro_get_memory_data(0),size)
 
 FIELD,TALK,FIGHT,RESULT,INTERLUDE=1,2,4,6,10
-RAIL,ARENA,PRACTICE=15,21,22
+RAIL,ARENA,PRACTICE=15,23,24
 
 def point(name,offset=0):
     return val(name,offset),val(name,offset+4)
@@ -125,7 +125,7 @@ def climb_puzzle(route):
 
 if case=='rooms':
     play('80')
-    pages=[1,3,8,1,0,1,1,1,0,0,0,0,0,2,1,0,3,0,1,0,1,0,0]
+    pages=[1,3,8,1,0,1,1,1,0,0,0,0,0,2,1,0,3,0,1,0,1,0,0,0,0]
     assert len(pages)==PRACTICE+1
     for j,count in enumerate(pages):
         play('4:R 15 4:A 30')

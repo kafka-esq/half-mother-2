@@ -2,6 +2,13 @@
 
 Each link downloads a continuous mGBA recording with game audio, using a 4× integer enlargement of the 240 × 160 display. On a GitHub file page, use **Download raw file** if there is no player.
 
+## 0.9
+
+| Video | Time | What to watch for |
+| --- | --- | --- |
+| [River Run](0.9/River-Run-0.9-4x.mp4?raw=1) | 0:48 | Steer through low flyers, tie up, find three beacons, open the lock and reach the red barn |
+| [Spillway](0.9/Spillway-0.9-4x.mp4?raw=1) | 1:19 | Visit the workshop and tower, repair the radio, then reload the test room for a scanner encounter |
+
 ## 0.8
 
 | Video | Time | What to watch for |

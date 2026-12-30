@@ -1,5 +1,7 @@
 # Route Kanal • Build 0.8
 
+Historical notes. See [Build 0.9](river-run.md) for the spillway, changes to combat and the playable airboat.
+
 The rail siding is the last room of A Red Letter Day. The next six rooms turn about half an hour of the first supplied playthrough into an RPG sequence. Its central choice is where to spend three rounds. The airboat departure closes the build. Water Hazard, steering, mounted weapons and the remaining canal combat are future work.
 
 ## Director's notes

@@ -11,5 +11,9 @@ ${CXX:-c++} -std=c++20 -Istation/include tests/kinetics_test.cpp -o "$work/kinet
 "$work/kinetics"
 ${CXX:-c++} -std=c++20 -Istation/include tests/sound_battle.cpp -o "$work/pulse"
 "$work/pulse"
+for suite in intent river_test; do
+    ${CXX:-c++} -std=c++20 -Istation/include tests/"$suite".cpp -o "$work/$suite"
+    "$work/$suite"
+done
 python3 puzzle05.py
 python3 puzzle05.py --one-pull

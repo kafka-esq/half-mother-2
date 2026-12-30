@@ -64,7 +64,17 @@ void impactFx(){
   int x=163+age/2,y=46-age*(36-age)/18;
   num(x+1,y+1,damage,112);num(x-1,y-1,damage,112);num(x,y,damage,119);
  }
- if(!win)return;
+ if(!win){
+  // Feedback stays clear of the glass and of the moving damage number.
+  int t=age-impactAge();
+  if(guarded&&t>=0&&t<12){
+   for(int k=-1;k<=1;k++){
+    int x=91+27*k,y=74-k*k*5-t/2;
+    glint(x,y,1+(12-t)/3,94);
+   }
+  }
+  return;
+ }
  if(!blade&&age>=18&&age<60){
   int n=clampI((age-18)/8,4);
   int u=age-18;
@@ -88,6 +98,9 @@ void scanner(){
  int dx=(sineLut[(frameNo*2)&255]-127)/30;
  int dy=(sineLut[(frameNo*3)&255]-127)/56;
  if(mode==RHYTHM){pose=2;if(hitAge<8)dx+=hits%2?-4:4;}
+ if(mode==FIGHT&&enemyMove==enemy_intent::Move::Flash){
+  pose=2;dy=0;
+ }
  if(mode==RESULT){
   if(ran){pose=age<12?6:8;dx+=age/2;}
   else if(age<18){
@@ -96,16 +109,27 @@ void scanner(){
   }else if(stun>0&&!win){
    pose=age<23?2:age<34?3:age<38?4:age<46?5:0;
    dy=age>=38&&age<46?3:0;
-  }else pose=0;
+  }else if(interrupted||enemyMove==enemy_intent::Move::Caught)pose=5;
+  else pose=enemyMove==enemy_intent::Move::Focus?2:0;
  }
  if(!(win&&age>=18))draw(88+dx,24+dy,battleDrone+3584*pose,64,56);
  impactFx();
 }
 void batonEnemy(){
  int age=resultAge();
- int key=mode==RESULT&&!win&&!ran&&stun&&age>=21?3:mode==RHYTHM||ran?2:(frameNo/7)%5==0?0:1;
+ using enemy_intent::Move;
+ int key=(frameNo/7)%5==0?0:1;
+ if(mode==RHYTHM||ran)key=2;
+ else if(!win){
+  if(enemyMove==Move::Recharge||enemyMove==Move::Caught||interrupted)key=0;
+  else if(mode==RESULT&&stun){
+   int t=age-impactAge();
+   key=t<-9?1:t<0?2:t<(guarded?5:11)?3:0;
+  }else if(enemyMove==Move::Sweep)key=1;
+ }
  if(!(win&&age>=18)){
-  int x=76+(mode==RESULT&&!ran&&age<18?(age%6<3?3:-3):0);
+  int x=76+(mode==RESULT&&!ran&&age<12?(age%6<3?3:-3):0);
+  if(mode==RESULT&&guarded&&age>=impactAge())x-=clampI(impactAge()+9-age,8);
   if(mode==RHYTHM&&hitAge<8)x+=hits%2?-3:3;
   draw(x,18,patrolBattle+5632*key,88,64);
  }

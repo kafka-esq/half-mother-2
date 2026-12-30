@@ -1,0 +1,34 @@
+L|Two crossings up ahead. The scanner can't see under the lower bridge.
+L|There's a radio shop above the west bank. If that set still works, we could warn the next station.
+T|You're early. The set hasn't made a sound in days.
+T|There was a spare fuse in the old signal tower. That's the far side of the water, up top.
+T|Mind the cat. He thinks he runs the place.
+N|A little glass fuse. The wire inside is still in one piece.
+T|That fits. Hold on, I think I hear somebody...
+R|Station 6 reading you loud and clear. Opening the floodgate for the next boat.
+T|They heard us! Take these. We can spare them now.
+I|Health restored. Two rounds recovered.
+N|Nothing left in the socket. The dial still turns.
+N|The same call sign, over and over. Somebody's listening again.
+I|One spare round and a first aid pack. Recovered up to 12 HP.
+I|You found two pistol rounds under a folded map.
+I|A small first aid kit. Recovered up to 16 HP.
+N|Just the wrapper. It smells like peppermint.
+L|Back already? The lower bridge is quiet. You can take your time.
+N|The cat opens one eye. Apparently you're allowed to stay.
+N|From up here you can see a red barn beyond the lock.
+L|The signal's back. The river crew knows you're coming.
+R|Look for yellow stripes. Press B beside a landing to step out. A gets you back aboard.
+R|Gate ahead. The switch is in the lock house by the yellow pier.
+R|Gate's open for you, Doc. Head east for the red barn.
+N|The breaker is up. The old hoist rattles to life outside.
+N|Already open. Someone left their lunch on the controls.
+R|All three emergency beacons are back! We can find our way home now.
+N|Station 7. The barn door swings in the breeze.
+I|A waterproof supply tin. Two rounds and up to 12 HP recovered.
+N|They scratched a tiny picture of a boat on the railing.
+T|Try the empty socket at the back of the bench.
+N|The radio needs a fuse. There's a tower across the water, on the north bank.
+N|Somebody set out two cups. One is still warm.
+R|We got your warning. I'll slow that saw down for you!
+N|A child's drawing of a huge fish. Under it, in a different hand, a small apology to the fish.

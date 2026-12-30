@@ -1,10 +1,12 @@
 # Half-Mother 2
 
-A work-in-progress Game Boy Advance RPG built with Butano. Version 0.8 runs from the opening through Point Insertion, A Red Letter Day and six connected Route Kanal rooms. The demo ends as the airboat pulls away from Station 6. This is an unofficial fan project.
+A work-in-progress Game Boy Advance RPG built with Butano. Build 0.9 runs from the opening through Point Insertion, A Red Letter Day, Route Kanal and a playable first stretch of Water Hazard. The demo ends at the Station 7 barn. This is an unofficial fan project.
+
+[Gameplay videos](videos/README.md) · [River Run and Spillway guide](docs/river-run.md)
 
 ## Play
 
-Open the compiled ROM in mGBA with integer scaling. The native picture is 240 × 160. The development build saves at room entry.
+Open the compiled ROM in mGBA with integer scaling. The native picture is 240 × 160. The story saves at room entry and after discoveries. On the river, Continue returns to the launch with saved progress.
 
 | Input | Action |
 | --- | --- |
@@ -18,6 +20,10 @@ Open the compiled ROM in mGBA with integer scaling. The native picture is 240 ×
 | L / R near a crate | Pull / push the crate you face |
 | Start, then Select | Restart the room |
 | A in an armed encounter | Choose a command. Tap with the drums for up to 16 crowbar hits. |
+| L during the incoming attack bar | Guard for one point of damage. Four crowbar hits interrupt the attack instead. |
+| Select on the spillway or river | Pause and read the chart |
+| D-pad on the river | Steer. Hold A to boost. |
+| B on the river | Park or land at a striped berth. A at the boarding point gets you back on. |
 | B in an armed encounter | Highlight Run away. A confirms. |
 | R facing a barnacle | Spend one pistol round |
 | L / A / R at the wheel | Lift the left, centre or right bridge section |
@@ -34,11 +40,15 @@ Press B to return to the default title selection before counting taps. Press A t
 | Back room | R three times |
 | Checkpoint | R four times |
 | Passage | R eleven times |
-| Rail siding, before the crowbar | L nine times |
-| Route Kanal, after the handoff | L eight times |
-| Drain | L six times |
-| Pump room | L four times |
-| Airboat | L three times |
+| Rail siding, before the crowbar | L eleven times |
+| Route Kanal, after the handoff | L ten times |
+| Boxcar | L nine times |
+| Drain | L eight times |
+| Safe house | L seven times |
+| Pump room | L six times |
+| Airboat launch | L five times |
+| Spillway | L four times |
+| River Run | L three times |
 | Ambush | L twice |
 | Practice | L once |
 
@@ -58,7 +68,7 @@ bash tools/assets.sh
 make -C station -j4 LIBBUTANO=/absolute/path/to/butano/butano
 ```
 
-Load `station/station.gba`. Regenerate the assets after editing JavaScript, sound sources or dialogue in `station/script.txt`, `station/red.txt` or `station/kanal.txt`. Each dialogue line maps to a numeric dialogue ID. The intro captions live in `station/include/projection.h`. Keep those IDs stable when extending the script.
+Load `station/station.gba`. Regenerate the assets after editing JavaScript, sound sources or dialogue in `station/script.txt`, `station/red.txt`, `station/kanal.txt` or `station/delta.txt`. Each dialogue line maps to a numeric dialogue ID. The intro captions live in `station/include/projection.h`. Keep those IDs stable when extending the script.
 
 ## Test and record
 
@@ -68,16 +78,17 @@ Use a C++20 host compiler for the path and crate checks. For the emulator tests 
 bash tools/test.sh
 export MGBA_CORE=/absolute/path/to/mgba_libretro.so
 bash tools/emulator.sh
-bash encode08 Route-Kanal-0.8-4x.mp4
-bash encode08 Station-0.8-4x.mp4 interactions
+bash encode09 Spillway-0.9-4x.mp4
+bash encode09 River-Run-0.9-4x.mp4 river
 ```
 
-The capture commands need FFmpeg with libx264 and about 2 GB of temporary space. They record continuous mGBA runs with scripted button presses and 4× nearest-neighbour scaling. The first begins at the rail siding and ends on the boat. The second covers scanner avoidance and capture, the back room, both checkpoint outcomes and the walk into the plaza. `test_kanal.py campaign` runs a normal game across both chapter boundaries and reboots at three checkpoints. Older numbered capture scripts target earlier ROMs.
+The capture commands need FFmpeg with libx264 and about 1 GB of temporary space per run. They record continuous mGBA runs with scripted button presses and 4× nearest-neighbour scaling. The first visits both banks, restores the radio, then re-enters the room in test mode to try the scanner battle. The second runs from launch to the barn. Older numbered capture scripts target earlier ROMs. Keep the [video index](videos/README.md) current when publishing a new build.
 
 ## Source guide
 
 - `station/src/main.cpp` handles the room state, dialogue, controls and transitions.
-- `station/include/battle.h`, `battle_ui.h`, `sound_battle.h` and `fightart.h` own combat. `kanal.h` stages the six new scenes.
+- `station/include/battle.h`, `battle_ui.h`, `sound_battle.h` and `fightart.h` own combat. `kanal.h` stages the chapter.
+- `intent.h` handles forecasts, damage and recovery. `lookout.h` and `spillway.h` handle the patrol, cover and radio quest. `river_layout.h` supplies the same banks to collision, map rendering and the art generator. `river.h` controls the boat and landings.
 - `station/include/motion.h` and `station_layout.h` define the shared movement rules, routes and occupancy. `air.h` handles scanner flight, descent and exposure.
 - `station/atelier.js` builds the indexed art. The portrait, eye and call screen use separate generators. `station/base.h` contains the base palette, legacy glyphs and some unused prototype assets.
 - `station/score.py`, `station/tracker.py` and `station/foley.py` generate FastTracker XM modules, WAV effects and MIDI sketches. Butano calls mmutil to build the Maxmod bank. MIDI files are editing aids.

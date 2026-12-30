@@ -71,7 +71,7 @@ int width(const char* s){
  int n=12;
  for(;*s;++s){
   unsigned char c=*s;
-  n+=c=='^'?28:c=='@'||c=='~'||c=='{'||c=='}'?14:advanceBy[c];
+  n+=c=='%'?32:c=='^'?28:c=='@'||c=='~'||c=='{'||c=='}'?14:advanceBy[c];
  }
  return n;
 }

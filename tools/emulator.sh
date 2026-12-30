@@ -9,3 +9,7 @@ python3 test_beat.py
 for route in campaign alternate dry; do
     python3 test_kanal.py "$route"
 done
+
+python3 test_intent.py
+python3 test_spillway.py
+python3 test_river.py

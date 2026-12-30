@@ -84,15 +84,17 @@ extern int cooldown;
 #include "escape_layout.h"
 #include "battle.h"
 #include "lines.h"
-static_assert(sizeof(lines)/sizeof(lines[0])==159);
+static_assert(sizeof(lines)/sizeof(lines[0])==193);
 int idx,last;
 bool revealed;
-const char* labels[]={"TRAIN","ARRIVALS","BACK ROOM","CHECKPOINT","PLAZA","COURTYARD","APARTMENT","ROOFTOPS","WAREHOUSE","LIFT","PASSAGE","KLEINER LAB","TRANSMITTER","SUBSTATION","RAIL SIDING","ROUTE KANAL","BOXCAR","DRAIN","SAFE HOUSE","PUMP ROOM","AIRBOAT","AMBUSH","PRACTICE"};
+const char* labels[]={"TRAIN","ARRIVALS","BACK ROOM","CHECKPOINT","PLAZA","COURTYARD","APARTMENT","ROOFTOPS","WAREHOUSE","LIFT","PASSAGE","KLEINER LAB","TRANSMITTER","SUBSTATION","RAIL SIDING","ROUTE KANAL","BOXCAR","DRAIN","SAFE HOUSE","PUMP ROOM","AIRBOAT","SPILLWAY","RIVER RUN","AMBUSH","PRACTICE"};
 const char* speaker(int i){
  if(i>=132){
   switch(redRoles[i-83]){
    case 'I':return "HEV";
    case 'D':return "Barnacle";
+   case 'T':return "Radio operator";
+   case 'N':return "Canal notes";
    case 'L':return "Lookout";
    case 'P':return "Civil Protection";
    case 'R':return "Radio";
@@ -142,28 +144,36 @@ void begin(int a,int b){idx=a;last=b;mode=TALK;if(a==56)FX(pounding);else if(a==
 int arrivalKey=-1;
 int heldDir();
 void enter(int n){
- arrivalKey=n>=Rail&&n<=Dock?heldDir():-1;
+ int from=mode==TITLE?-1:room;
+ arrivalKey=n>=Rail&&n<=River?heldDir():-1;
+ chart=false;
+ if(mode==TITLE)found=rehearsal?0:save.met;
+ if(n<=Rail)found=0;
+ if(n==room&&mode!=TITLE){
+  found=checkFound;
+  if(mode==MENU&&n>=Rail&&n<=River)hp=checkHealth;
+ }
  // The room-entry inventory belongs to the checkpoint. Death and Reset
  // restore spent rounds, while the next room inherits the actual remainder.
- if(n<=Rail||n>Dock)ammo=0;
- else if(mode==TITLE)ammo=rehearsal?3:clampI(save.cleared-1,3);
+ if(n<=Rail||n>River)ammo=0;
+ else if(mode==TITLE)ammo=rehearsal?3:clampI(save.cleared-1,12);
  else if(n==room)ammo=checkAmmo;
  checkAmmo=ammo;
  if(n==0){BED(rails);}else if(n==Roof){BED(pursuit);}else if(n==1||n==4){SCORE(arrival);}else{BED(air);}
- returnLight=clockTime=0;flightTime=0;room=n;armed=n>=Rail;hasPistol=n>Rail&&n<=Dock;listening=false;pip={2,6};face=2;carrying=0;cleared=false;climbing=privacy=retreat=escort=whiteout=0;guardY=6;
+ returnLight=clockTime=0;flightTime=0;room=n;armed=n>=Rail;hasPistol=n>Rail&&n<=River;listening=false;pip={2,6};face=2;carrying=0;cleared=false;climbing=privacy=retreat=escort=whiteout=0;guardY=6;
  cells[0]={5,7};cells[1]={10,3};cells[2]=n==2?Pt{8,4}:Pt{-16,-16};revealed=called=motionFrame=false;
  if(n>=Yard)pip=n==Lift?Pt{6,6}:Pt{1,n==Loft?5:6};
  player.reset(pip,face);boxStep.reset({},0);contact=activeBox=queuedDir=-1;pending=gait=0;
  if(n==1)crowd.reset(concourseAI::plan,pip);
  resetAir();initProps();resetTool();if(n==Arena)setupTrial();
  mode=FIELD;
- if(!rehearsal){save={0x115701,n,hp,tea,ammo+1,0};sram::write(save);hasSave=true;}
+ keep();
  if(n==0)begin(3,3);
  if(n==1)begin(6,8);
  if(n==2)begin(60,62);
  if(n==3)begin(18,18);
  if(n>=Yard)startEscape();
- startRed();if(inKanal())startKanal();resetHints(n);resetAmbient(n);
+ startRed();if(inKanal())startKanal(from);resetHints(n);resetAmbient(n);
 }
 void advance(){
  if(idx<last){++idx;if(idx==62){escort=1;FX(radio);}else if(idx==14){privacy=31;FX(unmask);}else ping(1740,1);return;}
@@ -408,11 +418,10 @@ void world(){
  if(room<2){
   stage(x,y,pose);return;
  }
- const u8* bg[]={carriage,terminal0,terminal1,terminal2,square,courtyard,flat,rooftops,warehouse,liftCab,passageRed,labRed,teleportRoom,substationRed,trackRed,kkYard,kkCar,kkDrain,kkShelter,kkSluice,kkDock,testFloor,testFloor};
+ const u8* bg[]={carriage,terminal0,terminal1,terminal2,square,courtyard,flat,rooftops,warehouse,liftCab,passageRed,labRed,teleportRoom,substationRed,trackRed,kkYard,kkCar,kkDrain,kkShelter,kkSluice,kkDock,kkReach,kkRiver,testFloor,testFloor};
  static_assert(sizeof(bg)/sizeof(*bg)==Count);
- backdrop(bg[room]);
-
  camX=camY=numPeople=0;
+ if(room==Reach)reachBase();else if(room==River)riverBase();else backdrop(bg[room]);
  int blink=frameNo%157;
  int mood=blink<5?2:blink>113?1:0;
  if(room==2){
@@ -486,6 +495,7 @@ void world(){
 }
 
 #include "battle_ui.h"
+int feetForText(){return room==River&&shore<0?boat.y()-camY:player.foot().y-camY;}
 void render(){
  if(mode==INTRO){project();return;}
  if(mode==TITLE||mode==ENDING){
@@ -498,15 +508,16 @@ void render(){
     text(12,129,"{ } Choose     @ Play    ~ Back",8);
     text(12,145,"Normal save is protected",86);
    }else{
-    text(12,114,"CITY 17     /     BUILD 0.8",21);
+    text(12,114,"CITY 17     /     BUILD 0.9",21);
     text(12,129,hasSave?"@ New game    ^ Continue":"@ New game    ^ Skip during intro",8);
     text(12,145,music::playing()?"{ } Test room   % Stop":"{ } Test room   % Suit cue",13);
    }
-  }else{rect(0,108,240,52,1);text(10,113,"NEXT / WATER HAZARD",13);text(10,133,"End of demo      ^ Title");}
+  }else{rect(0,108,240,52,1);text(10,113,"STATION 7   /   WATER HAZARD",13);text(10,133,"End of demo      ^ Title");}
   return;
  }
  if(mode==FIELD||mode==TALK||mode==MENU){
   world();
+  if(chart){paintChart();return;}
   if(mode==FIELD&&!climbing){fieldHints();ambientSpeech();}
   chargeMeter();focusBrackets();
   if(mode==TALK){
@@ -516,7 +527,7 @@ void render(){
    int height=34;
    for(auto ptr=speech; *ptr; ++ptr)if(*ptr=='\n')height+=11;
    if(portrait>=0&&height<54)height=54;
-   int top=(redRoom()||inKanal())?157-height:(room==3||(room>=Yard&&pip.y>=6)||((room==0||room==1)&&pip.y>=6&&idx>=3&&idx!=6&&idx!=7&&idx!=8))?3:157-height;
+   int top=((room==Reach||room==River)&&feetForText()>96)?3:(redRoom()||inKanal())?157-height:(room==3||(room>=Yard&&pip.y>=6)||((room==0||room==1)&&pip.y>=6&&idx>=3&&idx!=6&&idx!=7&&idx!=8))?3:157-height;
    panel(4,top,232,height,94);
    int left=portrait<0?13:62;
    if(portrait>=0){
@@ -530,7 +541,7 @@ void render(){
    if(idx==3||idx==83||frameNo%64<46)text(218,top+height-13,idx==3||idx==83?"@":">",62);
   }
   if(mode==MENU){
-   if(rehearsal){panel(6,129,228,22);text(14,136,"} Choose a different test room",62);}panel(6,38,228,92);text(15,47,labels[room],13);if(armed)text(135,47,room>=Tracks&&room<=Dock?"Crowbar":"TEST  Crowbar",62);else if(suited)text(152,47,"HEV V",62);
+   if(rehearsal){panel(6,129,228,22);text(14,136,"} Choose a different test room",62);}panel(6,38,228,92);text(15,47,labels[room],13);if(armed)text(135,47,room>=Tracks&&room<=River?"Crowbar":"TEST  Crowbar",62);else if(suited)text(152,47,"HEV V",62);
    text(15,61,room==Arena?"Hold ~ to wind up. Walk while charging.\nRelease beside the officer. Watch left!\n% Lv 1 / Lv 3     ^ Help":room==Lab?"Hold ~ then release to dash. ~ stops.\n{ Hold / drop    @ Use    } Push\nOrange lane   { Lift by hand\nHold ~ for the gun. @ Launch.":inKanal()?kanalHelp():redRoom()?redHelp():room>=Yard?districtHelp():room==1?"Head east. @ Talk. Move to dodge.\nHold ~ then release to dash.":room==2?(!called?"Go to Barney by the back wall.\nFace him and press @ to talk.":"Build steps under the open window.\n@ Push onto a crate     { Pull the top\nFace the low step. @ Climb"):room==3&&!cleared?"Face the can and press @ to pick it up.\nFace bin or officer. @ Toss   { Drop":"Face someone and press @ to talk.\nHold ~ then release to dash.");
    if(hasPistol){text(189,47,"Gun",21);num(210,47,ammo,62);}
    text(15,113,"% Reset room     ~ Back",21);
@@ -545,7 +556,7 @@ int main(){
  for(int i=0;i<int(sizeof(colors)/2);i++)((volatile u16*)0x5000000)[i]=colors[i];
  for(int n=0x20;n<=0x2e;n+=2)IO(n)=(n==0x20||n==0x26)?256:0;
  while(true){
-  tick();stationTime();
+  tick();if(!chart)stationTime();
   if(room>=Yard)districtTime();
   if(room==Arena)trialTime();
   if(mode!=FIELD)dash.reset();

@@ -40,7 +40,7 @@ def score(name,vol):
  # All cues draw on the same small set of patches. mmutil shares identical samples.
  speed=3
  rowtime=2.5*speed/bpm
- rows={'arrival':256,'pursuit':256,'impeller':256,'suit':94}[name]
+ rows={'arrival':256,'pursuit':256,'impeller':256,'downstream':256,'suit':94}[name]
  # 168 whole cycles, with two other oscillators exactly one cycle detuned.
  f=440*2**((48-69)/12)
  length=round(R*168/f)
@@ -62,7 +62,7 @@ def score(name,vol):
  for t,m,d,g,i in sequence:
   row=round(t/rowtime)
   if name=='arrival':lane=count[i]%4 if i==0 else 4+count[i]%2
-  elif name in ('pursuit','impeller'):lane=4+count[i]%2 if i==1 else i-2
+  elif name in ('pursuit','impeller','downstream'):lane=4+count[i]%2 if i==1 else i-2
   else:lane=count[i]%3 if i==0 else 3+count[i]%3 if i==1 else 4 if i==2 else 5
   count[i]+=1
   levels=np.array([g*(192 if name=="arrival" else 168)*vol/.5])
@@ -168,3 +168,21 @@ save('splash',.46)
 start(116);x=tm(1.91)
 mix(0,(.37*noise(x,900)+.25*s(tau*(41*x+9*x*x)+1.3*s(x*20)))*(.58+.42*s(tau*(15*x+6*x*x))))
 save('motor',.51,.3)
+
+# Prop wash, short enough to pitch-shift and stop between traversals.
+start(16);x=tm(.26)
+mix(0,(.18*noise(x,1300)+.18*s(tau*87*x+.5*s(tau*14*x))+.08*s(tau*171*x))*(.72+.28*s(tau*28*x)))
+save('prop',.34,.05)
+# Downstream. The motor and the bass trade low pulses under a sparse bell line.
+start(1200,104)
+for bar,m in enumerate([36,43,41,38,36,39,41,43]):
+ for off,v in [(0,0),(3,12),(6,7),(8,0),(11,12),(14,7)]:
+  tone((bar*16+off)*15/104,m+v,.22,.17 if v else .25,2)
+ for i in range(8):
+  at=(bar*8+i)*30/104
+  drum(at,2,.06 if i%2 else .085)
+  if i in (0,4,7):drum(at,0,.19)
+  if i in (2,6):drum(at,1,.11)
+ for off,v in [[(1,24),(5,31),(12,26)],[(3,19),(10,24)],[(0,28),(4,24),(11,31)],[(7,29),(13,24)]][bar%4]:
+  tone((bar*16+off)*15/104,m+v,.59,.12,1)
+save('downstream',.51)
