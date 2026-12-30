@@ -1,0 +1,39 @@
+# Butano / devkitARM
+/butano/
+/station/build/
+/station/.vscode/
+*.elf
+*.gba
+*.map
+*.sav
+*.srm
+*.state
+*.ss[0-9]
+*.o
+*.d
+
+# Regenerated from the art tools and sound sources
+/station/include/art.h
+/station/include/audio.h
+/station/include/callscreen.h
+/station/include/gman.h
+/station/include/iris.h
+/station/include/lines.h
+/station/src/audio.s
+/station/pcm/
+/station/midi/
+
+# Captures, private inputs and local configuration
+/upload/
+/references/
+/captures/
+*.mp4
+*.rgb
+*.pcm
+*.pdf
+*.zip
+.env
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
