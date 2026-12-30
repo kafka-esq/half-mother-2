@@ -1,4 +1,5 @@
 #pragma once
+extern int stepK;
 // Optional remarks. No input handling, script advance or changes to the
 // speaker's itinerary. Time is measured in 30 Hz field updates.
 namespace ambient {
@@ -22,7 +23,10 @@ constexpr Remark remarks[]={
  {Apartment,0,0,0,"Quiet!","Keep low."},
  {Apartment,0,0,1,"Lights out!",nullptr,true},
  {Research,120,80,-1,"Lamarr, drop that."},
- {Research,152,80,-1,"Orange suits you."}
+ {Research,152,80,-1,"Orange suits you."},
+ {Refuge,88,96,-1,"Keep your voice down.","Another train."},
+ {Hideout,88,96,-1,"Come in, Twelve.","Is anyone there?"},
+ {Dock,120,96,-1,"Tank's full.","Watch that current."}
 };
 constexpr int count=sizeof(remarks)/sizeof(*remarks);
 static_assert(count<=32);
@@ -106,14 +110,14 @@ void resetAmbient(int n){
 }
 void ambientSpeech(){
  using namespace ambient;
- if(mode!=FIELD||(room!=0&&room!=1&&room!=Yard&&room!=Apartment&&room!=Research))return;
+ if(mode!=FIELD||(room!=0&&room!=1&&room!=Yard&&room!=Apartment&&room!=Research&&room!=Refuge&&room!=Hideout&&room!=Dock))return;
  Speech& s=speech;
  if(s.last!=frameNo-1){
   if(s.active>=0)s.end();
   s.idle=0;
  }
  s.last=frameNo;
- if(cue!=Quiet||focusId>=0||exposure||dash.charge||dash.running||
+ if((room==Hideout&&stepK<4)||cue!=Quiet||focusId>=0||returnLight||dash.charge||dash.running||
     tool!=Free||swing||field_tips::state.shown){
   if(s.active>=0)s.end();
   s.idle=0;return;

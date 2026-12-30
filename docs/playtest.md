@@ -1,4 +1,4 @@
-# Build 0.7 playtest
+# Build 0.8 playtest
 
 Open the ROM at 2×, 3× or 4× with frame blending off. All field art and hit poses are authored on the 240 × 160 grid. The two rooms below share the same movement and rendering code as the chapter. They never write the story save.
 
@@ -31,6 +31,10 @@ Before carrying a new interaction into a chapter, check tap, hold, release, wron
 ## Regression checks for the campaign
 
 - On the train, walk while a passenger speaks. The bubble should follow the speaker, expire and stay gone. Interacting with a speaker still opens a conversation.
-- In the back room, watch the camera and screen when Barney asks for privacy. The lens folds away, the red lamp goes dark and the monitor comes back only for the call. No floor targets are needed. Two crate-widths of open window sit directly above the two final positions. With the new desk footprint the shortest route is 18 actions. The shortest one-pull route takes 22. Both move crates eight times.
-- At the checkpoint, pick up the can. Try a free throw down the corridor, then recover the can. Throw it into the bin to pass. Reset the room and throw at the officer. The unarmed encounter offers only Run away.
-- In Passage, play through the [new chapter](red-letter-day.md). Try the exit before taking the suit, the breaker before connecting the plug and moving away while lifting the cable. A reboot or room reset should restore the correct equipment at each room entrance.
+- In the back room, watch the camera and screen when Barney asks for privacy. The lens folds away, the red lamp goes dark and the monitor comes back only for the call. No floor targets are needed. Two crate-widths of open window sit directly above the two final positions. Stack a pair beneath either side of the sill. L pulls the top crate free. A starts the climb from the single crate. The solver finds 23 actions, or 27 with only one pull, before the final A.
+- At the checkpoint, pick up the can. Try a free throw down the corridor, then recover the can. Throw it into the bin to pass. Reset the room and throw at the officer. Only the second path shows a baton strike. Wait through the flash and the officer steps aside. HP stays unchanged.
+- In Passage, play through the [lab chapter](red-letter-day.md). Try the exit before taking the suit, the breaker before connecting the plug and moving away while lifting the cable. A reboot or room reset should restore the correct equipment at each room entrance.
+
+- In Arrivals, avoid a scanner by walking away before it finishes focusing. Let it catch you the second time. After the flash, stand still for at least 20 seconds. It should climb away and ignore the same spot. Move three tiles before testing another encounter.
+- At Rail Siding, reset after collecting the crowbar to test the equipment gate. At Route Kanal, try a single hit, then a long combo. A tap too early ends a chain. Holding A never earns bonus hits.
+- In the drain, spend all three rounds and reset. Try feeding all three barnacles instead. After entering the shelter, check the ammo count and fight the Manhack with a crowbar. At the wheel, leave halfway through, then return. The float heights should persist.

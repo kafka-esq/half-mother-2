@@ -69,7 +69,7 @@ void trialArt(){
   int u=stalker.x,v=stalker.y;
   put(u-6,v,12,4,smallContact,-100);
   put(u-14,v-9+(sineLut[(clockTime*4)&255]-128)/66,28,24,
-      overheadDrone+672*(warningTicks?1:0),90);
+      overheadDrone+672*(warningTicks?(u>player.foot().x?9:10):u>player.foot().x?6:7),90);
   if(warningTicks)text(u-2,v-43,"!",62);
  }else if(fadeEnemy){
   for(int j=0;j<6;++j){

@@ -145,7 +145,7 @@ void labStage(){
  if(activeBox<0)put(16*cells[0].x,16*cells[0].y+16,16,18,boxA);
  else{Pt xy=slidingFoot();put(xy.x-8,xy.y,16,18,boxA);}
  drones[0].x=22+distanceI(clockTime%384-192);
- drawAir();
+ yaw[0]=clockTime%384<191?-2:2;drawAir();
 }
 bool labTalk(Pt p){
  if(p.y!=2||p.x<1||p.x>13||p.x%2==0)return false;

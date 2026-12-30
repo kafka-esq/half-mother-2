@@ -45,7 +45,7 @@ Sound in this build includes the low flutter, horn, rail bed, arrival cue, small
 - Watch an NPC walking through a turn. Feet move along the direction of travel. Floor shadows stay behind all bodies.
 - Let the second officer leave. Approach Barney and check that the screen shows the caller only during the call.
 - Solve the room once with several pulls and once with a single pull. Test the trash can and the officer on separate runs.
-- Retreat from each encounter unarmed. Repeat with the test crowbar. Verify that a victory opens the route and a defeated scanner stays gone for that visit.
+- Let each automatic encounter finish without touching the controls. Check armed combat separately in Ambush.
 
 ## Build 0.6
 
@@ -60,3 +60,7 @@ Maxmod now plays the score. The three cues use note events and pitched instrumen
 ## Build 0.7
 
 Barney's privacy line shuts off the camera. The monitor wakes for the call. The desk now blocks the end of the window wall. Gordon moves with a crate, and the two crate positions sit flush beneath the open sill. The floor is unmarked. The can spins when thrown and bounces after striking the officer. Scanner and officer encounters have separate reactions to a normal hit, a counterattack, a successful escape and a finishing blow. The elevator now leads into [A Red Letter Day](red-letter-day.md).
+
+## Build 0.8
+
+The third crate makes the window a two-height staircase. Build on either side of the opening. The scanner can turn fully sideways, close its lens and turn its back. Its flash and the officer’s stun each play inside a short automatic encounter. The field remains visible through a single fade back. The campaign no longer offers a test crowbar. The [next combat chapter](route-kanal.md) starts beyond the boards.

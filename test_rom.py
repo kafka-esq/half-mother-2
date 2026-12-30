@@ -1,7 +1,7 @@
 """Run fixed input on the mGBA libretro core and inspect the matching ELF's symbols.
 
 Run a fresh process for each case. The game gets input through the controller,
-including the test crowbar. No state writes, save states or memory patches.
+with no state writes, save states or memory patches.
 """
 import ctypes as c
 import os
@@ -46,29 +46,91 @@ def save_bytes():
     assert size>=24
     return c.string_at(emu.L.retro_get_memory_data(0),size)
 
-def win(cop):
-    assert mode()==4 and flag('patrol')==cop and flag('armed')
-    play('4:d 8')
-    for _ in range(2):
-        assert mode()==4 and val('selected')==1
-        play('3:A')
-        assert mode()==5
-        for _ in range(360):
-            if mode()!=5:
-                break
-            frame('A' if val('beat') in (10,11,25,26,40,41,55,56) else '')
-        assert mode()==6 and val('hits')==4 and val("damage")==18, (mode(),val("hits"),val("damage"),val("beat"))
-        for _ in range(390):
-            if mode()!=6:
-                break
-            frame()
-    assert mode()==1 and val('hp')==48
+FIELD,TALK,FIGHT,RESULT,INTERLUDE=1,2,4,6,10
+RAIL,ARENA,PRACTICE=15,21,22
+
+def point(name,offset=0):
+    return val(name,offset),val(name,offset+4)
+
+def crates():
+    return sorted(point('cells',i*8) for i in range(3))
+
+def automatic_encounter(cop):
+    # A pre-weapon encounter runs to completion without button presses.
+    assert mode()==INTERLUDE and flag('patrol')==cop and not flag('armed')
+    assert val('hp')==48 and not flag('hasPistol')
+    for _ in range(240):
+        if mode()!=INTERLUDE:
+            break
+        frame()
+        assert val('hp')==48
+    assert mode()==FIELD and val('encounter')==78 and val('returnLight')>0
+    if cop:
+        assert flag('cleared') and not val('carrying')
+    else:
+        assert val('focusId')==-1 and point('lastPhoto')==point('pip')
+    play('42')
+    assert mode()==FIELD and not val('returnLight') and val('hp')==48
+
+def climb_puzzle(route):
+    import puzzle05 as puzzle
+    if route=='right':
+        # Both solvers finish with the double stack on the left. Push the
+        # first crate one step farther to exercise the mirrored staircase.
+        moves='r d d d r uA uA uA uA l u rA rA rA rA l d d r uA r r uL r u lA d l uA l u'.split()
+    else:
+        moves,_=puzzle.solve(None if route=='shortest' else 1)
+    _,delays=puzzle.verify(moves)
+    def compare(state):
+        expected=sorted(puzzle.xy(k) for k in state[1:])
+        assert crates()==expected,(crates(),expected)
+        assert point('pip')==puzzle.xy(state[0]),(point('pip'),puzzle.xy(state[0]))
+        assert val('activeBox')==-1 and not val('climbing') and not flag('armed')
+    state=puzzle.START
+    compare(state)
+    checked_stack=False
+    for action,delay in zip(moves,delays):
+        state=dict(puzzle.transitions(state)).get(action,state)
+        play(f'3:{action} {16+delay}')
+        compare(state)
+        if route=='unstack' and not checked_stack and crates().count((8,3))==2:
+            # A double stack cannot be pushed. Pull just the top crate off,
+            # step backward and use the alternate push button to restore it.
+            assert point('pip')==(8,4) and crates().count((8,3))==2
+            play('3:uA 35')
+            compare(state)
+            play('3:uL 40')
+            compare(dict(puzzle.transitions(state))['uL'])
+            play('3:uR 40')
+            compare(state)
+            checked_stack=True
+    low=8 if route=='right' else 9
+    assert crates()==[(8,3),(17-low,3),(9,3)] and point('pip')==(low,4)
+    if route=='unstack':
+        assert checked_stack
+        play('3:l 16 3:u 16 4:A 15')
+        assert mode()==TALK and val('idx')==22 and not val('climbing')
+        play('4:A 12 3:r 16 3:u 16')
+        compare(state)
+    play('4:A')
+    assert 0<val('climbing')<4
+    last=0
+    for _ in range(160):
+        if val('room')!=2:
+            break
+        last=val('climbing')
+        frame()
+    assert last==52 and val('room')==3 and val('idx')==18 and mode()==TALK
+    play('12')
 
 if case=='rooms':
     play('80')
-    for j in range(17):
+    pages=[1,3,8,1,0,1,1,1,0,0,0,0,0,2,1,0,3,0,1,0,1,0,0]
+    assert len(pages)==PRACTICE+1
+    for j,count in enumerate(pages):
         play('4:R 15 4:A 30')
-        assert flag('rehearsal') and val('room')==j
+        assert flag('rehearsal') and val('room')==j,(j,val('room'),mode())
+        assert flag('armed')==(j>=RAIL),(j,flag('armed'))
         if j==9:
             play('42 '+advance(3))
             assert val('room')==10 and val('idx')==83
@@ -78,8 +140,8 @@ if case=='rooms':
         if j==10:play(advance(2)+'125 '+advance(1))
         elif j==11:play(advance(8)+'155 '+advance(6))
         elif j==12:play(advance(3)+'69 '+advance(2))
-        else:play(advance([1,3,8,1,0,1,1,1,0,0,0,0,0,2,1,0,0][j]))
-        assert mode()==1
+        else:play(advance(count))
+        assert mode()==FIELD,(j,mode(),val('idx'))
         play('4:S 21 4:R 21')
         assert mode()==0
     play('4:b 12 4:A 20 4:S 24 4:A 22 402:r 20 4:A 20')
@@ -91,7 +153,7 @@ if case=='rooms':
     play('4:A 18 4:S 15 4:R 14 4:b 10 4:S 35')
     assert val('room')==1 and not flag('rehearsal') and original==save_bytes()
 elif case=='ending':
-    play('80 '+'4:L 12 '*12+'4:A 26')
+    play('80 '+'4:R 12 '*6+'4:A 26')
     assert val('room')==5 and val('idx')==63
     take=subprocess.check_output([sys.executable,'take06.py'],text=True)
     tail=take.split('!takeMiscount')[1].split()
@@ -108,7 +170,7 @@ elif case=='letter':
     script=subprocess.check_output([sys.executable,'take07.py'],text=True)
     stops={'passage07':(10,83),'lab07':(11,86),'cabinet07':(11,99),'online07':(11,100),
            'trans07':(12,104),'cable07':(12,108),'connect07':(12,109),'yard07':(13,117),
-           'track07':(14,119),'barney07':(14,120),'ending07':(14,125)}
+           'track07':(14,119),'barney07':(14,120)}
     for arg in script.split():
         if arg.startswith('!'):
             key=arg[1:]
@@ -120,10 +182,11 @@ elif case=='letter':
             if key=='deep07':assert flag('cue')==7
             if key=='throw07':assert not flag('armed')
             if key=='crowbar07':assert flag('armed') and flag('suited')
+            if key=='smash07':assert val('room')==14 and flag('splintered')
         elif not arg.startswith('+'):play(arg)
-    assert mode()==7 and flag('splintered') and not flag('hasSave')
+    assert val('room')==RAIL and flag('armed') and flag('suited') and not flag('hasSave')
 elif case=='gates':
-    play('80 '+'4:L 12 '*6+'4:A 20 '+advance(8)+'155 '+advance(6)+'166:r 24 43:u 30')
+    play('80 '+'4:R 12 '*12+'4:A 20 '+advance(8)+'155 '+advance(6)+'166:r 24 43:u 30')
     assert val('room')==11 and val('idx')==103 and not flag('suited')
     play('4:A 24 4:S 18 4:R 18 4:R 18 4:A 18 '+advance(3)+'75 '+advance(2)+'182:r 19 22:u 21 4:A 17')
     assert val('room')==12 and val('idx')==126 and val('redStep')==0 and flag('suited')
@@ -135,7 +198,7 @@ elif case=='gates':
     assert val('redStep')==0 and val('idx')==104 and not flag('hasSave')
 elif case=='practice':
     play('80 4:L 16 4:A 30')
-    assert flag('rehearsal') and val('room')==16 and flag('armed')
+    assert flag('rehearsal') and val('room')==PRACTICE and flag('armed')
     play('10:b 20')
     assert val('pip')==1
     play('48:b 14')
@@ -199,17 +262,21 @@ elif case=='can':
     play('4:A 32 4:A 18 3:r 20 4:A 75')
     assert val('idx')==21
     play('4:A 45')
-    assert mode()==4 and flag('patrol') and not flag('armed')
+    automatic_encounter(True)
 elif case.startswith('trial'):
     play('80 4:L 16 4:L 16 4:A 30')
-    assert val('room')==15 and flag('armed') and val('levelTrial')==1
+    assert val('room')==ARENA and flag('armed') and val('levelTrial')==1
     if case=='trial':
         play('36:br 32:b')
         assert val('loadTime')==30 and val('pip')==7 and val('pip',4)==6
         play('30')
         assert mode()==4 and flag('patrol') and val('foe')==22 and val('base')==34
-        play('4:A 115')
-        assert mode()==1 and not flag('sentryGone')
+        play('4:b 10')
+        assert mode()==FIGHT and val('selected')==1 and not flag('hasPistol')
+        play('4:A 10')
+        assert mode()==RESULT and flag('ran')
+        play('105')
+        assert mode()==FIELD and not flag('sentryGone') and val('hp')==48
     elif case=='trial_short':
         play('3:r 18 10:b 28')
         assert mode()==4 and flag('patrol') and val('foe') in (29,30)
@@ -222,7 +289,7 @@ elif case.startswith('trial'):
     else:
         raise ValueError(case)
 elif case=='bridge':
-    play('80 '+'4:L 15 '*10+'4:A 24 4:A 9 3:d 16 92:r 130')
+    play('80 '+'4:R 15 '*8+'4:A 24 4:A 9 3:d 16 92:r 130')
     assert val('room')==7 and val('hp')==42 and val('pip')==7
     play('370')
     assert val('hp')==36
@@ -252,18 +319,39 @@ else:
         assert val('focusTime')>=20
         play('3:d 19')
         assert val('focusId')==-1 and mode()==1
-        play('630 3:d 8 3:r 12')
-        assert mode()==4 and val('selected')==0 and not flag('armed')
-        play('4:A 111')
-        assert mode()==1 and val('focusId')==-1
+        for _ in range(900):
+            if mode()!=FIELD:
+                break
+            frame()
+        automatic_encounter(False)
+        # Cooldown expiration alone must not cause another photograph.
+        play('3:r 16 3:r 16')
+        assert point('pip')==(3,6)
+        for _ in range(1300):
+            frame()
+            assert mode()==FIELD and val('focusId')==-1
+        assert not val('cooldown')
+        play('3:r 16')
+        assert point('pip')==(4,6)
+        for _ in range(600):
+            if val('focusId')>=0:
+                break
+            frame()
+        assert mode()==FIELD and val('focusId')>=0
     elif case in ('cheat','bin','run'):
         if case=='cheat':
-            play('4:LRs 12 4:b 10 570')
-            win(0)
+            play('4:LRs 12 4:b 10')
+            assert mode()==FIELD and not flag('armed') and not flag('hasPistol')
+            for _ in range(900):
+                if mode()!=FIELD:
+                    break
+                frame()
+                assert not flag('armed')
+            automatic_encounter(False)
         play('690:r 10 '+advance(10)+'3:r 17 3:u 17 4:A 15 '+advance(15))
         assert val('room')==2 and flag('called')
-        play(subprocess.check_output([sys.executable,'puzzle05.py','--one-pull','--inputs'],text=True))
-        play('4:A 86 4:A 12 45:r 15 4:A 33')
+        climb_puzzle({'cheat':'unstack','bin':'shortest','run':'right'}[case])
+        play('4:A 12 45:r 15 4:A 33')
         assert val('room')==3 and val('carrying')==1
         if case=='bin':
             play('4:A 12 3:u 16 3:u 16 3:r 16 3:r 16 3:r 16 3:r 16 4:A 75')
@@ -271,12 +359,7 @@ else:
             play('4:A 12 3:d 16 3:d 16 95:r 12')
         else:
             play('4:A 12 85:r 12 4:A 79 4:A 60')
-            if case=='cheat':
-                win(1)
-            else:
-                play('4:d 8')
-                assert mode()==4 and val('selected')==0 and not flag('armed') and flag('patrol')
-                play('4:A 110')
+            automatic_encounter(True)
             play('85:r 15')
         assert val('room')==4 and mode()==1
     else:

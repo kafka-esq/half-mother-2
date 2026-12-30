@@ -40,7 +40,7 @@ def score(name,vol):
  # All cues draw on the same small set of patches. mmutil shares identical samples.
  speed=3
  rowtime=2.5*speed/bpm
- rows={'arrival':256,'pursuit':256,'suit':94}[name]
+ rows={'arrival':256,'pursuit':256,'impeller':256,'suit':94}[name]
  # 168 whole cycles, with two other oscillators exactly one cycle detuned.
  f=440*2**((48-69)/12)
  length=round(R*168/f)
@@ -62,7 +62,7 @@ def score(name,vol):
  for t,m,d,g,i in sequence:
   row=round(t/rowtime)
   if name=='arrival':lane=count[i]%4 if i==0 else 4+count[i]%2
-  elif name=='pursuit':lane=4+count[i]%2 if i==1 else i-2
+  elif name in ('pursuit','impeller'):lane=4+count[i]%2 if i==1 else i-2
   else:lane=count[i]%3 if i==0 else 3+count[i]%3 if i==1 else 4 if i==2 else 5
   count[i]+=1
   levels=np.array([g*(192 if name=="arrival" else 168)*vol/.5])
@@ -110,6 +110,17 @@ for bar,m in enumerate([38,38,41,36,38,34,36,37]):
   if i%2==0:drum(bar*2+i/4,i//2%2,.31)
  if bar%2:tone(bar*2+.25,m+26,.85,.14,1);tone(bar*2+.625,m+19,.8,.12,1)
 save('pursuit',.52)
+# Keep quarters audible under a double-time mechanical chatter.
+start(960,120)
+for bar,m in enumerate([40,39,40,34,40,39,35,36]):
+ for off,v in [(0,0),(.375,12),(.625,7),(1,0),(1.25,7),(1.875,12)]:
+  tone(2*bar+off,m+v,.124,.20 if v else .29,2)
+ for i in range(16):
+  if i%4!=1:drum(bar*2+i/8,2,.074 if i%2 else .117)
+  if i%4==0:drum(bar*2+i/8,i//4%2,.33)
+ for off,v in [(.25,31),(.875,30),(1.5,19)]:
+  tone(2*bar+off,m+v,.53,.092,1)
+save('impeller',.54)
 start(420,100)
 for i,m in enumerate([33,40,47,55,62,68,76]):
  tone(.145*i,m,4.6,.22 if i<3 else .145,0 if i<3 else 1)
@@ -134,3 +145,26 @@ for t,v in [(0,1),(.095,.48),(.15,.25)]:
 save('tin',.37)
 
 exec(open('foley.py').read())
+
+# Short one-shots for the pulse, baton, canals and pistol. No streaming.
+start(18);x=tm(.28)
+mix(0,(s(tau*330*x)+.45*s(tau*661*x)+.18*s(tau*1390*x)+.3*noise(x,3300)*np.exp(-x*95))*np.exp(-x*16))
+save('chime',.45)
+start(25);x=tm(.39)
+mix(0,(noise(x,3300)+.3*s(tau*(120*x+45*x*x)))*(.5+.5*s(tau*61*x)) * np.exp(-x*6))
+save('zap',.59)
+start(25);x=tm(.38)
+mix(0,(noise(x,3600)*np.exp(-x*37)+.5*noise(x,600)*np.exp(-x*17)+.6*s(tau*(59*x-1.2*np.exp(-x*70)))*np.exp(-x*20)))
+mix(.103,.28*noise(x,1700)*np.exp(-x*19))
+save('sidearm',.72)
+start(45);x=tm(.72)
+mix(0,(.37*noise(x,2700)+.15*s(tau*(250*x+410*x*x)))*(.63+.37*s(tau*(31*x+9*x*x))))
+save('cutter',.28)
+start(50);x=tm(.80)
+mix(0,noise(x,1100)*np.exp(-x*3.5))
+for i in range(16):
+ x=tm(.2);mix(i*.029,.32*s(tau*((175+20*(i%7))*x+860*x*x))*np.exp(-x*32))
+save('splash',.46)
+start(116);x=tm(1.91)
+mix(0,(.37*noise(x,900)+.25*s(tau*(41*x+9*x*x)+1.3*s(x*20)))*(.58+.42*s(tau*(15*x+6*x*x))))
+save('motor',.51,.3)

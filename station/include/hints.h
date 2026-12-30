@@ -46,7 +46,9 @@ Tip context(){
  if(room==2){
   if(!called&&p==Pt{3,4})return {Barney,"@ Talk",14};
   if(called&&boxAt(p)>=0){
-   if(ready())return {Climb,"@ Climb out",12};
+   if(ready())return {Climb,p.x==lowerX()?"@ Climb out":"Start on the low crate",12};
+   if(pileSize(p)==2)return {Pull,"{ Pull top crate",10};
+   if(pileSize(move(p,face))==1)return {Push,"@ Stack",10};
    bool push=!(state.learned&Push)&&!obstacle(move(p,face));
    bool pull=!(state.learned&Pull)&&!obstacle(move(pip,face^1));
    if(push&&pull)return {Push|Pull,"@ Push   { Pull",18};
@@ -107,7 +109,7 @@ void fieldHints(){
  if(s.lastFrame!=frameNo-1)s.close(); // A menu, dialogue or fight interrupted us.
  s.lastFrame=frameNo;
  if(motionFrame||player.active()||boxStep.active()||dash.running||dash.charge||
-    tool!=Free||tinAction!=Still||retreat||exposure||swing||keypad::a_pressed()||keypad::b_pressed()){
+    tool!=Free||tinAction!=Still||retreat||returnLight||swing||keypad::a_pressed()||keypad::b_pressed()){
   s.close();return;
  }
  Tip tip=context();

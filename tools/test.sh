@@ -9,5 +9,7 @@ ${CXX:-c++} -std=c++20 -Istation/include tests/escape_test.cpp -o "$work/escape"
 "$work/escape"
 ${CXX:-c++} -std=c++20 -Istation/include tests/kinetics_test.cpp -o "$work/kinetics"
 "$work/kinetics"
+${CXX:-c++} -std=c++20 -Istation/include tests/sound_battle.cpp -o "$work/pulse"
+"$work/pulse"
 python3 puzzle05.py
 python3 puzzle05.py --one-pull

@@ -5,3 +5,7 @@ cd "$(dirname "$0")/.."
 for test in intro rooms evade cheat bin run ending practice trial trial_short trial_intercept trial_clear bridge letter gates can ambient heavy; do
     python3 test_rom.py "$test"
 done
+python3 test_beat.py
+for route in campaign alternate dry; do
+    python3 test_kanal.py "$route"
+done

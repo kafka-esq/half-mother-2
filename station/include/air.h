@@ -3,8 +3,8 @@
 // player and reserves it until the pilot loses interest or retreats.
 struct Flyer {int x,y,height,destX,destY,pause;bool gone;};
 Flyer drones[2];
-int airCount,idleTime,focusId,exposure,cooldown,hoverWait,focusTime;
-Pt landing;
+int airCount,idleTime,focusId,yaw[2],cooldown,hoverWait,focusTime;
+Pt landing,lastPhoto;
 unsigned flightSeed;
 unsigned pick(unsigned n){
  flightSeed=flightSeed*1664525u+1013904223u;
@@ -15,7 +15,7 @@ void resetAir(){
  flightSeed=0xb14du+frameNo;
  airCount=room==1?2:smallSky()?1:0;
  drones[0]={144,115,52,70,133,0,false};drones[1]={503,132,52,426,110,0,false};
- idleTime=exposure=focusTime=0;focusId=-1;cooldown=55;hoverWait=100+pick(50);
+ lastPhoto={-50,0};yaw[0]=yaw[1]=0;idleTime=focusTime=0;focusId=-1;cooldown=55;hoverWait=100+pick(50);
 }
 bool vacant(Pt p){
  if(smallSky())return p.x>=1&&p.x<=13&&p.y>=6&&p.y<=8;
@@ -45,7 +45,7 @@ void releaseAir(bool beaten){
   claimAir(0);auto& d=drones[focusId];d.gone=beaten;
   d.destX=d.x;d.destY=d.y;d.pause=0;
  }
- focusId=-1;exposure=focusTime=idleTime=0;hoverWait=100+pick(50);
+ focusId=-1;focusTime=idleTime=0;hoverWait=100+pick(50);
 }
 void startApproach(){
  int best=10000,chosen=-1;
@@ -73,19 +73,20 @@ void approach(int& v,int goal,int rate){
  else v-=clampI(v-goal,rate);
 }
 void airTime(){
- if(exposure){
-  if(++exposure>=9){exposure=0;fight(false);}
-  return;
- }
  if(cooldown)--cooldown;
  if(motionFrame){
   if(focusId>=0){releaseAir(false);cooldown=70;}
   idleTime=0;
  }else if(idleTime<500)++idleTime;
- if(focusId<0&&idleTime>=50&&!cooldown)startApproach();
+ if(focusId<0&&idleTime>=50&&!cooldown&&distanceI(pip.x-lastPhoto.x)+distanceI(pip.y-lastPhoto.y)>=3)startApproach();
  for(int i=0;i<airCount;i++){
   auto& d=drones[i];if(d.gone)continue;
   if(i!=focusId&&d.height<52){++d.height;continue;}
+  if(clockTime%4==0){
+   int delta=d.destX-d.x;
+   int goal=i==focusId&&d.height<52?(d.x>player.foot().x?-1:1):delta<-16?-2:delta<-3?-1:delta>16?2:delta>3?1:0;
+   approach(yaw[i],goal,1);
+  }
   if(d.pause){--d.pause;continue;}
   if(d.x!=d.destX||d.y!=d.destY){
    approach(d.x,d.destX,i==focusId?2:1);
@@ -94,7 +95,7 @@ void airTime(){
    if(d.height>10){--d.height;continue;}
    if(++focusTime==1)FX(cursorfx);
    if(focusTime==16)FX(tickfx);
-   if(focusTime==30){exposure=1;FX(shutter);}
+   if(focusTime==30){lastPhoto=pip;fight(false);return;}
   }else{
    d.pause=15+pick(35);
    d.destX=smallSky()?24+pick(190):36+326*i+pick(295);
@@ -104,7 +105,7 @@ void airTime(){
 }
 // The tracking brackets tighten around the target only after landing.
 void focusBrackets(){
- if(focusId<0||!focusTime||exposure||mode!=FIELD)return;
+ if(focusId<0||!focusTime||mode!=FIELD)return;
  int cx=player.foot().x-camX,cy=player.foot().y-camY-14;
  int pad=clampI(10-focusTime/2,10);
  for(int dx:{-1,1})for(int dy:{-1,1}){
@@ -116,14 +117,13 @@ void drawAir(){
  for(int i=0;i<airCount;i++){
   auto& d=drones[i];if(d.gone)continue;
   int bob=(sineLut[(clockTime*3+i*83)&255]-127)/48;
-  int cycle=(clockTime/16+i)%4;
-  int pose=cycle==1?3:cycle==3?4:0;
-  if(i==focusId){
-   if(exposure)pose=exposure<=3?2:5;
-   else if(focusTime>=16)pose=1;
-   else pose=d.x>player.foot().x?3:4;
-   if(focusTime||exposure)bob=0;
-  }else if(d.height<52)pose=d.height<26?5:0;
+  constexpr int byYaw[]={6,3,0,4,7};
+  int pose=byYaw[yaw[i]+2];
+  if(i==focusId&&d.height<45){
+   bool left=d.x>player.foot().x;
+   pose=focusTime>=16?(left?9:10):(left?3:4);
+   if(focusTime)bob=0;
+  }else if(i!=focusId&&d.height<52)pose=d.height<16?5:8;
   put(d.x-14,d.y-d.height+bob,28,24,overheadDrone+672*pose,500);
   if(i==focusId&&d.height<36)put(d.x-6,d.y,12,4,smallContact,-256);
  }

@@ -28,8 +28,9 @@ emit('buttons',Buffer.concat(icons))
 // Convert the supplied lines to sentence case and wrap to measured glyph widths.
 let lines=fs.readFileSync('script.txt','utf8').trim().split('\n')
 const roles=[];for(const line of fs.readFileSync("red.txt","utf8").trim().split("\n")){let [role,phrase]=line.split("|");roles.push(role);lines.push(phrase)}
+for(const line of fs.readFileSync("kanal.txt","utf8").trim().split("\n")){let [role,phrase]=line.split("|");roles.push(role);lines.push(phrase)}
 let out=lines.map((s,i)=>{
- let max=i>=83||[3,4,5,9,10,11,12,13,14,15,16,17,18,19,20,21,22,24,27,47,48,49,51,53,54,55,57,58,60,61,62,28,29,30,31,66,73,74,75].includes(i)?151:200
+ let max=(i>=83&&i<132)||[3,4,5,9,10,11,12,13,14,15,16,17,18,19,20,21,22,24,27,47,48,49,51,53,54,55,57,58,60,61,62,28,29,30,31,66,73,74,75].includes(i)?151:200
  let line='',rows=[]
  for(let word of s.split(' ')){
  let trial=line?line+' '+word:word

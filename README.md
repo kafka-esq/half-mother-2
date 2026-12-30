@@ -1,6 +1,6 @@
 # Half-Mother 2
 
-A work-in-progress Game Boy Advance RPG built with Butano. Version 0.7 runs from the opening through the HEV suit, teleport accident and Barney's crowbar handoff. It ends after the boards at the rail siding. This is an unofficial fan project.
+A work-in-progress Game Boy Advance RPG built with Butano. Version 0.8 runs from the opening through Point Insertion, A Red Letter Day and six connected Route Kanal rooms. The demo ends as the airboat pulls away from Station 6. This is an unofficial fan project.
 
 ## Play
 
@@ -17,13 +17,32 @@ Open the compiled ROM in mGBA with integer scaling. The native picture is 240 ×
 | L by the can | Pick up or set down |
 | L / R near a crate | Pull / push the crate you face |
 | Start, then Select | Restart the room |
-| Hold L + R and press Select at rest | Toggle a test crowbar. B closes the menu. |
+| A in an armed encounter | Choose a command. Tap with the drums for up to 16 crowbar hits. |
+| B in an armed encounter | Highlight Run away. A confirms. |
+| R facing a barnacle | Spend one pistol round |
+| L / A / R at the wheel | Lift the left, centre or right bridge section |
 
-Talk to Barney after he unmasks. Once the call ends, slide the two crates against the open window beside the monitor desk. Face either crate and press A to climb. At the checkpoint, choose where to put the can. Unarmed encounters allow escape. With the test crowbar, choose the attack and tap A in rhythm.
+The station scanner can be dodged by moving. If it locks on, its close-up plays once and fades back to the field. Barney's window needs three crates. Form a single step next to a double stack and face the low one to climb. At the checkpoint, the bin and the officer lead to different outcomes. The station encounters are automatic. Gordon first acquires a weapon at the rail siding.
 
-To jump to the new chapter, tap L seven times on the title and press A at Passage. See the [chapter and object design notes](docs/red-letter-day.md).
+### Jump to a test room
 
-To test mechanics separately, press L once on the title for Practice, twice for Ambush, then A. Read the [playtest routes](docs/playtest.md) for the gravity gun and crowbar trials. Select on the main title previews the original suit cue.
+Press B to return to the default title selection before counting taps. Press A to enter. Test progress stays separate from the story save.
+
+| Room | Title shortcut |
+| --- | --- |
+| Arrivals | R twice |
+| Back room | R three times |
+| Checkpoint | R four times |
+| Passage | R eleven times |
+| Rail siding, before the crowbar | L nine times |
+| Route Kanal, after the handoff | L eight times |
+| Drain | L six times |
+| Pump room | L four times |
+| Airboat | L three times |
+| Ambush | L twice |
+| Practice | L once |
+
+Read the [playtest routes](docs/playtest.md), [lab notes](docs/red-letter-day.md) and [Route Kanal design notes](docs/route-kanal.md). Select on the main title previews the original suit cue.
 
 ## Build
 
@@ -39,7 +58,7 @@ bash tools/assets.sh
 make -C station -j4 LIBBUTANO=/absolute/path/to/butano/butano
 ```
 
-Load `station/station.gba`. Regenerate the assets after editing JavaScript, sound sources or either dialogue file, `station/script.txt` and `station/red.txt`. Each line in that file maps to a numeric dialogue ID. The intro captions live in `station/include/projection.h`. Keep those IDs stable when extending the script.
+Load `station/station.gba`. Regenerate the assets after editing JavaScript, sound sources or dialogue in `station/script.txt`, `station/red.txt` or `station/kanal.txt`. Each dialogue line maps to a numeric dialogue ID. The intro captions live in `station/include/projection.h`. Keep those IDs stable when extending the script.
 
 ## Test and record
 
@@ -49,15 +68,16 @@ Use a C++20 host compiler for the path and crate checks. For the emulator tests 
 bash tools/test.sh
 export MGBA_CORE=/absolute/path/to/mgba_libretro.so
 bash tools/emulator.sh
-bash encode07 A-Red-Letter-Day-0.7-4x.mp4
-bash encode07 Station-Interactions-0.7-4x.mp4 interactions
+bash encode08 Route-Kanal-0.8-4x.mp4
+bash encode08 Station-0.8-4x.mp4 interactions
 ```
 
-The capture commands need FFmpeg with libx264 and about 2 GB of temporary space. They record continuous mGBA runs with scripted button presses and 4× nearest-neighbour scaling. The first starts at the lift and plays through the new chapter. The second shows the train, scanner fight using the test crowbar, both checkpoint outcomes and the iron weight in Practice. The room selector is for focused testing. Check each new section again through the previous room in normal play.
+The capture commands need FFmpeg with libx264 and about 2 GB of temporary space. They record continuous mGBA runs with scripted button presses and 4× nearest-neighbour scaling. The first begins at the rail siding and ends on the boat. The second covers scanner avoidance and capture, the back room, both checkpoint outcomes and the walk into the plaza. `test_kanal.py campaign` runs a normal game across both chapter boundaries and reboots at three checkpoints. Older numbered capture scripts target earlier ROMs.
 
 ## Source guide
 
-- `station/src/main.cpp` handles the room state, dialogue, controls and combat.
+- `station/src/main.cpp` handles the room state, dialogue, controls and transitions.
+- `station/include/battle.h`, `battle_ui.h`, `sound_battle.h` and `fightart.h` own combat. `kanal.h` stages the six new scenes.
 - `station/include/motion.h` and `station_layout.h` define the shared movement rules, routes and occupancy. `air.h` handles scanner flight, descent and exposure.
 - `station/atelier.js` builds the indexed art. The portrait, eye and call screen use separate generators. `station/base.h` contains the base palette, legacy glyphs and some unused prototype assets.
 - `station/score.py`, `station/tracker.py` and `station/foley.py` generate FastTracker XM modules, WAV effects and MIDI sketches. Butano calls mmutil to build the Maxmod bank. MIDI files are editing aids.

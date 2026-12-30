@@ -1,0 +1,27 @@
+C|Stop! We didn't do anything!
+P|Get away from the tracks. Now!
+I|You picked up the officer's pistol. Three rounds left.
+C|They'll be looking for you now! Get to the boxcar!
+L|Guess those sirens are for you, huh? Good thing you found us.
+L|We're just the lookout for the underground railroad.
+L|Let my Vortigaunt friend here give you a jolt to get you going.
+V|This is the Freeman. The Combine's reckoning has come.
+I|HEV charge restored. You're back at full health.
+L|Those things on the ceiling eat anything. Even a barrel.
+D|The tongue twitches. Feed it something, or use a round.
+R|Station 12, come in. Station 12, do you read?
+M|Civil Protection is on to us. Now they're flooding areas up ahead with manhacks.
+M|Hear that? Get down!
+M|That was close. They've cut the power to the pumps.
+M|Line the floats up with the banks. The outside valves move the middle float, too.
+I|The left and right valves also lift the centre. Each gauge cycles through four levels.
+A|Black Mesa East to Station 6. Dr. Freeman is on his way downriver. Lend him the airboat.
+B|Hey, Dr. Freeman! Got this airboat all gassed up and ready to go.
+B|You'll find more help up at Station 7, just a few bends up the river. It's the old red barn.
+B|I've gotta stay here. There could always be more runaways coming along.
+B|Drive hard and you'll make it!
+L|Good luck out there, Doc.
+M|The bridge has three sections. Bring all three to the line.
+I|Out of ammo. Try a barrel.
+C|They were going to take us away.
+R|We have confirmed reports of manhacks. Repeat, they're filling the underground with manhacks.

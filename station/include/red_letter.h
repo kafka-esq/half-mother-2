@@ -14,7 +14,7 @@ void cueStart(Cue c){
 }
 void startRed(){
  cueStart(Quiet);redStep=0;
- suited=room>=Chamber&&room<=Tracks;
+ suited=room>=Chamber&&room<=Dock;
  if(room==Passage)begin(83,84);
  if(room==Research)begin(86,93);
  if(room==Chamber)begin(104,106);
@@ -154,7 +154,7 @@ bool redAction(Pt p,int action,bool walking){
   if(use&&p.y==3){begin(127,127);return true;}
  }else if(room==Tracks){
   if(p.y==3&&(p.x==11||p.x==12)){
-   if(splintered){mode=ENDING;music::stop();FX(ding);}
+   if(splintered){enter(Rail);FX(whistle);}
    else if(use)begin(armed?124:128,armed?124:128);
    return true;
   }

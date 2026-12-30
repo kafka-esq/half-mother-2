@@ -1,6 +1,6 @@
 # A Red Letter Day · Build 0.7
 
-The new chapter begins after the freight lift. On the title screen, tap **L seven times** to choose **Passage**, then A. Six taps goes directly to **Kleiner Lab**. A test room leaves the normal save alone. Start, then R goes back to the room selector during exploration.
+The new chapter begins after the freight lift. On the title screen, tap **R eleven times** to choose **Passage**, then A. Twelve taps go directly to **Kleiner Lab**. A test room leaves the normal save alone. Start, then R goes back to the room selector during exploration.
 
 ## Reference and adaptation
 

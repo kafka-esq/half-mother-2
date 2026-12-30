@@ -105,41 +105,110 @@
  r(13,22,26,3,112);r(13,5,1,20,112)
  emit('privacyDark')
 
- // The fixed side pane takes up the left end. Both sections of the
- // raised sash align directly with the crates at x=128 and x=144.
- // All the daylight catches the sill itself. Leave the floor alone.
+ // Back-room clerestory at (111,0). Fixed pane at left, clear span
+ // x=128..159. The high sill lines up with either upper crate.
  start(51,47,48)
- r(1,0,49,43,49);r(2,1,47,40,112)
- r(3,2,12,39,84);r(4,3,10,32,85)
- r(4,13,10,21,86);r(4,21,10,13,52)
- for(let x of [9,12])l(x,4,x-5,13,86)
- r(3,11,12,2,49);r(3,30,12,2,49)
- r(4,32,10,9,51);r(5,33,8,1,52)
- r(15,0,1,43,51);r(16,0,1,43,48)
- r(17,2,32,37,85);r(17,12,32,22,86)
- r(17,20,32,13,94);r(17,26,32,9,71)
+ r(1,0,49,26,49);r(2,0,47,25,112)
+ // Fixed pane and the top of a raised sash. Open air below.
+ r(3,0,12,24,84);r(4,0,10,19,85)
+ r(4,8,10,11,86);r(4,13,10,7,52)
+ for(let x of [9,12])l(x,0,x-4,7,86)
+ r(3,6,12,2,49);r(3,18,12,2,49)
+ r(4,20,10,4,51);r(5,21,8,1,52)
+ r(15,0,1,27,51);r(16,0,1,27,48)
+ r(17,0,32,24,85);r(17,7,32,17,86)
+ r(17,12,32,12,94);r(17,16,32,8,71)
  // Rooftops and a narrow smokestack beyond the loading yard.
- r(17,32,32,10,52);r(38,23,3,11,51);r(37,22,5,2,51)
- r(40,24,1,8,52);r(42,27,7,11,51);r(45,25,2,3,51)
- r(17,25,5,9,51);r(18,23,2,4,51)
- for(let k=0;k<5;k++)r(20+k,31-k,15-k*2,1,51)
- r(20,32,15,8,51);r(23,34,2,2,94);r(26,34,2,2,52)
- r(37,36,12,4,50);r(17,37,32,5,50)
- r(17,0,32,3,49);r(18,2,30,1,51)
+ r(17,19,32,6,52);r(38,13,3,8,51);r(37,12,5,2,51)
+ r(40,14,1,7,52);r(42,16,7,8,51);r(45,14,2,3,51)
+ r(17,15,5,9,51);r(18,13,2,4,51)
+ for(let k=0;k<5;k++)r(21+k,20-k,15-k*2,1,51)
+ r(21,20,15,4,51);r(24,21,2,2,94);r(28,21,2,2,52)
+ r(37,23,12,1,50);r(17,23,5,1,50)
  for(let x of [17,33]){
-  r(x,3,1,12,49);r(x+1,3,14,1,84)
-  l(x+8,4,x+4,11,86);l(x+9,4,x+5,11,86)
-  r(x+4,12,8,3,48);r(x+6,12,4,1,53)
-  r(x+1,15,14,1,53)
+  r(x,0,1,7,49);r(x+1,0,14,1,84)
+  l(x+8,1,x+5,5,86);l(x+9,1,x+6,5,86)
+  r(x+5,5,6,2,48);r(x+6,5,4,1,53)
+  r(x+1,8,14,1,53)
  }
- r(16,13,34,1,49);r(16,14,34,1,48);r(48,3,1,10,49)
- r(1,42,49,1,52);r(0,43,51,1,93)
+ r(16,6,34,1,49);r(16,7,34,1,48);r(48,0,1,6,49)
+ // Old painted steel and the shadow cast by the overhanging sill.
+ // The scarred wall below it stays visible until the crates are stacked.
+ r(0,29,51,16,49);r(0,31,51,11,50)
+ r(1,32,48,1,51);r(1,42,49,1,51);r(50,31,1,12,48)
+ for(let x of [1,15,49]){
+  r(x,29,1,14,48);if(x!=49)r(x+1,31,1,11,51)
+ }
+ r(3,32,11,10,49);r(4,33,9,8,50)
+ for(let y of [34,36,38])r(5,y,7,1,49)
  for(let x of [17,33]){
-  r(x,40,16,2,54);r(x,40,15,1,94)
-  r(x,42,16,2,69);r(x+1,42,14,1,71)
-  r(x,44,16,1,67);r(x+1,44,14,1,68)
+  // Worn paint under a pair of grab rails, polished by boots.
+  r(x+2,31,10,2,50);r(x+12,31,2,1,49)
+  stamp(x+3,x==17?33:34,`
+.....sss....
+.ss.ds...s..
+...d...d....
+..d...d.....
+....dd......
+...sd.......
+..dd........`,{s:51,d:49},x==33)
+  r(x+4,32,1,2,49);r(x+9,32,1,1,49)
+ }
+ r(1,24,49,1,52);r(0,25,51,2,93)
+ for(let x of [17,33]){
+  r(x,24,16,2,54);r(x,24,15,1,94)
+  r(x,26,16,2,69);r(x+1,26,14,1,71)
+  r(x,28,16,1,67);r(x+1,28,14,1,68)
+  stamp(x+3,26,`
+###....###
+#Y#....#Y#
+#yYYYYYYy#
+#RooooooR#
+.########.`,{...tones,o:60,A:61,R:59,r:58})
  }
  emit('privacyWindow')
+ // On the crate the far and near top rails are separated by two
+ // boards. The lower left strap passes behind the longer brace.
+ const boards=`
+.##############.
+#AGGGhhGGGGhhGA#
+#DgggdtgggdtggD#
+#DgggdtggggtggD#
+#WaaHHHHGHHHaaW#
+#sDgttttgtttDsS#
+#kkhGdmmmdmGgkk#
+#gddhGddmdGgdtb#
+#gmdmhGdmGgmmtb#
+#gdtdmhGGgdmmtb#
+#gmdmdhGGtdmmtb#
+#gtmmGgmhGtmdtb#
+#gtmGgdmmhGdmtb#
+#wwGgdmmddhGgws#
+#sDgttgttttgDsS#
+#kkdmmmmmmmdkkk#
+#dd##########dd#
+.##..........##.`
+ const lumber=[]
+ for(let phase=0;phase<3;phase++){
+  start(16,18,0)
+  const wood=[
+   {d:73,m:74,t:75,g:76,G:76,h:77,H:77},
+   {d:73,m:74,t:75,g:76,G:77,h:78,H:79},
+   {d:72,m:73,t:74,g:75,G:75,h:76,H:76}
+  ][phase]
+  const iron=[
+   {A:116,D:112,W:118,w:117,a:116,s:115,S:114},
+   {A:117,D:112,W:119,w:118,a:117,s:116,S:115},
+   {A:114,D:112,W:116,w:115,a:114,s:114,S:113}
+  ][phase]
+  stamp(0,0,boards,{'#':40,b:72,k:113,...wood,...iron})
+  if(phase===2){
+   r(0,0,16,1,40);r(1,1,14,2,72)
+   r(3,3,10,1,73)
+  }
+  lumber.push(a)
+ }
+ emit('stairCrate',Buffer.concat(lumber))
 })()
 // The desk foot holds up the live monitor. Its volume stops the loose crate
 // being pushed left from the wall, while still leaving room to pull it.
