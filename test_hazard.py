@@ -12,7 +12,7 @@ keyframes={
  'wShop':(4,TALK,205), 'wArmed':(4,TALK,208), 'wPlate':(5,TALK,210),
  'wThird':(-1,FIELD,221), 'wBoss':(-1,FIGHT,211), 'wSky':(-1,TALK,212),
  'wValve':(6,FIELD,212), 'wFinal':(-1,FIELD,214), 'wEast':(-1,TALK,215),
- 'wFinish':(-1,7,215)
+ 'wFinish':(-1,FIELD,215)
 }
 expected=set(keyframes)
 for token in route.split():
@@ -21,7 +21,7 @@ for token in route.split():
         play(token)
         continue
     label=token[1:]
-    assert val('room')==HAZARD and flag('rehearsal') and not flag('hasSave')
+    assert val('room')==(MESA if label=='wFinish' else HAZARD) and flag('rehearsal') and not flag('hasSave')
     if label in expected:
         state=val('shore'),mode(),val('idx')
         assert state==keyframes[label],(label,state,keyframes[label])
@@ -38,6 +38,7 @@ for token in route.split():
         assert val('salvo')==[1,2,0,1,2][j]
         assert val('foe')==[96,58,31,31,0][j]
         assert val('hp')==48
-    if label=='wFinish':assert val('found')&511==511
+    if label=='wEast':assert val('found')&511==511
+    if label=='wFinish':assert not val('found')
 assert not expected
 print('PASS waterway, two floats, all seven stops, optional equipment, five-turn clean win, dam exit')

@@ -47,3 +47,16 @@ Sampled from the supplied recording at the following approximate times. The chap
 | 1:24:00–1:28:13 | Sloping concrete, a chimney and rusted ship sides. | A grounded trawler with armour, a radio and a sleeping cat |
 | 1:29:33–1:31:00 | Orange sky and the helicopter above the open basin. Around 1:29:55, rapid gun reports cut across the lower rotor sound, punctuated by blasts. | A separate battle cue, spaced tracer bursts, mine explosions, crash and a quiet return to the field |
 | 1:33:43–1:34:05 | Industrial controls near the dam. | Open the outlet and leave for the power plant. |
+
+## Black Mesa East · Part 1 continuation
+
+Approximate times from the supplied playthrough. The [chapter guide](black-mesa-east.md) lists the actual controls and the limits of this adaptation.
+
+| Footage | Observation | Adaptation |
+| --- | --- | --- |
+| 1:37:43–1:39:06 | The airlock holds Gordon in place for a scan. Mossman changes her manner once she recognises him. The lift gives them time to talk. | The wash, a seal and a chime punctuate a short introduction. Fold the lift conversation into the walk to the lab. |
+| 1:40:30–1:43:16 | Eli takes a moment to look Gordon over. Alyx joins him. The easy family exchange gives way to tension with Mossman. | Let Alyx walk into the joke. Put the photograph and newspaper within reach for players who stay with Eli. |
+| 1:44:40–1:46:42 | The walkway, the gun handoff, small objects, then a crate. The orange claws frame the thing about to move. | A single crate teaches the shove, pull and controlled placement. The lamp shows where to place it. |
+| 1:47:26–1:48:49 | Dog arrives in the open yard. A low industrial whir, a short chirp and metallic knocks accompany play. | Allow space for a bounding entrance. Separate the paw grip, throw, bounce and happy response with their own poses and sounds. |
+| 1:50:20–1:51:46 | An alarm interrupts the game. The ball is still by the airlock. Red light and the blocked passage change the mood. | Have Dog notice the danger first. Cross the familiar yard in reverse, move the cabinet and let Dog take the weight of the gate. |
+| 1:52:14–1:53:11 | A warning sign, a ladder and the first view of the village. | End the chapter with the climb, a bell and the view outside. |

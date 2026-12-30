@@ -104,7 +104,7 @@ void advanceHazard(){
  if(idx==199){openingDamage=0;fight(true);}
  if(idx==206){cue10(Sequence::Fit);FX(rattle);}
  if(idx==211){if(hp<41)hp=41;keep();beginHunter(got(L::Coil),got(L::Plating));}
- if(idx==215){mode=ENDING;music::stop();FX(ding);}
+ if(idx==215)enter(Mesa);
 }
 void hazardReturn(){
  BED(downstream);kCue(KFree);

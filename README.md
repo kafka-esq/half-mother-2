@@ -1,14 +1,14 @@
 # Half-Mother 2
 
-A work-in-progress Game Boy Advance RPG built with Butano. Build 0.10 runs from Point Insertion through the Water Hazard helicopter fight and the dam. Black Mesa East is the next chapter. This is an unofficial fan project.
+A work-in-progress Game Boy Advance RPG built with Butano. Build 0.11 runs from Point Insertion through Black Mesa East and the entrance to Ravenholm. This is an unofficial fan project.
 
-**Play the new section** — Tap L three times at the title and press A. Walk down to board the airboat. Select shows the chart and your current goal.
+**Play the new section** — Tap L three times at the title and press A. Walk right into the airlock. Start gives a hint for your current task. In the yard, use B to pull, A to launch and L to set down.
 
-[Water Hazard and combat guide](docs/water-hazard.md) · [Gameplay videos](videos/README.md) · [River Run and Spillway guide](docs/river-run.md)
+[Black Mesa East](docs/black-mesa-east.md) · [Water Hazard and combat guide](docs/water-hazard.md) · [Gameplay videos](videos/README.md) · [River Run and Spillway guide](docs/river-run.md)
 
 ## Play
 
-Open the compiled ROM in mGBA with integer scaling. The native picture is 240 × 160. The story saves at room entry and after discoveries. Continue returns to the River Run launch or a Water Hazard landing with your saved progress.
+Open the compiled ROM in mGBA with integer scaling. The native picture is 240 × 160. The story saves at room entry and after discoveries. Continue returns to the current checkpoint, including the yard, the collapsed passage and the ladder.
 
 | Input | Action |
 | --- | --- |
@@ -26,6 +26,7 @@ Open the compiled ROM in mGBA with integer scaling. The native picture is 240 ×
 | Select on the spillway or river | Pause and read the chart |
 | D-pad on the river | Steer. Hold A to boost. |
 | B on the river | Park or land at a striped berth. A at the boarding point gets you back on. |
+| Gravity gun in Black Mesa East | Tap B to pull or hold it to catch. A shoves or launches. L lowers or stacks. |
 | B in a regular armed encounter | Highlight Escape. A confirms. |
 | R at the checkpoint padlock | Shoot the suspended red drum |
 | R afloat after the upgrade | Hold for pulse fire. The gun tracks nearby mines. |
@@ -44,16 +45,17 @@ Press B to return to the default title selection before counting taps. Press A t
 | Back room | R three times |
 | Checkpoint | R four times |
 | Passage | R eleven times |
-| Rail siding, before the crowbar | L twelve times |
-| Route Kanal, after the handoff | L eleven times |
-| Boxcar | L ten times |
-| Drain | L nine times |
-| Safe house | L eight times |
-| Pump room | L seven times |
-| Airboat launch | L six times |
-| Spillway | L five times |
-| River Run | L four times |
-| Water Hazard | L three times |
+| Rail siding, before the crowbar | L thirteen times |
+| Route Kanal, after the handoff | L twelve times |
+| Boxcar | L eleven times |
+| Drain | L ten times |
+| Safe house | L nine times |
+| Pump room | L eight times |
+| Airboat launch | L seven times |
+| Spillway | L six times |
+| River Run | L five times |
+| Water Hazard | L four times |
+| Black Mesa East | L three times |
 | Ambush | L twice |
 | Practice | L once |
 
@@ -73,7 +75,7 @@ bash tools/assets.sh
 make -C station -j4 LIBBUTANO=/absolute/path/to/butano/butano
 ```
 
-Load `station/station.gba`. Regenerate the assets after editing JavaScript, sound sources or dialogue in `station/script.txt`, `station/red.txt`, `station/kanal.txt`, `station/delta.txt` or `station/hazard.txt`. Each dialogue line maps to a numeric dialogue ID. The intro captions live in `station/include/projection.h`. Keep those IDs stable when extending the script.
+Load `station/station.gba`. Regenerate the assets after editing JavaScript, sound sources or dialogue in `station/script.txt`, `station/red.txt`, `station/kanal.txt`, `station/delta.txt`, `station/hazard.txt` or `station/east.txt`. Each dialogue line maps to a numeric dialogue ID. The intro captions live in `station/include/projection.h`. Keep those IDs stable when extending the script.
 
 ## Test and record
 
@@ -83,15 +85,17 @@ Use a C++20 host compiler for the path and crate checks. For the emulator tests 
 bash tools/test.sh
 export MGBA_CORE=/absolute/path/to/mgba_libretro.so
 bash tools/emulator.sh
+bash encode11 Black-Mesa-East-0.11-4x.mp4
 bash encode10 Water-Hazard-0.10-4x.mp4
 bash encode09 Spillway-0.9-4x.mp4
 bash encode09 River-Run-0.9-4x.mp4 river
 ```
 
-The capture commands need FFmpeg with libx264 and up to 1.3 GB of temporary space per run. They record continuous mGBA runs with scripted button presses and 4× nearest-neighbour scaling. The first visits both banks, restores the radio, then re-enters the room in test mode to try the scanner battle. The second runs from launch to the barn. Older numbered capture scripts target earlier ROMs. Keep the [video index](videos/README.md) current when publishing a new build.
+The capture commands need FFmpeg with libx264 and up to 1.3 GB of temporary space per run. They record continuous mGBA runs with scripted button presses and 4× nearest-neighbour scaling. The 0.11 recording visits both optional lab keepsakes, catches one throw, misses the second and climbs to Ravenholm. Older numbered capture scripts target earlier ROMs. Keep the [video index](videos/README.md) current when publishing a new build.
 
 ## Source guide
 
+- `east.h` stages Black Mesa East. `workshop.h` defines the gravity gun tether, throws and bounces. `east11.js` and `yard11.js` build the environments. `cast11.js` and `dog11.js` define the cast and poses.
 - `hazard_layout.h` defines the waterway. `hazard.h` and `hazard_field.h` handle travel, exploration and encounters. `hazard.js`, `havens10.js`, `hunter10.js` and `hero10.js` draw the shoreline, interiors, helicopter, Gordon and the boat.
 - `matchup.h` holds damage profiles. `hunt.h` and `hunter_art.h` handle the helicopter battle and its animation.
 

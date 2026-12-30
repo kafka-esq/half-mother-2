@@ -168,8 +168,27 @@ def campaign():
     check(HAZARD,FIELD)
     assert val('shore')==6 and val('found')&128
     run(tape.split('!wDam 4:b')[1])
-    check(HAZARD,7,215)
-    assert val('found')&256
+    check(MESA,FIELD,215)
+    assert not val('found')
+    # Continue the story through the lab, saving after the return sprint.
+    ammo_left=val('ammo')
+    section=take('take11').split('+film11')[1]
+    run(section.split('!eBack')[0])
+    check(MESA,FIELD,259)
+    assert val('found')==6399 and val('ammo')==ammo_left
+    resume()
+    check(MESA,FIELD)
+    assert val('found')==6399 and val('ammo')==ammo_left
+    run('310:l 50')
+    check(MESA,TALK,260)
+    run(section.split('!eFall260')[1].split('!eDoor')[0])
+    check(MESA,FIELD,264)
+    assert val('found')==8191
+    resume()
+    check(MESA,FIELD)
+    assert point('pip')==(7,8) and val('found')==8191
+    run(section.split('!eDoor')[1])
+    check(MESA,7,265)
 def alternate():
     boot(17)
     # Walking and dashing cannot cross a live tongue. A barrel can be

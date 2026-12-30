@@ -1,0 +1,49 @@
+M|Hold still, please. Just until the green light...
+M|Gordon Freeman? Oh, for heaven's sake. Eli's still listening for your boat.
+M|Judith Mossman. Come on through. Mind the step.
+M|The Combine can cross universes. Once they're here, they have to take the train.
+M|What Eli's doing with local transport... Well. I'll let him tell you.
+E|Gordon Freeman! Come here. Let me get a good look at you.
+E|Now how'd you manage that? I get all the gray hair and you get a new suit.
+A|Dad, leave the man alone. He just took out a chopper with a rowboat.
+E|I know. I was listening.
+E|Alyx, why don't you show him the gravity gun?
+M|The Zero Point Energy Field Manipulator is a precision instrument, Alyx.
+A|I know, Judith. I fixed it.
+A|Come on, Gordon. The yard's this way.
+E|Azian. She never liked that picture. Said I had my eyes shut.
+E|That photograph and Alyx were all I could carry out of Black Mesa.
+N|EARTH SURRENDERS. The print has faded where someone folded it into quarters.
+E|Seven hours. Hard to believe you could fit the whole war on one front page.
+E|We'll get you back in a lab coat yet.
+M|You'll find the lift at the far end. Please keep her away from the windows.
+A|That tunnel? Used to go straight up to Ravenholm.
+A|We don't go there anymore.
+A|Yard's on the right. You can hear Dog from here if you listen.
+A|Catch.
+A|Gravity gun. Dad made it to move hazardous materials.
+A|See the boards? Give that crate a good hard shove.
+A|Nice. Now pull it back. It'll hang there until you let go.
+A|See the low box under the lamp? Set yours on top. We can climb over.
+A|Hey, Dog! I've got somebody for you to meet!
+A|Dad built him to keep me safe. He was about this big.
+A|I made a few additions.
+A|Dog, get your ball. Go on. Gently.
+A|He likes it if you throw it back.
+A|That's his happy noise. I think.
+A|Dog? What is it?
+E|Alyx! Get out of there! They're shelling the...
+A|Dad? Dad!
+A|Back to the airlock! Move!
+A|Gordon! Can you hear me?
+A|I can't get through. I've got to find my father.
+A|Pull that cabinet out of the doorway. Dog, get him to the tunnel!
+A|Then come back for me. Promise?
+D|A low whine. Two little clicks.
+N|A cold draft comes down the ladder. Somewhere above, a bell rings.
+A|We'd better get back. Dad'll be wondering what happened to us.
+N|The glass is warm. Drops of water run down the other side.
+N|A grease pencil sketch of a very small robot. Two arrows point to its ears.
+A|You caught that in midair! He'll want to play with you all day.
+N|The lock turns. On the other side, the sound of heavy feet recedes.
+M|It's safe now. Straight through to the right, Doctor.

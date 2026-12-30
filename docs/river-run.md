@@ -4,7 +4,7 @@ The campaign now follows the boxcar with a walkable spillway. The drain, shelter
 
 ## Two quick starts
 
-At the title press B to clear any room selection, tap L four times for River Run or five times for Spillway, then press A. Test rooms leave the campaign save alone. Start opens help. From that menu, R returns to the selector in a test room, and Select restarts the room. Select during exploration opens the local map and freezes the action.
+At the title press B to clear any room selection, tap L five times for River Run or six times for Spillway, then press A. Test rooms leave the campaign save alone. Start opens help. From that menu, R returns to the selector in a test room, and Select restarts the room. Select during exploration opens the local map and freezes the action.
 
 ### The boat
 

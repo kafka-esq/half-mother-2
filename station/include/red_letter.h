@@ -14,7 +14,7 @@ void cueStart(Cue c){
 }
 void startRed(){
  cueStart(Quiet);redStep=0;
- suited=room>=Chamber&&room<=Hazard;
+ suited=room>=Chamber&&room<=Mesa;
  if(room==Passage)begin(83,84);
  if(room==Research)begin(86,93);
  if(room==Chamber)begin(104,106);

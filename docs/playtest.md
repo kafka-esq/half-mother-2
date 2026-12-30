@@ -1,6 +1,6 @@
-# Build 0.10 playtest
+# Build 0.11 playtest
 
-Try [Water Hazard](water-hazard.md) by tapping L three times and pressing A at the title. [River Run and Spillway](river-run.md) are one and two more taps to the left.
+At the title, tap L three times and press A for [Black Mesa East](black-mesa-east.md). From a fresh title, [Water Hazard](water-hazard.md) takes four taps and [River Run and Spillway](river-run.md) take five and six.
 
 Open the ROM at 2×, 3× or 4× with frame blending off. All field art and hit poses are authored on the 240 × 160 grid. The two rooms below share the same movement and rendering code as the chapter. They never write the story save.
 
@@ -12,7 +12,7 @@ From the title, tap L once and press A. Stand still in the middle lane, hold B u
 - Face the loose can. L picks it up and L places it on a free cell. A uses it at the bin. The can travels with Gordon's hands. Carrying takes priority over dashing.
 - Face the plain wooden crate. Push with A or R. Gordon should move with it. Pull back with L. Test blocked cells as well as open ones.
 - Walk into the lower left area near the shipping case. Hold B and walk up to the case. The wind-up cuts walking speed in half. Release next to the case to break it. Look for a planted stance, wood chips and a single first-aid pickup.
-- In the orange lane, walk up to the iron weight first. L lifts it by hand. Walk left at half speed. L sets it down and A gives it a short toss. Reset. Walk into the orange lane with the weight to your right. Hold B to pull the metal crate. Walk left or right with it suspended. Release to set it down, or press A while B is held to launch it back across the lane. This prototype uses a clear, horizontal firing lane. The gun is unavailable during the chapter.
+- In the orange lane, walk up to the iron weight first. L lifts it by hand. Walk left at half speed. L sets it down and A gives it a short toss. Reset. Walk into the orange lane with the weight to your right. Hold B to pull the metal crate. Walk left or right with it suspended. Release to set it down, or press A while B is held to launch it back across the lane. This prototype uses a clear, horizontal firing lane. In Black Mesa East the gun stays locked on when B is released. L sets down the load.
 
 Start then Select resets the room. Start then R returns to room selection. When a control is shared, show the action before the press, keep it through movement and consume the release. One release must never both drop an object and start a dash.
 

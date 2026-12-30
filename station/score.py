@@ -41,7 +41,7 @@ def score(name,vol):
  # All cues draw on the same small set of patches. mmutil shares identical samples.
  speed=3
  rowtime=2.5*speed/bpm
- rows={'arrival':256,'pursuit':256,'impeller':256,'downstream':256,'squall':256,'suit':94}[name]
+ rows={'fetch':256,'arrival':256,'pursuit':256,'impeller':256,'downstream':256,'squall':256,'suit':94}[name]
  # 168 whole cycles, with two other oscillators exactly one cycle detuned.
  f=440*2**((48-69)/12)
  length=round(R*168/f)
@@ -72,7 +72,7 @@ def score(name,vol):
   row=round(t/rowtime)
   if name=='arrival':lane=count[i]%4 if i==0 else 4+count[i]%2
   elif name=='squall':lane={1:4,6:5}.get(i,i-2)
-  elif name in ('pursuit','impeller','downstream'):lane=4+count[i]%2 if i==1 else i-2
+  elif name in ('pursuit','impeller','downstream','fetch'):lane=4+count[i]%2 if i==1 else i-2
   else:lane=count[i]%3 if i==0 else 3+count[i]%3 if i==1 else 4 if i==2 else 5
   count[i]+=1
   levels=np.array([g*(192 if name=="arrival" else 168)*vol/.5])
@@ -237,3 +237,33 @@ for bar,root in enumerate([40,40,34,33,40,36,41,35]):
                 [(10,71),(15,76)],[(5,70),(12,67)],[(10,72),(15,68)],[(3,69),(8,71)]][bar]:
   tone(when(step),m,.52,.115,1)
 save('squall',.53)
+
+# Scrapyard game. A loping phrase, a rest for the catch and a higher reply.
+start(1200,96)
+for bar,root in enumerate([38,43,35,40,38,43,42,33]):
+ for j,v in [(0,0),(6,7),(8,12),(14,7)]:
+  tone((16*bar+j)*15/96,root+v,.24,.19 if not j else .118,2)
+ for j in [0,3,6,8,11,14]:
+  at=(16*bar+j)*15/96
+  drum(at,2,.048)
+  if j in (0,8):drum(at,0,.126)
+  if j==11:drum(at,1,.065)
+ answer=[[(1,64),(3,66),(6,69)],[(0,71),(5,69),(8,66),(11,62)],
+         [(4,59),(7,62),(11,66)],[(2,64),(5,62),(6,59)],
+         [(1,64),(3,66),(6,69),(12,73)],[(0,74),(5,71),(8,69),(11,66)],
+         [(3,61),(6,66),(11,69)],[(1,64),(5,61),(8,57)]]
+ for j,m in answer[bar]:tone((16*bar+j)*15/96,m,.55,.116 if j!=11 else .072,1)
+save('fetch',.49)
+# Dog speaks through an upward servo and a pair of worn contactors.
+for name,a0,a1 in [('wag',215,545),('whine',436,160),('siphon',109,718),('eject',580,56)]:
+ start(31 if name in ('wag','whine') else 18)
+ x=tm(n/R)
+ z=tau*np.cumsum(a0+(a1-a0)*x/x[-1]+13*s(tau*12*x))/R
+ if name in ('wag','whine'):
+  y+=(s(z+.54*s(2*z))+.34*s(z*.499)+.2*noise(x,800))*np.sin(np.pi*x/x[-1])**2*(.62+.38*s(37*x))
+  for at in [.37,.44]:
+   v=tm(.05);mix(at,(noise(v,2750)+s(4870*v))*.55*np.exp(-v*65))
+ else:
+  y+=(s(z+1.5*s(z*.49))+.45*noise(x,1700)+.21*s(2*z))*np.exp((-11 if name=='eject' else -3)*x)
+  if name=='eject':y+=noise(x,850)*1.25*np.exp(-x*12)
+ save(name,.47)

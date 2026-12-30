@@ -2,6 +2,12 @@
 
 Each link downloads a continuous mGBA recording with game audio, using a 4× integer enlargement of the 240 × 160 display. On a GitHub file page, use **Download raw file** if there is no player.
 
+## 0.11
+
+| Video | Time | What to watch for |
+| --- | --- | --- |
+| [Black Mesa East](0.11/Black-Mesa-East-0.11-4x.mp4?raw=1) | 2:32 | Eli and Alyx at 0:26, the crate at 1:12, Dog at 1:26, catch and recovery at 1:39, gate lift at 2:20 and Ravenholm at 2:28. |
+
 ## 0.10
 
 | Video | Time | What to watch for |

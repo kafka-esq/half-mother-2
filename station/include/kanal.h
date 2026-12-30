@@ -1,7 +1,7 @@
 #pragma once
 // Route Kanal and the river. Scene-local events never advance while text,
 // menus or the battle system own the controls.
-bool inKanal(){return room>=Rail&&room<=Hazard;}
+bool inKanal(){return room>=Rail&&room<=Mesa;}
 enum KanalAction{KFree,KCharge,KThrow,KFire,KTurn,KBoat,KThreat,KPick};
 KanalAction eventK;
 int eventTime,railTime,stepK,kanalIdle,carried,liveMouth,drumId;
@@ -19,6 +19,7 @@ void kBegin(int a,int b){
 #include "river.h"
 #include "chart.h"
 #include "hazard.h"
+#include "east.h"
 int turnsK;
 void startKanal(int from){
  turnsK=0;
@@ -36,6 +37,7 @@ void startKanal(int from){
  if(room==Reach)freshReach(from);
  if(room==River)startRiver();
  if(room==Hazard)startHazard();
+ if(room==Mesa)startEast();
  if(room==Drain)for(int i=0;i<3;i++){
   fed[i]=got(Mouth0<<i);shot[i]=got(Round0<<i);
   if(fed[i]&&!shot[i])drums[i]={-5,-5};
@@ -56,6 +58,7 @@ void kanalReturn(){
 const char* kanalHelp(){
  if(room==Reach)return reachHelp();
  if(room==River)return riverHelp();
+ if(room==Mesa)return eastHelp();
  if(room==Hazard)return hazHelp();
  if(room==Rail)return "Wait for green, then cross the rails.\n@ Attack   { Brace before impact";
  if(room==Refuge)return "Talk to the Vortigaunt by the battery\nto recharge. The exit is on the right.";
@@ -76,6 +79,7 @@ int drumAt(Pt p){
 bool kBlock(Pt p){
  if(room==Reach)return reachBlock(p);
  if(room==River)return bankBlock(p);
+ if(room==Mesa)return eastBlock(p);
  if(room==Hazard)return hazBlock(p);
  if(p.x<1||p.x>13||p.y<4||p.y>8)return true;
  if(room==Rail)return (p.x>=7&&p.x<=9&&railTime<105)||(p==Pt{12,5})||(stepK<3&&p.x>=11);
@@ -91,6 +95,7 @@ void kBattle(bool cop){
 bool kAction(Pt p,int action,bool walking){
  if(room==Reach)return reachAction(p,action,walking);
  if(room==River)return bankAction(p,action,walking);
+ if(room==Mesa)return eastAction(p,action,walking);
  if(room==Hazard)return hazAction(p,action,walking);
  bool a=action==1;
  if(room==Rail){
@@ -141,6 +146,7 @@ bool kAction(Pt p,int action,bool walking){
 }
 void advanceKanal(){
  if(idx==185){enter(Hazard);return;}
+ if(room==Mesa){advanceEast();return;}
  if(room==Hazard){advanceHazard();return;}
  if(idx==133){stepK=1;kBattle(true);}
  else if(idx==135||idx==147)stepK=4;
@@ -163,6 +169,7 @@ bool kanalTick(){
  if(readingChart())return true;
  if(room==Reach&&reachTick())return true;
  if(room==River&&riverTick())return true;
+ if(room==Mesa)return eastTick();
  if(room==Hazard)return hazardTick();
  if(eventK!=KFree){
   int t=++eventTime;
@@ -264,6 +271,7 @@ void drawDrain(){
 void kanalArt(){
  if(room==Reach){reachArt();return;}
  if(room==River){riverArt();return;}
+ if(room==Mesa){eastArt();return;}
  if(room==Hazard){hazArt();return;}
  int t=eventTime;
  if(room==Rail){
@@ -318,6 +326,7 @@ void kanalArt(){
  }
 }
 bool kanalActor(int pose){
+ if(room==Mesa)return eastActor(pose);
  if(room==Hazard)return hazActor(pose);
  if(room==River&&shore<0)return true;
  if(room==Dock&&eventK==KBoat)return true;
@@ -333,6 +342,7 @@ bool kanalActor(int pose){
 void kanalOverlay(){
  if(room==Reach){reachOverlay();return;}
  if(room==River){riverOverlay();return;}
+ if(room==Mesa){eastOverlay();return;}
  if(room==Hazard){hazOverlay();return;}
  if(room==Refuge&&eventK==KCharge&&eventTime>=8&&eventTime<42){
   Pt p=player.foot();

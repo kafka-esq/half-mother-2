@@ -8,7 +8,7 @@ import os
 import subprocess
 import sys
 import record as emu
-from room_keys import RAIL, HAZARD, ARENA, PRACTICE, title_path
+from room_keys import RAIL, HAZARD, MESA, ARENA, PRACTICE, title_path
 
 case=sys.argv[1]
 nm=os.environ.get('ARM_NM','arm-none-eabi-nm')
@@ -133,7 +133,7 @@ def climb_puzzle(route):
 
 if case=='rooms':
     play('80')
-    pages=[1,3,8,1,0,1,1,1,0,0,0,0,0,2,1,0,3,0,1,0,1,0,0,0,0,0]
+    pages=[1,3,8,1,0,1,1,1,0,0,0,0,0,2,1,0,3,0,1,0,1,0,0,0,0,0,0]
     assert len(pages)==PRACTICE+1
     for j,count in enumerate(pages):
         play('4:R 15 4:A 30')
