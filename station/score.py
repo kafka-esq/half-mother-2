@@ -1,4 +1,7 @@
-"""Original note sequences and sound patches. Exports simultaneous MIDI and GBA Direct Sound streams."""
+"""Original sequences as XM and MIDI, plus one-shot effects for Maxmod."""
+from tracker import instrument,module
+from scipy.signal import resample_poly
+import wave
 import numpy as np, struct,pathlib
 from scipy.signal import butter,sosfilt
 R=16777216/1596
@@ -6,7 +9,8 @@ rng=np.random.default_rng(183)
 tau=np.pi*2
 s=np.sin
 def start(frames,tempo=96):
- global n,y,bpm,events
+ global n,y,bpm,events,sequence
+ sequence=[]
  n=frames*176;y=np.zeros(n);bpm=tempo;events=[]
 def mix(t,a):
  k=round(t*R)
@@ -14,21 +18,11 @@ def mix(t,a):
 def tm(sec):return np.arange(round(R*sec))/R
 def noise(x,hz):return sosfilt(butter(2,hz,fs=R,output='sos'),rng.standard_normal(len(x)))
 def tone(at,m,d,g,inst=0):
- f=440*2**((m-69)/12);x=tm(d);z=tau*f*x
- if inst==0:a=(s(z)+.48*s(z*1.006)+.24*s(z*1.997)+.09*s(z*3))*np.minimum(x/.48,1)*np.exp(-x*.25)
- elif inst==1:a=(s(z+1.2*s(2.004*z)*np.exp(-x*10))+.34*s(3.02*z)*np.exp(-x*4))*np.exp(-x*2.1)
- else:a=np.tanh(1.4*s(z)+.42*s(z*2)+.25*s(z*3))*np.exp(-x*2)
- a*=np.clip(x*200,0,1)*np.clip((d-x)*6,0,1)
- mix(at,a*g)
- if inst==1:
-  mix(at+.283,a*g*.29);mix(at+.565,a*g*.13)
+ sequence.append((at,m,d,g,inst))
  events.extend([(at,144+inst,m,min(122,int(g*320+26))),(at+d,128+inst,m,0)])
 def drum(at,kind,g):
- x=tm(.4);a=noise(x,3500)
- if kind==0:a=s(tau*(49*x-1.7*np.exp(-40*x)))*np.exp(-x*12)
- if kind==1:a=(a*.73+s(tau*179*x)*.4)*np.exp(-x*20)
- if kind==2:a=np.diff(a,prepend=0)*np.exp(-x*58)
- mix(at,a*g);m=[36,38,42][kind];events.extend([(at,153,m,68),(at+.07,137,m,0)])
+ sequence.append((at,60,.4,g,3+kind))
+ m=[36,38,42][kind];events.extend([(at,153,m,68),(at+.07,137,m,0)])
 def vl(n):
  b=[n&127]
  while n>127:n>>=7;b.insert(0,128|(n&127))
@@ -39,16 +33,62 @@ def midi(name):
   z=round(t*bpm*8);data+=vl(z-prev)+bytes([c,m,v]);prev=z
  data+=b'\0\xff\x2f\0'
  pathlib.Path('midi/'+name+'.mid').write_bytes(b'MThd'+struct.pack('>IHHH',6,0,1,480)+b'MTrk'+struct.pack('>I',len(data))+data)
+def patch(name, a, root, loop=False, rate=R):
+ return instrument(name, np.rint(a*116/max(abs(a))).astype(np.int8),rate,root,loop)
+
+def score(name,vol):
+ # All cues draw on the same small set of patches. mmutil shares identical samples.
+ speed=3
+ rowtime=2.5*speed/bpm
+ rows={'arrival':256,'pursuit':256,'suit':94}[name]
+ # 168 whole cycles, with two other oscillators exactly one cycle detuned.
+ f=440*2**((48-69)/12)
+ length=round(R*168/f)
+ z=tau*168*np.arange(length)/length
+ pad=patch('Glass',s(z)+.48*s(z*169/168)+.24*s(z*335/168)+.09*s(3*z),48,True,length*f/168)
+ x=tm(1.87);z=tau*440*2**(-5/12)*x
+ a=(s(z+1.2*s(2.004*z)*np.exp(-x*10))+.34*s(3.02*z)*np.exp(-x*4))*np.exp(-x*2.1)
+ bell=a.copy()
+ for sec,gain in [(.283,.29),(.565,.13)]:
+  k=round(R*sec);bell[k:]+=a[:-k]*gain
+ x=tm(.86);z=tau*440*2**(-29/12)*x
+ bass=np.tanh(1.4*s(z)+.42*s(2*z)+.25*s(3*z))*np.exp(-x*2)*np.clip((.86-x)*9,0,1)
+ x=tm(.4);noise0=sosfilt(butter(2,3500,fs=R,output='sos'),np.random.default_rng(700).standard_normal(len(x)))
+ samples=[pad,patch('Bell',bell,64),patch('Bass',bass,40),
+          patch('Kick',s(tau*(49*x-1.7*np.exp(-40*x)))*np.exp(-x*12),60),
+          patch('Snare',(noise0*.73+s(tau*179*x)*.4)*np.exp(-x*20),60),
+          patch('Hat',np.diff(noise0,prepend=0)*np.exp(-x*58),60)]
+ ids=sorted(set(q[4] for q in sequence));notes=[];count=[0]*6
+ for t,m,d,g,i in sequence:
+  row=round(t/rowtime)
+  if name=='arrival':lane=count[i]%4 if i==0 else 4+count[i]%2
+  elif name=='pursuit':lane=4+count[i]%2 if i==1 else i-2
+  else:lane=count[i]%3 if i==0 else 3+count[i]%3 if i==1 else 4 if i==2 else 5
+  count[i]+=1
+  levels=np.array([g*(192 if name=="arrival" else 168)*vol/.5])
+  if i==0:
+   time=np.arange(min(rows-row,round(d/rowtime)+1))*rowtime
+   length=min(d,(rows-row-1)*rowtime)
+   levels=g*(270 if name=="arrival" else 225)*vol/.5*np.minimum((time+.025)/.48,1)*np.exp(-.25*time)*np.clip((length-time)/.52,0,1)
+  elif i==2:
+   time=np.arange(0,d+rowtime,rowtime)
+   levels=levels*np.clip((d-time)*10,0,1)
+  notes.append((row,lane,ids.index(i)+1,m,levels))
+ module(name,bpm,speed,6,rows,[samples[i] for i in ids],notes)
+
 def save(name,vol=.57,fade=.04):
+ if events:
+  midi(name);score(name,vol);return
  y[:40]*=np.linspace(0,1,40);k=int(R*fade);y[-k:]*=np.linspace(1,0,k)
- data=np.rint(118*vol*np.tanh(y/max(.03,np.max(np.abs(y)))*1.25)).astype(np.int8).tobytes()
- pathlib.Path('pcm/'+name+'.raw').write_bytes(data+b'\0'*1024)  # over five VBlanks of guard at 176 bytes per tick
- asm.write('.balign 4\n.global '+name+'\n'+name+':\n.incbin "../pcm/'+name+'.raw"\n')
- header.write('extern "C" const unsigned char '+name+'[];\nconstexpr int '+name+'Frames='+str(n//176)+';\n')
- if events:midi(name)
-pathlib.Path('pcm').mkdir(exist_ok=True);pathlib.Path('midi').mkdir(exist_ok=True)
-asm=open('src/audio.s','w');asm.write('.section .rodata\n')
-header=open('include/audio.h','w')
+ data=np.tanh(y/max(.03,np.max(abs(y)))*1.25)*vol
+ if name in ('air','rails','limbo'):
+  pcm=np.rint(165*resample_poly(data,1,2)).clip(-127,127).astype(np.int8)
+  module(name,150,4,2,n//704,[instrument(name,pcm,R/2)],[(0,0,1,60,[64])])
+ else:
+  with wave.open('audio/'+name.lower()+'.wav','wb') as wav:
+   wav.setparams((1,1,round(R),0,'NONE','NONE'))
+   wav.writeframes(np.rint(148*data+128).clip(0,255).astype(np.uint8).tobytes())
+pathlib.Path('audio').mkdir(exist_ok=True);pathlib.Path('midi').mkdir(exist_ok=True)
 # Rail joints and a low ventilation hum
 start(720);x=tm(n/R);y+=noise(x,550)*.12+noise(x,95)*.37+.035*s(tau*68*x+.8*s(x))
 for t in np.arange(.25,11.8,.92):

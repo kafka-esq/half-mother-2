@@ -40,7 +40,7 @@ INCLUDES    	:=  include
 DATA        	:=
 GRAPHICS    	:=  graphics
 AUDIO       	:=  audio
-AUDIOBACKEND	:=  null
+AUDIOBACKEND := maxmod
 AUDIOTOOL		:=  
 DMGAUDIO    	:=  dmg_audio
 DMGAUDIOBACKEND	:=  null
@@ -60,7 +60,7 @@ EXTTOOL     	:=
 #---------------------------------------------------------------------------------------------------------------------
 # Export absolute butano path:
 #---------------------------------------------------------------------------------------------------------------------
-USERFLAGS += -DBN_CFG_ASSERT_ENABLED=false -D__GBA__
+USERFLAGS += -DBN_CFG_AUDIO_MAX_MUSIC_CHANNELS=6 -DBN_CFG_AUDIO_MAX_SOUND_CHANNELS=4 -DBN_CFG_ASSERT_ENABLED=false -D__GBA__
 ifndef LIBBUTANOABS
 	export LIBBUTANOABS	:=	$(realpath $(LIBBUTANO))
 endif

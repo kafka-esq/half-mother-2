@@ -1,4 +1,4 @@
-# Synthesised sound design, generated using the same mono Direct Sound path as score.py.
+# Synthesised sound design, generated using the same Maxmod bank as score.py.
 # Continuous breathing of a transformer with brief flutter in each return.
 start(540)
 x=tm(n/R)
@@ -47,3 +47,31 @@ for f in [188,225,272.5]:
 mix(.9,noise(x,560)*np.exp(-1.65*x)*.98)
 mix(1.17,noise(x,3450)*np.exp(-1.9*x)*.21)
 save('whistle',.45)
+# The rush reaches the player before the helicopter crosses the gap.
+start(235);x=tm(n/R)
+blade=tau*(11.7*x-.17*x*x)
+swell=np.sin(x*np.pi/x[-1])**1.12
+y+=swell*((noise(x,530)+.11*s(9*blade))*(.4+.6*np.cos(blade)**6)+.18*s(5*blade)+.065*s(10*blade))
+save('rotor',.47,.12)
+start(70)
+for i in range(5):
+ x=tm(.39);mix(i*.175,(noise(x,3100)+s(tau*(100*x-.88*np.exp(-55*x)))*.6)*np.exp(-x*15))
+save('rattle',.49)
+start(62)
+x=tm(.8);mix(.01,noise(x,360)*np.exp(-x*2.2)+s(tau*(107*x-26*x*x))*.11)
+for i in range(7):
+ x=tm(.1);mix(.1*i,(noise(x,2850)+.3*s(8021*x))*np.exp(-x*35))
+mix(.71,noise(x,610)*np.exp(-x*11)*3)
+save('gate',.45)
+start(74)
+x=tm(1.15);mix(0,(s(tau*824*x)+.6*s(tau*1232*x)+.27*s(tau*2490*x))*np.exp(-x*4))
+save('ding',.30)
+start(110)
+x=tm(n/R)
+y+=(.3*s(tau*(1580*x-28*s(x*3)))+noise(x,3100)*.14)*np.sin(np.pi*x/x[-1])**2
+save('kettle',.13)
+start(29)
+for t in [0,.028,.09,.21]:
+ x=tm(.21)
+ mix(t,(noise(x,3050)+.35*s(tau*182*x))*np.exp(-x*31)*(1-t*3))
+save('crack',.55)

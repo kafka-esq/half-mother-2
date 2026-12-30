@@ -5,5 +5,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 ${CXX:-c++} -std=c++20 -Istation/include tests/movement_test.cpp -o "$work/walkers"
 "$work/walkers"
+${CXX:-c++} -std=c++20 -Istation/include tests/escape_test.cpp -o "$work/escape"
+"$work/escape"
 python3 puzzle05.py
 python3 puzzle05.py --one-pull

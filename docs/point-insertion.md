@@ -46,3 +46,13 @@ Sound in this build includes the low flutter, horn, rail bed, arrival cue, small
 - Let the second officer leave. Approach Barney and check that the screen shows the caller only during the call.
 - Solve the room once with several pulls and once with a single pull. Test the trash can and the officer on separate runs.
 - Retreat from each encounter unarmed. Repeat with the test crowbar. Verify that a victory opens the route and a defeated scanner stays gone for that visit.
+
+## Build 0.6
+
+The plaza now leads into a courtyard with a guarded door, swings and two neighbours. A separate blue-lit doorway opens into an apartment. Try turning off the TV. Two residents point the way upstairs. Time the exposed crossing of the planks between roofs, enter through the yellow-marked window and walk around the shipping cases.
+
+Officers intercept Gordon inside. A sustained white exposure and impacts cover the rescue. Alyx addresses him, walks to the switch and opens the freight lift. The player follows her inside. The conversation continues on the way down. The demo ends before the lab.
+
+This condenses several alleys and apartment floors into small playable rooms. The timing hazard, optional TV interaction and first-aid case are adaptations. The normal route stays unarmed. The two [exercise rooms](playtest.md) are separate from the narrative.
+
+Maxmod now plays the score. The three cues use note events and pitched instruments. Train, indoor and opening ambience are rendered textures. The rotor sweep, burst, gate, bell and other effects are separate one-shots. The cue is designed to preserve the old arrangement, with tracker quantization and new envelopes changing some attacks and tails.

@@ -91,7 +91,7 @@ void airTime(){
    if(i==focusId||clockTime%2==0)approach(d.y,d.destY,1);
   }else if(i==focusId){
    if(d.height>10){--d.height;continue;}
-   if(++focusTime==1)FX(cursorFx);
+   if(++focusTime==1)FX(cursorfx);
    if(focusTime==24){exposure=1;FX(shutter);}
   }else{
    d.pause=15+pick(35);

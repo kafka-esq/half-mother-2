@@ -111,7 +111,7 @@ void stage(int x,int y,int pose){
   if(mode==TALK&&idx>=6&&idx<=8&&frameNo%21<8)rect(198-camX,43-camY,4,2,49);
  }
  if(room==1)drawAir();
- put(x-2,y+16,20,28,stepsArt+560*(9*face+pose));
+ fieldArt(x,y,pose);
  if(room){
   for(int i=0;i<numPeople;i++){
    auto u=people[i];if(u.h!=28)continue;
@@ -129,7 +129,7 @@ void stage(int x,int y,int pose){
   if(dx-camX<230&&dy>=2){text(dx-camX,dy,">",40,2);text(dx-camX,dy-1,">",13,2);}
   else if(room&&camY>64){panel(164,3,73,17);text(172,8,"Exit   NE >",62);}
   else if(room){panel(179,139,57,18);text(187,144,"East   >",62);}
-  if(!room&&y<126){panel(33,141,174,19,92);text(45,147,"@ Talk   ~ Run   ^ Help",8);}
+  if(!room&&y<126){panel(33,141,174,19,92);text(45,147,"@ Talk   Hold ~ then release",8);}
   if(room&&!player.active()&&nearWorker(move(pip,face))>=0){panel(87,139,66,19);text(97,145,"@ Talk");}
  }
 }

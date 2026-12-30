@@ -1,0 +1,35 @@
+# Part one · Playthrough reference
+
+I sampled the uploaded `videoplayback_part01.mp4` through 2:13:59, checking the opening ten minutes more closely and generally sampling every three minutes thereafter. I also checked transitions and listened to short audio excerpts. Times mark observations in this recording. Only the three rows that mention a chapter title confirm it on screen. The last column suggests ways to adapt each moment to a 240 × 160 RPG.
+
+## Arrival and escape
+
+| Time | What happens | Design idea |
+| --- | --- | --- |
+| 1:13–1:21 | A passenger stands with a case between rows of red seats. A voice cuts through the heavy rhythmic clatter of the train. | Let the player hear the rails before a passenger turns to speak. |
+| 5:25–5:33 | A masked officer stands by a bin and a folding gate. His distorted command overlaps a much calmer public broadcast. | Turn the officer toward the bin. Keep the announcement in the background while the player experiments. |
+| 6:56–7:11 | Bare trees cast long shadows across a sunny courtyard. Two officers guard a door. Footsteps and a brief radio chirp carry across the open space. | Show the guarded door across the yard before the player reaches it. Cue one guard’s turn with the chirp. |
+| 7:32–8:13 | Graffiti and a bicycle mark the apartment stairwell. Down the dim hall, a resident leans out and calls over an amplified warning. | Have the resident step into the light, wave the player in and clear the doorway. |
+| 8:35–8:56 | A dark attic gives way to a plank ramp, sunlit brick and a narrow pitched roof above the street. A loud rotor sound swells and recedes. | Show the drop beyond the eaves. Sweep a shadow over the tiles as the sound passes. |
+| 9:15–9:38 | Officers block the hall. The screen goes white while impacts, radio bursts and Alyx’s shout continue. A quiet pause follows before her face comes into focus. | Give the rescue a few beats of sound alone, then bring up Alyx’s portrait before she speaks. |
+
+## The lab, canals and Ravenholm
+
+| Time | What happens | Design idea |
+| --- | --- | --- |
+| 10:00–11:27 | Alyx leads the way past a folding lift gate, a bright yellow wall panel and a painted lambda. | Let her walk to a landmark, turn and wait for the player. Reserve yellow for objects worth looking at. |
+| 12:34–13:41 | In the lab, old monitors light Barney’s face. A rug softens the metal interior. A small creature perches above a locker. | Give each work area one personal possession and one small idle animation. |
+| 14:04–14:15 | The suit stands in a lit cylinder. Mechanical sounds give way to a short electronic tone. Gloved hands rise and the health display appears. | Change the field sprite, reveal the HUD and leave a beat before the scientist resumes speaking. |
+| 15:20–19:00 | Rumbling machinery and clacks accompany instructions. A plug and switch sit near the blue teleport cage. Green-white haze gives way to an outdoor brick wall and a scanner. | Let the player trace a cable to its socket. Use a brief palette wash to cover the room change. |
+| 19:42–20:16 | An ally calls attention to the upper railing. The crowbar appears, then boards break open onto a narrow rail passage. | Put the first breakable obstacle in view when the tool arrives. |
+| 21:43–31:00 | Cries and impacts carry through a cramped corridor. The route opens onto a canal with barrels, a gun emplacement and an overhead walkway. | Telegraph trouble from offscreen. Give the player a view of cover and an alternate path before combat. |
+| 34:00–49:00 | Rapid mechanical chatter and footsteps near a pipe crossing. Flooded chambers, orange pipework leading to a round outlet, a dark shaft and luminous runoff follow. | Repeat the pipe colour across screens to connect a valve to a distant outlet. |
+| 50:35–52:03 | An airboat waits near a dock. The player gets out at a valve wheel. The Water Hazard title appears at 51:50. The motor whines as the passage opens onto reflective water. | Teach docking and opening gates in a quiet stretch before the chase. |
+| 55:00–1:13:00 | A water tower, chimneys and orange containers frame stops on foot. Later a helicopter flies over the boat amid splashing, rattling and sharp blasts. | Show a tall landmark above the banks before a bend. Let the helicopter’s shadow warn of an encounter. |
+| 1:18:57–1:31:00 | Cranes line the channel. By 1:20:56 the mounted gun fires into a tunnel. Pipes, a rusted ship and orange reflections mark the last stretches. | Change the boat silhouette after the upgrade. Shift the water palette gradually toward dusk. |
+| 1:36:59–1:40:04 | The Black Mesa East title appears at sunset. A red beam crosses an airlock. Mossman accompanies the player down in a rattling lift. A bright chime precedes conversation. | Reuse the earlier folding gate animation. Let the arrival bell signal when control returns. |
+| 1:44:50–1:48:58 | The gravity gun’s orange claws appear near crates. A crate lifts. Dog joins the player among stacked containers. A rising whirr ends in a metallic impact and spoken encouragement. | Teach lifting, placing and throwing separately. Let Dog react to where the object lands. |
+| 1:51:02–1:52:54 | The gun glows in a dark passage. Dog, a ladder and flashlight-lit doors precede the Ravenholm title at 1:52:48 and a muddy yard with a fallen sign. | Carry a few orange pixels from the yard lesson through the blackout so the equipped tool stays legible. |
+| 1:55:00–2:12:30 | A saw blade hangs in the gun’s grip. Electric fences, wall switches and blood-streaked passages give way to raised walkways and rooftops. | Show a trap operating from a safe spot before asking the player to redirect it. Keep the switch and its effect visible together. |
+
+**Final minute, 2:13:00–2:13:59.** Father Grigori calls from a lit balcony across a gap between shotgun reports and the clack of the pump. The player reloads, climbs past a rusty ladder and reaches another roof. Health returns to 100. An enemy leaps over the roofline and a headcrab fills the foreground. The recording cuts off mid-fight beside a metal railing, still in Ravenholm.

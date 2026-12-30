@@ -31,7 +31,7 @@ Doctor Freeman, I presume?
 I'm Alyx Vance. My father worked with you, back in Black Mesa. I'm sure you don't remember me though.
 Through here.
 Boots on the stairs. Get across the landing!
-Two officers block the stairwell.
+Two officers cut you off from the lift.
 The next train was due yesterday.
 Two bags in. One bag out. That's the rule now.
 I'm running these forms back to tickets.
@@ -61,3 +61,23 @@ This must be a mistake. I got a standard relocation coupon, just like everybody 
 Need any help with this one?
 No, I'm good.
 Back up!
+Attention residents: miscount detected in your block.
+They have no reason to come to our place.
+Don't worry, they'll find one.
+603, unlawful entry.
+This is how it always starts. First a building, then the whole block.
+Psst! Hey you! In here!
+Dr. Breen again? I was hoping I'd seen the last of him in City 14.
+Head for the roof! There's no time to lose!
+Go on, I'll hold 'em.
+Unidentified person of interest. Confirm your civil status immediately.
+We'd better hurry. The Combine can be slow to wake, but once they're up, you don't want to get in their way.
+Dr. Kleiner said you'd be coming this way. I don't think it occurred to him that you might not have a map.
+Oh, and by the way? Nice to finally meet you.
+The lift is stuck between floors. Take the stairs.
+What are you doing?
+You cut the picture. For a second you can hear a kettle whistling next door.
+The ropes are warm from the sun. The seats are cold.
+The slats are nailed down. You'd need a crowbar.
+A shipping case. Face the wood and wind up with B.
+Under the splinters, a first aid packet. It restores up to 6 HP.
