@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export CAPTURE_DIR=$(mktemp -d)
+trap 'rm -rf "$CAPTURE_DIR"' EXIT
+python3 record.py $(python3 take05.py)
+ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgb24 -s 240x160 -framerate 16777216/280896 -i "$CAPTURE_DIR/movie.rgb" -f s16le -ar 32768 -ac 2 -i "$CAPTURE_DIR/film05.pcm" -vf 'scale=iw*4:ih*4:flags=neighbor' -vcodec libx264 -threads 5 -preset veryfast -crf 13 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart "${1:-Station-Engine-0.5-4x.mp4}"

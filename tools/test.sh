@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+${CXX:-c++} -std=c++20 -Istation/include tests/movement_test.cpp -o "$work/walkers"
+"$work/walkers"
+python3 puzzle05.py
+python3 puzzle05.py --one-pull
