@@ -3,7 +3,7 @@
 
 namespace escape {
 using namespace field;
-enum Scene { Yard=5, Apartment, Roof, Loft, Lift, Arena, Lab, Count };
+enum Scene { Yard=5, Apartment, Roof, Loft, Lift, Passage, Research, Chamber, Substation, Tracks, Arena, Lab, Count };
 
 constexpr bool blocked(int scene,Tile p){
  int x=p.x,y=p.y;

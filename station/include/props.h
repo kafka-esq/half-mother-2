@@ -1,57 +1,117 @@
 #pragma once
-// The fixture room deliberately calls the story interactions directly.
+#include "kinetics.h"
+// Only loose, resting objects claim a ground tile. During a throw, the
+// intended landing is reserved by the action until the last small bounce.
 constexpr Pt packing={3,8},binTile={10,4};
 Pt canTile;
 int swing;
-bool splintered;
+bool splintered,pullingBox;
+enum TossKind{Still,Reach,Lower,FreeThrow,Recycle,Rebuke,Ricochet};
+TossKind tinAction;
+kinetics::Body tin,magnet;
+int tinTime;
 bool hasCase(){return (room==Loft||room==Lab)&&!splintered;}
 bool canRoom(){return room==3||room==Lab;}
-bool looseTin(){return canRoom()&&!cleared&&!carrying;}
+bool looseTin(){return canRoom()&&!cleared&&!carrying&&tinAction==Still;}
 bool obstacle(Pt p);
 void initProps(){
- dash.reset();swing=0;splintered=false;
+ dash.reset();swing=0;splintered=pullingBox=false;
+ tinAction=Still;tinTime=0;magnet.place(192,128,0);
  canTile=room==Lab?Pt{8,5}:Pt{6,6};
  if(room==Lab){
   armed=called=true;cells[0]={4,5};cells[1]={-8,-8};
   airCount=1;drones[0]={208,84,57,208,84,0,false};
  }
 }
+bool tinReserved(Pt p){
+ return (room==Lab&&p.y==7&&p.x>=6&&p.x<=12)||p==binTile;
+}
+void tossCan(TossKind kind,Pt dest){
+ const auto foot=player.foot();
+ constexpr int handX[]={0,6,6,-6},handY[]={8,12,10,10};
+ tin.place(foot.x+handX[face],foot.y,handY[face]-7);
+ tinAction=kind;tinTime=0;carrying=0;canTile=dest;
+ tin.launch(16*dest.x+8,16*dest.y+16,kind==Rebuke?20:kind==Recycle?15:0,kind==Lower?4:10);
+ FX(wash);
+}
 bool grip(Pt p,int action){
  if(!canRoom()||cleared||!action)return false;
  if((action==3||action==1)&&!carrying&&p==canTile){
-  carrying=1;if(room==3)begin(19,19);FX(tin);return true;
+  tinAction=Reach;tinTime=0;motionFrame=false;FX(clickfx);return true;
  }
- if(carrying&&action==3){
-  if(obstacle(p)||(room==Lab&&p.y==7&&p.x>=6&&p.x<=12)){FX(failfx);return true;}
-  canTile=p;carrying=0;FX(tin);return true;
+ if(!carrying){
+  if(room==3&&action==1&&p==Pt{11,guardY}){begin(18,18);return true;}
+  return false;
+ }
+ if(action==3){
+  if(obstacle(p)||tinReserved(p)){FX(failfx);return true;}
+  tossCan(Lower,p);return true;
  }
  if(action!=1)return false;
- if(carrying&&p==binTile){
-  cleared=true;guardY=pip==Pt{11,7}?5:7;retreat=room==3?16:0;lob=12;
-  if(room==3)begin(20,20);
-  else carrying=0;
-  return true;
+ Pt dest=pip;
+ // Trace the facing lane for three squares. Never skip the first solid cell.
+ for(int j=0;j<3;j++){
+  if(p==binTile){tossCan(Recycle,p);return true;}
+  if(room==3&&p==Pt{11,guardY}){tossCan(Rebuke,p);return true;}
+  if(obstacle(p)||tinReserved(p))break;
+  dest=p;p=move(p,face);
  }
- if(room==3){
-  if(carrying&&p==Pt{11,6}){carrying=2;lob=12;begin(21,21);}
-  else begin(carrying?19:18,carrying?19:18);
-  return true;
- }
- return false;
+ if(dest==pip){FX(failfx);return true;}
+ tossCan(FreeThrow,dest);return true;
 }
-void renderTin(int x,int y){
- if(looseTin()){
+void advanceTin(){
+ ++tinTime;
+ if(tinAction==Reach){
+  if(tinTime==4)FX(tin);
+  if(tinTime==10){tinAction=Still;carrying=1;if(room==3)begin(19,19);}
+  return;
+ }
+ if(tinAction==Recycle||tinAction==Rebuke){
+  tin.step(0);
+  if(tinTime<10)return;
+  FX(tin);
+  if(tinAction==Recycle){
+   cleared=true;tinAction=Still;
+   if(room==3){guardY=pip==Pt{11,7}?5:7;retreat=16;begin(20,20);}
+  }else{
+   auto d=field::direction[face];
+   tin.place(184,112,20);tin.launch(184-d.x*10,112-d.y*10,0,8);
+   tinAction=Ricochet;tinTime=0;
+  }
+  return;
+ }
+ if(tin.step(tinAction==Lower?0:102)){
+  // A loose can bounces almost vertically, so a face-on throw never
+  // ricochets through a wall or rolls onto a neighbour's cell.
+  tin.vx=tin.vy=0;
+  if(tin.impacts==1)FX(tin);else FX(clickfx);
+ }
+ if(tin.asleep){
+  if(tinAction==Ricochet){carrying=2;begin(21,21);}
+  tinAction=Still;
+ }
+}
+void renderTin(int,int){
+ if(looseTin()||(tinAction==Reach&&tinTime<3)){
   int sx=16*canTile.x,sy=16*canTile.y;
-  put(sx,sy+16,16,16,soda);
+  if(tinAction==Reach){auto d=field::direction[face];sx-=d.x*tinTime*3;sy-=d.y*tinTime*3;}
+  put(sx,sy+16,16,16,tinSpin);
   if(frameNo%107<8){rect(sx+10,sy,1,5,9);rect(sx+8,sy+2,5,1,9);}
  }
  put(160,80,16,20,trash);
- if(lob){
-  int endX=cleared?160:176,endY=cleared?74:104;
-  int u=(x*lob+endX*(12-lob))/12;
-  int v=((y+7)*lob+endY*(12-lob))/12-lob*(12-lob)/2;
-  put(u,v,16,16,soda,400);
+ if(tinAction!=Still&&tinAction!=Reach){
+  int x=tin.left(),y=tin.foot(),z=tin.elevation();
+  int spin=tinAction==Lower?0:(tinTime/2+(tinAction==Ricochet?2:0))%6;
+  put(x-6,y,12,4,smallContact,-256);
+  put(x-8,y-z,16,16,tinSpin+256*spin,z+60);
  }
+}
+Pt slidingFoot(){
+ Pt v=boxStep.foot();int p=boxStep.progress;
+ if(!boxStep.active())return v;
+ int drift=(kinetics::eased(p/2)+kinetics::eased((p+1)/2)+1)/2-p;
+ auto d=field::direction[boxStep.heading];
+ return {v.x+d.x*drift,v.y+d.y*drift};
 }
 bool inspectCase(Pt p,int action){
  if(!hasCase()||p!=packing||!action)return false;
@@ -83,7 +143,7 @@ void labStage(){
   put(i*32+10,48,28,28,figure);
  }
  if(activeBox<0)put(16*cells[0].x,16*cells[0].y+16,16,18,boxA);
- else{Pt xy=boxStep.foot();put(xy.x-8,xy.y,16,18,boxA);}
+ else{Pt xy=slidingFoot();put(xy.x-8,xy.y,16,18,boxA);}
  drones[0].x=22+distanceI(clockTime%384-192);
  drawAir();
 }

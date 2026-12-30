@@ -22,10 +22,10 @@ def xy(pos):
 
 DIRECTIONS = dict(u=-16, r=1, d=16, l=-1)
 FRIEND = tile(3, 4)
-BLOCKED = {FRIEND, *(tile(x, 6) for x in range(6, 10))}
+BLOCKED = {FRIEND, tile(11,3), *(tile(x, 6) for x in range(6, 10))}
 FLOOR = {tile(x, y) for x in range(1, 14) for y in range(3, 9)} - BLOCKED
 START = (tile(3, 5), *sorted([tile(5, 7), tile(10, 3)]))
-GOAL = tile(8, 4), tile(9, 4)
+GOAL = tile(8, 3), tile(9, 3)
 
 
 def transitions(state, allow_pull=True):
@@ -41,7 +41,7 @@ def transitions(state, allow_pull=True):
         other = b if near == a else a
         ahead = near + delta
         if ahead in FLOOR and ahead != other:
-            yield direction + 'A', (player, min(ahead, other), max(ahead, other))
+            yield direction + 'A', (near, min(ahead, other), max(ahead, other))
         behind = player - delta
         if allow_pull and behind in FLOOR and behind != other:
             yield direction + 'L', (behind, min(player, other), max(player, other))
@@ -56,15 +56,6 @@ def solve(pull_limit=None):
         key = queue.popleft()
         state, left = key
         if state[1:] == GOAL:
-            # A stationary final push leaves one tile of space. Count the
-            # approach as an action by inserting a virtual last edge.
-            last = seen[key][1]
-            if last.endswith('A'):
-                ready = ((state[0] + DIRECTIONS[last[0]], *GOAL), left)
-                if ready not in seen:
-                    seen[ready] = key, last[0]
-                    queue.append(ready)
-                continue
             moves = []
             while key != root:
                 key, action = seen[key]
@@ -85,7 +76,7 @@ def verify(moves):
     for action in moves:
         new = dict(transitions(state))[action]
         delta = DIRECTIONS[action[0]]
-        player_delta = {'A': 0, 'L': -delta, '': delta}[action[1:]]
+        player_delta = {'A': delta, 'L': -delta, '': delta}[action[1:]]
         assert new[0] == state[0] + player_delta
         assert len(set(new)) == 3 and set(new) <= FLOOR
         if len(action) == 2:
@@ -129,10 +120,10 @@ def main():
         raise RuntimeError('Puzzle has no solution')
     check_edges()
     trace = verify(moves)
-    assert len(moves) == (29 if args.one_pull else 16)
-    assert len(trace) == 8, 'The two crates need eight tile moves in total'
+    assert len(moves)==(22 if args.one_pull else 18)
+    assert len(trace)==8, 'The shortest route changed'
     if args.inputs:
-        print(' '.join(f'{args.hold}:{x.replace("A", args.push_key)} {args.rest}' for x in moves))
+        print(' '.join(f'{args.hold}:{x.replace("A", args.push_key)} {args.rest+16*(len(x)>1)}' for x in moves))
         return
     push_only, count_no_pull = solve(0)
     assert push_only is None

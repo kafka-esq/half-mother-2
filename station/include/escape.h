@@ -179,7 +179,7 @@ void roofHUD(){
  int t=clockTime%period;
  panel(3,138,234,20,bruise?124:92);
  text(10,144,"HP");num(27,144,hp,bruise?125:8);
- text(49,144,bruise?"Hit!   -6 HP":t>=80&&t<108?"Under fire!":t>=48&&t<80?"Take cover!":"~ Run across the boards",t>=48&&t<108?62:8);
+ text(49,144,bruise?"Hit!   -6 HP":t>=80&&t<108?"Under fire!":t>=48&&t<80?"Take cover!":"Cross the boards",t>=48&&t<108?62:8);
  for(int i=0;i<12;++i)rect(182+i*4,146,3,3,i==t/16?63:i>=5&&i<7?124:52);
 }
 const char* districtHelp(){

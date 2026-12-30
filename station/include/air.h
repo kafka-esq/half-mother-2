@@ -10,14 +10,15 @@ unsigned pick(unsigned n){
  flightSeed=flightSeed*1664525u+1013904223u;
  return (flightSeed>>16)%n;
 }
+bool smallSky(){return room==4||room==escape::Substation;}
 void resetAir(){
  flightSeed=0xb14du+frameNo;
- airCount=room==1?2:room==4?1:0;
+ airCount=room==1?2:smallSky()?1:0;
  drones[0]={144,115,52,70,133,0,false};drones[1]={503,132,52,426,110,0,false};
  idleTime=exposure=focusTime=0;focusId=-1;cooldown=55;hoverWait=100+pick(50);
 }
 bool vacant(Pt p){
- if(room==4)return p.x>=1&&p.x<=13&&p.y>=6&&p.y<=8;
+ if(smallSky())return p.x>=1&&p.x<=13&&p.y>=6&&p.y<=8;
  // Keep the whole silhouette on screen through the dive, including the bob.
  int sx=p.x*16+8-camX,sy=p.y*16+16-camY;
  if(sx<20||sx>220||sy<80||sy>144)return false;
@@ -92,19 +93,37 @@ void airTime(){
   }else if(i==focusId){
    if(d.height>10){--d.height;continue;}
    if(++focusTime==1)FX(cursorfx);
-   if(focusTime==24){exposure=1;FX(shutter);}
+   if(focusTime==16)FX(tickfx);
+   if(focusTime==30){exposure=1;FX(shutter);}
   }else{
    d.pause=15+pick(35);
-   d.destX=room==4?24+pick(190):36+326*i+pick(295);
-   d.destY=room==4?104+pick(39):100+pick(91);
+   d.destX=smallSky()?24+pick(190):36+326*i+pick(295);
+   d.destY=smallSky()?104+pick(39):100+pick(91);
   }
+ }
+}
+// The tracking brackets tighten around the target only after landing.
+void focusBrackets(){
+ if(focusId<0||!focusTime||exposure||mode!=FIELD)return;
+ int cx=player.foot().x-camX,cy=player.foot().y-camY-14;
+ int pad=clampI(10-focusTime/2,10);
+ for(int dx:{-1,1})for(int dy:{-1,1}){
+  int x=cx+dx*(11+pad),y=cy+dy*(15+pad),c=focusTime>=16?62:118;
+  for(int j=0;j<5;j++){pixel(x-dx*j,y,c);pixel(x,y-dy*j,c);}
  }
 }
 void drawAir(){
  for(int i=0;i<airCount;i++){
   auto& d=drones[i];if(d.gone)continue;
   int bob=(sineLut[(clockTime*3+i*83)&255]-127)/48;
-  int pose=i!=focusId?0:exposure?2:1;
+  int cycle=(clockTime/16+i)%4;
+  int pose=cycle==1?3:cycle==3?4:0;
+  if(i==focusId){
+   if(exposure)pose=exposure<=3?2:5;
+   else if(focusTime>=16)pose=1;
+   else pose=d.x>player.foot().x?3:4;
+   if(focusTime||exposure)bob=0;
+  }else if(d.height<52)pose=d.height<26?5:0;
   put(d.x-14,d.y-d.height+bob,28,24,overheadDrone+672*pose,500);
   if(i==focusId&&d.height<36)put(d.x-6,d.y,12,4,smallContact,-256);
  }

@@ -1,21 +1,49 @@
 #pragma once
 // A press selects exactly one field verb. Crossing a zone boundary never
 // converts a pull or an impact into a charged dash.
-enum Control { Free, Winding, Pulling, Throwing };
+enum Control { Free, Winding, Pulling, Throwing, Hauling };
 Control tool=Free;
-int loadTime,magnetX,magnetHeight;
+bool manualRelease;
+int loadTime,magnetX,magnetHeight,haulDir,haulRise,weightEnd;
 #include "ambush.h"
 bool magnetZone(Pt p){
  return room==Lab&&p.y==7&&p.x>=6&&p.x<=10&&p.x<magnetX/16&&!carrying;
 }
 bool pryZone(){
- return armed&&!carrying&&(room==Arena||(hasCase()&&pip.y>=7&&pip.x>=1&&pip.x<=5));
+ return armed&&!carrying&&(room==Arena||atBoards()||(hasCase()&&pip.y>=7&&pip.x>=1&&pip.x<=5));
 }
 bool reserved(Pt p){return room==Lab&&p.y==7&&p.x>=6&&p.x<=12;}
-void resetTool(){tool=Free;magnetX=192;magnetHeight=loadTime=0;}
+void resetTool(){tool=Free;magnetX=weightEnd=192;magnetHeight=loadTime=haulRise=0;haulDir=2;}
 int reach(){return (pip.x+2)*16;}
 bool aligned(){return tool==Pulling&&magnetX==reach()&&magnetHeight==10;}
+// Practice uses a reserved east/west aisle. The same body is carried
+// against the chest by hand, or held at reach by the gravity gun.
+void sendWeight(int tile,int ticks){
+ manualRelease=tool==Hauling;weightEnd=tile*16;tool=Throwing;
+ magnet.place(magnetX,128,magnetHeight);
+ magnet.launch(weightEnd,128,0,ticks);
+ if(ticks>=6)FX(wash);else FX(clickfx);
+}
+bool atWeight(){return room==Lab&&pip.y==7&&field::absI(pip.x-magnetX/16)==1;}
 bool fieldTool(int &dir,int &action){
+ if(tool==Hauling){
+  if(action==4)return false;
+  face=haulDir;
+  int dx=haulDir==2?1:-1;
+  if(action==1||action==3){
+   int tile=pip.x+dx;
+   if(action==1&&tile+dx>=6&&tile+dx<=12)tile+=dx;
+   sendWeight(tile,action==1?7:3);carrying=0;dash.reset();return true;
+  }
+  action=0;
+  if((dir!=2&&dir!=3)||haulRise<6)return true;
+  int next=pip.x+(dir==2?1:-1);
+  return next+dx<6||next+dx>12||next<5||next>13;
+ }
+ if(action==3&&tool==Free&&!carrying&&atWeight()){
+  face=haulDir=magnetX/16>pip.x?2:3;
+  carrying=3;tool=Hauling;haulRise=0;dash.reset();FX(clickfx);return true;
+ }
  if(action==4){
   if(tool==Pulling)magnetX=(magnetX+8)&~15;
   tool=Free;magnetHeight=loadTime=0;return false;
@@ -26,6 +54,7 @@ bool fieldTool(int &dir,int &action){
  }
  if(tool==Winding){
   action=0;
+  if(atBoards()){dir=-1;face=1;}
   if(keypad::b_held()){
    // Charge also accumulates during a step, before the next control check.
    return false;
@@ -34,6 +63,7 @@ bool fieldTool(int &dir,int &action){
   if(room==Arena){
    chargeAtRelease=loadTime;loadTime=0;swing=1;FX(wash);return true;
   }
+  if(atBoards()){if(loadTime>=12){swing=1;FX(wash);}else FX(closefx);loadTime=0;return true;}
   if(loadTime>=12&&field::absI(pip.x-packing.x)+field::absI(pip.y-packing.y)==1){
    face=field::look(pip,packing);swing=1;FX(wash);
   }else FX(closefx);
@@ -45,33 +75,53 @@ bool fieldTool(int &dir,int &action){
    // Set down on a whole cell in the reserved aisle.
    magnetX=(magnetX+8)&~15;magnetHeight=0;tool=Free;FX(stepfx);return true;
   }
-  if(action==1&&aligned()){action=0;tool=Throwing;FX(wash);return true;}
+  if(action==1&&aligned()){
+   action=0;sendWeight(12,12);return true;
+  }
   action=0;
   if(!aligned()||(dir!=2&&dir!=3)||pip.x+(dir==2?1:-1)<6||pip.x+(dir==2?1:-1)>10)return true;
  }
  return false;
 }
 void tractorTime(){
- if(tool==Pulling){
+ if(tool==Hauling){
+  if(haulRise<6)++haulRise;
+  int offset=16-haulRise*4/6;
+  magnetX=player.foot().x-8+(haulDir==2?offset:-offset);
+  magnetHeight=haulRise*4/6;
+ }else if(tool==Pulling){
   int delta=player.foot().x+24-magnetX;
   magnetX+=delta<-3?-3:delta>3?3:delta;
   if(magnetHeight<10)++magnetHeight;
  }else if(tool==Throwing){
-  magnetX+=5;
-  if(magnetX>=192){magnetX=192;magnetHeight=0;tool=Free;FX(hitfx);}
+  if(magnet.step(45)){magnet.vx=magnet.vy=0;FX(hitfx);}
+  magnetX=magnet.left();magnetHeight=magnet.elevation();
+  if(magnet.asleep){magnetX=weightEnd;magnetHeight=0;tool=Free;}
  }
 }
 void fieldArt(int x,int y,int pose){
  int cx=x+8,cy=y+16;
- if(tool==Winding){
+ if(tool==Hauling&&haulRise>=6){
   put(cx-8,cy,16,4,groundContact,-300);
-  put(cx-10,cy,20,32,pryWalk+640*(5*face+pose));
+  put(cx-20,cy,40,32,haulIron+1280*((haulDir==2?0:5)+pose));
+ }else if(tool==Hauling||(tool==Throwing&&manualRelease)){
+  int u=tool==Hauling?haulRise/2:clampI(magnet.age/2,3);
+  put(cx-10,cy,20,28,crateGrip+560*(4*face+u));
+ }else if(tinAction==Reach){
+  int phase=tinTime<3?0:tinTime<6?1:2;
+  put(cx-10,cy,20,28,tinLift+560*(3*face+phase));
+ }else if(boxStep.active()){
+  const Pt anchor=slidingFoot();auto d=field::direction[face];
+  put(anchor.x-16*d.x-10,anchor.y-16*d.y,20,28,crateGrip+560*(16*pullingBox+4*face+((gait/4)&3)));
+ }else if(tool==Winding){
+  put(cx-8,cy,16,4,groundContact,-300);
+  put(cx-10,cy,20,32,suited?hevPryWalk:pryWalk+640*(5*face+pose));
  }else if(swing){
   int frame=swing?(swing<5?0:swing<9?1:swing<14?2:3):0;
   int aim=face;
   put(cx-8,cy,16,4,groundContact,-300);
   if(aim==0)put(cx-16,cy+20,32,48,prySouth+1536*frame,-8);
-  else if(aim==1)put(cx-16,cy,32,48,pryNorth+1536*frame);
+  else if(aim==1)put(cx-16,cy,32,48,(suited?hevPryNorth:pryNorth)+1536*frame);
   else put(cx-(aim==2?10:30),cy,40,32,(aim==2?pryEast:pryWest)+1280*frame);
  }else if(room==Lab&&(tool==Pulling||tool==Throwing||(magnetZone(pip)&&!player.active()&&!dash.running))){
   int offset=tool==Free?0:896;
@@ -83,8 +133,8 @@ void fieldArt(int x,int y,int pose){
    put(cx-10,cy,20,6,stepsArt+560*(19+phase)+440);
   }else put(cx-10,cy,32,28,frame);
  }else{
-  const u8* art=(carrying==1&&!cleared?carryArt:stepsArt)+560*(9*face+pose);
-  if(dash.charge)art=windup+560*(face*2+(dash.charge==Dash::full));
+  const u8* art=(suited?hevSteps:carrying==1&&!cleared?tinCarry:stepsArt)+560*(9*face+pose);
+  if(dash.charge)art=(suited?hevWindup:windup)+560*(face*2+(dash.charge==Dash::full));
   put(cx-10,cy,20,28,art);
  }
  if(dash.puff)put(dash.origin.x-6,dash.origin.y,12,8,dust+96*((12-dash.puff)/4),-100);
@@ -103,16 +153,21 @@ void labTools(){
  }
  rect(21,142,69,1,116);
  put(magnetX,128,16,4,groundContact,-100);
- put(magnetX,128-magnetHeight,16,18,boxB,magnetHeight);
+ if(tool==Hauling&&haulRise>=6)return;
+ int sway=tool==Throwing?(magnet.age/3)&3:magnetHeight?(clockTime/9)&3:0;
+ put(magnetX-2,130-magnetHeight,20,22,ironWeight+440*sway,magnetHeight);
  if(tool==Pulling){
   int gx=player.foot().x+21;
   for(int x=gx;x<magnetX;x+=3)pixel(x,111+((x+clockTime)%3),62);
  }
 }
 void toolPrompt(){
- if(mode!=FIELD)return;
+ if(mode!=FIELD||room==Tracks)return;
  const char* hint=nullptr;
- if(tool==Pulling)hint=aligned()?"Move    @ Launch    Release ~ to drop":"~ Pulling";
+ if(tool==Hauling)hint="{ Set down    @ Short toss";
+ else if(tool==Throwing)return;
+ else if(tool==Free&&!carrying&&atWeight())hint="{ Lift by hand";
+ else if(tool==Pulling)hint=aligned()?"Move    @ Launch    Release ~ to drop":"~ Pulling";
  else if(pryZone()||tool==Winding)hint=loadTime>=12?"Release ~ next to the case":"Hold ~ to wind up";
  else if(magnetZone(pip))hint="Hold ~ to pull    Walk to carry";
  else if(room==Lab)hint=carrying?"{ Put down    @ Use":"~ Dash    { Hold    @ Use    ^ Help";

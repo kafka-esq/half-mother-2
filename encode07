@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export CAPTURE_DIR=$(mktemp -d)
+trap 'rm -rf "$CAPTURE_DIR"' EXIT
+case "${2:-story}" in
+  story) take=take07.py ;;
+  interactions) take=interactions07.py ;;
+  *) echo "Use story or interactions" >&2; exit 2 ;;
+esac
+python3 record.py $(python3 "$take")
+ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgb24 -s 240x160 -framerate 16777216/280896 -i "$CAPTURE_DIR/movie.rgb" -f s16le -ar 32768 -ac 2 -i "$CAPTURE_DIR/film07.pcm" -vf 'scale=iw*4:ih*4:flags=neighbor' -vcodec libx264 -threads 5 -preset veryfast -crf 13 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart "${1:-A-Red-Letter-Day-0.7-4x.mp4}"

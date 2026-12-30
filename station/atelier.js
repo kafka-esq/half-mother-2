@@ -377,7 +377,7 @@ person('cp',`
 .....######.....`,{...hair,w:94,g:91,a:48,b:50,c:92,k:80,j:49,h:40})
 start(16,16,0);q(4,2,8,13,40);r(5,3,6,11,58);r(5,3,6,2,94);r(6,5,2,7,60);r(5,8,6,2,63);r(5,13,6,1,91);emit('soda')
 start(16,20,0);b(1,4,14,16,49);for(let x of [3,6,9,12])r(x,6,1,12,51);o(7,4,7,4,40);o(7,4,6,3,92);o(7,4,5,2,48);r(6,10,4,3,61);emit('trash')
-for(let i=0;i<2;i++){start(16,18,0);b(0,1,16,17,73);b(1,2,14,11,74,76);r(2,3,12,1,77);for(let x=3;x<13;x++){r(x,x+1,2,1,76);r(x,15-x,2,1,76)}r(1,14,14,1,76);for(let x of [2,12])r(x,14,2,3,49);emit(i?'boxB':'boxA')}
+for(let i=0;i<2;i++){start(16,18,0);b(0,1,16,17,73);b(1,2,14,11,74,76);r(2,3,12,1,77);for(let x=3;x<13;x++){r(x,x+1,2,1,76);r(x,15-x,2,1,76)}r(1,14,14,1,76);for(let x of [2,12])r(x,14,2,3,49);if(i){r(2,2,12,1,101);r(3,2,6,1,103);p(13,3,102)}emit(i?'boxB':'boxA')}
 for(let t=0;t<4;t++){
  start()
  for(let y=0;y<160;y++)for(let x=0;x<240;x++){let d=Math.hypot(x-120,(y-47)*1.5),m=Math.floor(d/9+Math.sin(y*.14+t*1.57)+Math.sin(x*.12)*.6);p(x,y,[48,49,50,49,49,48][(m+6)%6])}
@@ -434,5 +434,5 @@ eval(fs.readFileSync('projection.js','utf8'))
 const ir=fs.readFileSync('include/iris.h','utf8').match(/irisArt\[\]=\{([^}]+)/)[1]
 emit('eyePlate',Buffer.from(ir.trim().split(',').map(v=>Number(v)+192)))
 eval(fs.readFileSync("square.js","utf8"))
-for(const scene of ["block","roof","rescuer","lift","lab","dash","pry","tractor","windwalk"])eval(fs.readFileSync(scene+".js","utf8"))
+for(const scene of ["block","roof","rescuer","lift","lab","dash","pry","tractor","windwalk","hev","fieldscanner","red_streets","lab_red","ceremony","gloves","misfire","hevswing","battlescanner","retreat","locker","grasp","brace","privacy","haul"])eval(fs.readFileSync(scene+".js","utf8"))
 fs.writeFileSync('include/art.h',src)

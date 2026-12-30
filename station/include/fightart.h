@@ -34,41 +34,83 @@ FAST void interference(){
   }
  }
 }
+// A miss or ordinary hit never swaps in a dead enemy. Keep a common
+// impact clock for the two actors, then send only a defeated foe away.
+int resultAge(){return mode==RESULT?(win?88:ran?38:50)-delay:0;}
+void glint(int x,int y,int size,int color){
+ for(int k=-size;k<=size;k++){pixel(x+k,y,color);pixel(x,y+k,color);}
+ if(size>=3)rect(x-1,y-1,3,3,119);
+}
+void impactFx(){
+ int age=resultAge();
+ if(mode==RHYTHM&&beat>=crowbar.finish()-7){
+  int u=beat-(crowbar.finish()-7);
+  draw(172-u*5,58-u*2,barFlight+576*(u<3?0:u<5?7:6),24,24);
+ }
+ if(mode==RHYTHM){
+  for(int i=0;i<crowbar.hitsAllowed;i++){
+   int t=beat-crowbar.hitAt(i);
+   if(!(mask&(1<<i))||t<0||t>14)continue;
+   int x=i%2?147:93,y=i<2?43:59;
+   int d=(15-t)/2;
+   glint(x,y,d,62);
+   for(int k=0;k<4;k++)pixel(x+(k&1?1:-1)*(t/2+3),y+(k&2?1:-1)*(t/2+3),119);
+  }
+ }
+ if(mode!=RESULT||ran)return;
+ if(age<15){
+  // Slash flashes on the near cheek so the lens survives the contact.
+  int x=106+age*2,y=58-age*2;
+  glint(x,y,8-age/2,62);
+  if(age<9)for(int u=-12;u<13;u++){pixel(x+u,y-u,119);pixel(x+u,y-u+1,62);}
+ }
+ if(age<39){
+  int x=163+age/2,y=48-age*(38-age)/20;
+  num(x+1,y+1,damage,112);num(x-1,y-1,damage,112);num(x,y,damage,119);
+ }
+ if(!win)return;
+ if(age>=18&&age<60){
+  int n=clampI((age-18)/8,4);
+  int u=age-18;
+  draw(96+u/4,31-u*(56-u)/70,(patrol?flyGuard:flyDrone)+1920*n,48,40);
+ }
+ if(age>=15&&age<49){
+  int t=age-15;
+  for(int i=0;i<7;i++){
+   int x=121+(i-3)*t*2/3,y=54+(t*(t-22-(i%4)*5))/14;
+   if(y<24||y>79)continue;
+   int c=i&1?62:116;
+   if(t<17){rect(x-1,y-1,4,3,112);rect(x,y,2,1,c);pixel(x+i%3,y-1,119);}
+   else if(t<29)pixel(x,y,c);
+  }
+ }
+ if(age>=58&&age<73)glint(131,43,7-(age-58)/2,119);
+}
 void scanner(){
- int age=(win?55:38)-delay;
- bool hit=mode==RESULT&&damage>0&&age<21;
- int wind=mode==RHYTHM&&beat%15>=9?3:0;
- int x=88+(hit?((20-age)/4)*(age%4<2?1:-1):0);
- int y=23+(frameNo/9%6<3?frameNo/9%6:5-frameNo/9%6)-wind;
- if(!(mode==RESULT&&win&&age>24))draw(x,y,hit?eye3:wind?eye2:frameNo%110<7?eye1:frameNo%110<23?eye2:eye0,64,56);
- if(hit)draw(76,18,shatter+(age*6/21)*5632,88,64);
- if(mode==RESULT&&win&&age>=21){
-  for(int k=0;k<8;k++){
-   int X=120+((sineLut[32*k]-127)*(age-16))/85,Y=50+((sineLut[(32*k+64)&255]-127)*(age-16))/155;
-   rect(X,Y,3,2,k%2?62:85);
-  }
+ int age=resultAge(),cycle=frameNo%174;
+ int pose=cycle<64?0:cycle<108?1:cycle<153?0:2;
+ int dx=(sineLut[(frameNo*2)&255]-127)/30;
+ int dy=(sineLut[(frameNo*3)&255]-127)/56;
+ if(mode==RHYTHM)pose=2;
+ if(mode==RESULT){
+  if(ran){pose=age<12?1:0;dx+=age/2;}
+  else if(age<18){
+   pose=age<7?0:2;
+   dx=(18-age)/3*(age%6<3?1:-1);dy=-clampI(age/4,3);
+  }else if(stun>0&&!win){
+   pose=age<23?2:age<34?3:age<38?4:age<46?5:0;
+   dy=age>=38&&age<46?3:0;
+  }else pose=0;
  }
- if(mode==RESULT&&!win&&stun>0&&age>=21&&age<37){
-  int dist=age-21;
-  int X=120-5*dist,Y=47+2*dist;
-  for(int k=0;k<6;k++)rect(X+4*k,Y-2*k,4,2,k<2?62:59);
-  rect(X,Y,5,4,63);
- }
- if(mode==RHYTHM&&beat>=12&&beat<64){
-  int i=(beat-12)/15;
-  if((mask&(1<<i))&&((beat-12)%15)<7){
-   int X=i%2?155:77;
-   rect(X,40,2,17,62);rect(X-7,47,16,2,63);rect(X-2,45,6,6,9);
-  }
- }
+ if(!(win&&age>=18))draw(88+dx,24+dy,battleDrone+3584*pose,64,56);
+ impactFx();
 }
 void batonEnemy(){
- int age=(win?55:38)-delay;
- bool hit=mode==RESULT&&damage>0&&age<21;
- int key=mode==RESULT&&!win&&age>=21?3:mode==RHYTHM||ran?2:(frameNo/7)%5==0?0:1;
- if(!(mode==RESULT&&win&&age>22)){
-  int x=76+(hit?(age%4<2?2:-2):0);
+ int age=resultAge();
+ int key=mode==RESULT&&!win&&!ran&&stun&&age>=21?3:mode==RHYTHM||ran?2:(frameNo/7)%5==0?0:1;
+ if(!(win&&age>=18)){
+  int x=76+(mode==RESULT&&!ran&&age<18?(age%6<3?3:-3):0);
   draw(x,18,patrolBattle+5632*key,88,64);
  }
- if(hit)draw(76,18,shatter+(age*6/21)*5632,88,64);
+ impactFx();
 }

@@ -58,7 +58,7 @@ def win(cop):
                 break
             frame('A' if val('beat') in (10,11,25,26,40,41,55,56) else '')
         assert mode()==6 and val('hits')==4 and val("damage")==18, (mode(),val("hits"),val("damage"),val("beat"))
-        for _ in range(230):
+        for _ in range(390):
             if mode()!=6:
                 break
             frame()
@@ -66,15 +66,19 @@ def win(cop):
 
 if case=='rooms':
     play('80')
-    for j in range(12):
+    for j in range(17):
         play('4:R 15 4:A 30')
         assert flag('rehearsal') and val('room')==j
         if j==9:
             play('42 '+advance(3))
-            assert mode()==7
-            play('4:S 27')
+            assert val('room')==10 and val('idx')==83
+            play(advance(2)+'125 '+advance(1)+'4:S 18 4:R 18 4:L 18')
+            assert mode()==0
             continue
-        play(advance([1,3,8,1,0,1,1,1,0,0,0,0][j]))
+        if j==10:play(advance(2)+'125 '+advance(1))
+        elif j==11:play(advance(8)+'155 '+advance(6))
+        elif j==12:play(advance(3)+'69 '+advance(2))
+        else:play(advance([1,3,8,1,0,1,1,1,0,0,0,0,0,2,1,0,0][j]))
         assert mode()==1
         play('4:S 21 4:R 21')
         assert mode()==0
@@ -87,7 +91,7 @@ if case=='rooms':
     play('4:A 18 4:S 15 4:R 14 4:b 10 4:S 35')
     assert val('room')==1 and not flag('rehearsal') and original==save_bytes()
 elif case=='ending':
-    play('80 '+'4:L 12 '*7+'4:A 26')
+    play('80 '+'4:L 12 '*12+'4:A 26')
     assert val('room')==5 and val('idx')==63
     take=subprocess.check_output([sys.executable,'take06.py'],text=True)
     tail=take.split('!takeMiscount')[1].split()
@@ -99,10 +103,39 @@ elif case=='ending':
                 assert mode()==2 and val('idx')==check[tag],(tag,mode(),val('room'),val('idx'))
         else:
             play(arg)
-    assert mode()==7 and val('hp')==48
+    assert mode()==2 and val('room')==10 and val('idx')==83 and val('hp')==48
+elif case=='letter':
+    script=subprocess.check_output([sys.executable,'take07.py'],text=True)
+    stops={'passage07':(10,83),'lab07':(11,86),'cabinet07':(11,99),'online07':(11,100),
+           'trans07':(12,104),'cable07':(12,108),'connect07':(12,109),'yard07':(13,117),
+           'track07':(14,119),'barney07':(14,120),'ending07':(14,125)}
+    for arg in script.split():
+        if arg.startswith('!'):
+            key=arg[1:]
+            if key in stops:
+                assert (val('room'),val('idx'))==stops[key],(arg,val('room'),val('idx'))
+            if key=='mark07':assert flag('cue')==3 and not flag('suited')
+            if key=='gloves07':assert flag('suited') and val('hp')==48
+            if key=='eli07':assert val('redStep')==3 and flag('cue')==5
+            if key=='deep07':assert flag('cue')==7
+            if key=='throw07':assert not flag('armed')
+            if key=='crowbar07':assert flag('armed') and flag('suited')
+        elif not arg.startswith('+'):play(arg)
+    assert mode()==7 and flag('splintered') and not flag('hasSave')
+elif case=='gates':
+    play('80 '+'4:L 12 '*6+'4:A 20 '+advance(8)+'155 '+advance(6)+'166:r 24 43:u 30')
+    assert val('room')==11 and val('idx')==103 and not flag('suited')
+    play('4:A 24 4:S 18 4:R 18 4:R 18 4:A 18 '+advance(3)+'75 '+advance(2)+'182:r 19 22:u 21 4:A 17')
+    assert val('room')==12 and val('idx')==126 and val('redStep')==0 and flag('suited')
+    play('4:A 15 19:l 16 4:L 18')
+    assert val('redStep')==1
+    play('3:d 17')
+    assert val('redStep')==0
+    play('4:S 18 4:s 18')
+    assert val('redStep')==0 and val('idx')==104 and not flag('hasSave')
 elif case=='practice':
     play('80 4:L 16 4:A 30')
-    assert flag('rehearsal') and val('room')==11 and flag('armed')
+    assert flag('rehearsal') and val('room')==16 and flag('armed')
     play('10:b 20')
     assert val('pip')==1
     play('48:b 14')
@@ -122,18 +155,54 @@ elif case=='practice':
     assert val('magnetX')==128 and val('magnetHeight')==0 and val('pip')==6
     play(reset+'3:d 15 16:b 37:br 24:b 55')
     assert flag('splintered') and mode()==2 and val('idx')==82
-    play('4:A 16 '+reset+'107:r 16 3:u 15 4:L 18')
+    play('4:A 16 '+reset+'107:r 16 3:u 15 4:L 28')
     assert val('carrying')==1
     play('4:L 20')
     assert val('carrying')==0 and val('canTile')==8
-    play(reset+'35:r 15 3:u 16 4:A 24')
+    play(reset+'35:r 15 3:u 16 4:A 39')
     assert val('cells')==4 and val('cells',4)==4
-    play('3:u 17 4:L 25')
+    play('4:L 43')
     assert val('cells',4)==5 and val('pip',4)==6
     assert not flag('hasSave')
+elif case=='ambient':
+    play('80 4:R 18 4:A 127 4:A 46 17:r')
+    bubble='_ZN7ambient6speechE'
+    assert mode()==1 and val(bubble,24)==0
+    old=val('pip')
+    play('26:r')
+    assert val('pip')>old and mode()==1
+    play('165')
+    assert val(bubble,24)==-1
+    for _ in range(300):
+        frame()
+        assert val(bubble,24)!=0 and mode()==1
+elif case=='heavy':
+    play('80 4:L 18 4:A 24 151:r 22 3:d 20 4:L 25')
+    assert val('pip')==11 and flag('tool')==4 and val('carrying')==3
+    play('4:l 15')
+    assert val('stride')==1 and val('pip')==10
+    play('27 4:L 24')
+    assert flag('tool')==0 and val('magnetX')==176
+    play('4:L 22 3:l 39 4:A 32')
+    assert val('magnetX')==176 and val('pip')==9 and not val('carrying')
+    play('65:b 8:bl')
+    assert flag('tool')==2 and val('stride')==2
+    play('25:b 4:bA 45')
+    assert val('magnetX')==192 and flag('tool')==0
+elif case=='can':
+    play('80 '+'4:R 15 '*4+'4:A 32 4:A 20 41:r 20 4:A 6')
+    assert flag('tinAction')==1 and not val('carrying')
+    play('26 4:A 16 4:A 58')
+    assert mode()==1 and val('canTile')==8 and not val('carrying')
+    play('22:r 24 4:A 33 4:A 18 4:L 25')
+    assert val('canTile')==8 and mode()==1 and not val('carrying')
+    play('4:A 32 4:A 18 3:r 20 4:A 75')
+    assert val('idx')==21
+    play('4:A 45')
+    assert mode()==4 and flag('patrol') and not flag('armed')
 elif case.startswith('trial'):
     play('80 4:L 16 4:L 16 4:A 30')
-    assert val('room')==10 and flag('armed') and val('levelTrial')==1
+    assert val('room')==15 and flag('armed') and val('levelTrial')==1
     if case=='trial':
         play('36:br 32:b')
         assert val('loadTime')==30 and val('pip')==7 and val('pip',4)==6
@@ -153,7 +222,7 @@ elif case.startswith('trial'):
     else:
         raise ValueError(case)
 elif case=='bridge':
-    play('80 '+'4:L 15 '*5+'4:A 24 4:A 9 3:d 16 92:r 130')
+    play('80 '+'4:L 15 '*10+'4:A 24 4:A 9 3:d 16 92:r 130')
     assert val('room')==7 and val('hp')==42 and val('pip')==7
     play('370')
     assert val('hp')==36
@@ -194,14 +263,14 @@ else:
         play('690:r 10 '+advance(10)+'3:r 17 3:u 17 4:A 15 '+advance(15))
         assert val('room')==2 and flag('called')
         play(subprocess.check_output([sys.executable,'puzzle05.py','--one-pull','--inputs'],text=True))
-        play('4:A 12 4:A 12 45:r 15 4:A 14')
+        play('4:A 86 4:A 12 45:r 15 4:A 33')
         assert val('room')==3 and val('carrying')==1
         if case=='bin':
-            play('4:A 12 3:u 16 3:u 16 3:r 16 3:r 16 3:r 16 3:r 16 4:A 65')
+            play('4:A 12 3:u 16 3:u 16 3:r 16 3:r 16 3:r 16 3:r 16 4:A 75')
             assert val('idx')==20 and mode()==2
             play('4:A 12 3:d 16 3:d 16 95:r 12')
         else:
-            play('4:A 12 85:r 12 4:A 46 4:A 60')
+            play('4:A 12 85:r 12 4:A 79 4:A 60')
             if case=='cheat':
                 win(1)
             else:

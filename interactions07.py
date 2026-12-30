@@ -1,0 +1,52 @@
+"""One take. Uses the built-in test crowbar, then unarmed checkpoint and Practice."""
+parts=[]
+def q(arg):parts.extend(arg.split())
+def a(frames=80):q('4:A '+str(frames))
+def snap(key):q('!test'+key)
+q('80 4:R 18 4:A 18 +film07 109 4:A 46 17:r !scanTrain 113:r 18 !scanAlso 272:r 85 !scanDoor 4:A 98 4:A 165 4:A 77 4:A 35 4:LRs 44 4:b 26 !scanStreet 359 4 !scanLock 4:r 33 !scanDodge 433 !scanLens 21 !scanFocus 15 4 !scanFlash 12 79 !scanEnter 4:d 45 3:A 63 119 7 !scanHit 76 !scanCharge 24 !scanZap 42 66 !scanReset 3:A 30 3:A 42 3:A 42 3:A 42 3:A 24 8 !scanSparks 66 !scanFall 38 !scanDrift 36 !scanOff 62 75 !scanBack')
+q('4:S 26 4:R 32 4:R 33 4:A 85');snap('Watch')
+a(60);a(55);a(8);snap('Privacy');q('70');snap('Down')
+a(44);a(83);a(97);a(99);a(34)
+q('3:r 23 3:u 20')
+for t in [161,92,69,99,88,101,64,86,93,91,82,83,73,88,103,33]:a(t)
+snap('Plan')
+import subprocess
+commands=subprocess.check_output(['python3','puzzle05.py','--one-pull','--inputs','--rest','19'],text=True).split()
+n=0
+for step in commands[::2]:
+ q(step)
+ if step.endswith(('A','L')):
+  n+=1
+  q('13');snap('Push'+str(n));q('29')
+ else:q('19')
+q('65');snap('Together')
+a(156);snap('Guard')
+def pick():
+ a(24)
+ q('41:r 23 4:A 5');snap('Lift')
+ q('9');snap('Raising')
+ q('93');snap('Hold')
+ a(18)
+pick()
+q('21:u 16 55:r 25');snap('Bin')
+a(9);snap('Lob');q('110');snap('Clean')
+a(46);q('4:S 35 4:s 63');snap('Retry')
+pick()
+q('58:r 14');snap('Aim')
+a(8);snap('Throw')
+q('16');snap('Bounce')
+q('115');snap('React')
+a(121);snap('Officer')
+a(133);snap('Clear')
+# Return to the fixture room and compare handling the same metal weight.
+q('4:S 20 4:R 32 4:b 20 4:L 37 4:A 55')
+q('150:r 22 3:d 43 4:L 62');snap('Heavy')
+q('47:l 47');snap('Slow')
+q('4:L 49');snap('SetDown')
+q('4:L 36 3:l 55 4:A 10');snap('Short')
+q('67 4:S 30 4:s 47')
+q('111:r 18 3:d 25 80:b');snap('Pulling')
+q('9:bl 64:b');snap('Suspended')
+q('4:bA 12');snap('Long')
+q('92');snap('Done')
+print(' '.join(parts))

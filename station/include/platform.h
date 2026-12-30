@@ -45,7 +45,7 @@ void stationTime(){
  if(mode==FIELD||idx<=8)++clockTime;
  if(mode!=FIELD)return;
  if(room==1)crowd.update(concourseAI::plan);
- if(room==1||room==4)airTime();
+ if(room==1||room==4||room==escape::Substation)airTime();
  if(room!=1)return;
  if(flightTime){if(++flightTime>165)flightTime=0;return;}
  for(int pos:{132,316,521}){
@@ -127,9 +127,5 @@ void stage(int x,int y,int pose){
  if(mode==FIELD){
   int dx=room?700:416,dy=103-camY;
   if(dx-camX<230&&dy>=2){text(dx-camX,dy,">",40,2);text(dx-camX,dy-1,">",13,2);}
-  else if(room&&camY>64){panel(164,3,73,17);text(172,8,"Exit   NE >",62);}
-  else if(room){panel(179,139,57,18);text(187,144,"East   >",62);}
-  if(!room&&y<126){panel(33,141,174,19,92);text(45,147,"@ Talk   Hold ~ then release",8);}
-  if(room&&!player.active()&&nearWorker(move(pip,face))>=0){panel(87,139,66,19);text(97,145,"@ Talk");}
  }
 }

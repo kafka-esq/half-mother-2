@@ -1,0 +1,49 @@
+A|We've been getting people out on foot. Through the canals, all the way to my dad's lab.
+A|As of today, we might have a better way. Watch this.
+A|Funny. I thought you'd be taller.
+K|Lamarr? Come out of there!
+A|Dr. Kleiner? I found someone who was having a little trouble finding you.
+K|My goodness! Gordon Freeman! It really is you, isn't it?
+K|Alyx just installed the last piece of our teleport.
+B|For real this time? I still have nightmares about that cat.
+A|What cat?
+K|This is a red letter day, Barney. A double transmission!
+B|Time to suit up, Gordon.
+K|Lamarr! There you are!
+B|Get it off me!
+K|She's de-beaked. Quite harmless. The worst she might do is try to couple with your head.
+K|Fruitlessly!
+A|...What cat?
+B|Go on, Gordon. Your suit's in the cabinet.
+K|I see your HEV suit still fits like a glove.
+K|At least, the glove parts do.
+K|I've modified it to draw power from Combine outlets. Come through to the transmitter!
+B|At least get that suit on first, Gordon.
+A|I'm going first. Dad, can you see me?
+E|Loud and clear, sweetheart.
+K|Now, if I just bring up the field...
+A|Uh, Doctor? The plug?
+K|Dear me. Gordon, would you mind plugging us in?
+A|The switch, Dr. Freeman.
+B|Good job, Gordon. Throwing that switch and all.
+B|I can see your M.I.T. education really pays for itself.
+E|She's here, Isaac! In one piece.
+K|Your turn, Gordon. Step into the transmitter.
+K|No, no! Careful, Lamarr! Those are quite fragile!
+K|Lamarr? Hedy! No!
+D|Gordon Freeman!
+B|There he is! On the other side of the glass!
+K|Gordon! Get out of there!
+B|Hey! Gordon! Up here!
+B|The Citadel's on full alert. I've never seen it lit up like that.
+B|Take the old canals. They'll get you to Eli's lab. The refugees will help if they can.
+B|Oh, and before I forget...
+B|I think you dropped this back in Black Mesa.
+H|Crowbar equipped. Hold B near the boards to wind up. Release to swing.
+B|Go on! Get out of here!
+K|Gordon, the socket is just above the loose cable.
+B|Forget about that thing! Get to the gap in the fence!
+H|These boards are nailed down tight.
+K|This way, Gordon. Through the door on the right.
+A|Go on in. I'll be right behind you.
+B|Down there on the ground, Gordon!

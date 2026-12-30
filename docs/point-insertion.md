@@ -56,3 +56,7 @@ Officers intercept Gordon inside. A sustained white exposure and impacts cover t
 This condenses several alleys and apartment floors into small playable rooms. The timing hazard, optional TV interaction and first-aid case are adaptations. The normal route stays unarmed. The two [exercise rooms](playtest.md) are separate from the narrative.
 
 Maxmod now plays the score. The three cues use note events and pitched instruments. Train, indoor and opening ambience are rendered textures. The rotor sweep, burst, gate, bell and other effects are separate one-shots. The cue is designed to preserve the old arrangement, with tracker quantization and new envelopes changing some attacks and tails.
+
+## Build 0.7
+
+Barney's privacy line shuts off the camera. The monitor wakes for the call. The desk now blocks the end of the window wall. Gordon moves with a crate, and the two crate positions sit flush beneath the open sill. The floor is unmarked. The can spins when thrown and bounces after striking the officer. Scanner and officer encounters have separate reactions to a normal hit, a counterattack, a successful escape and a finishing blow. The elevator now leads into [A Red Letter Day](red-letter-day.md).

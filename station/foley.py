@@ -75,3 +75,26 @@ for t in [0,.028,.09,.21]:
  x=tm(.21)
  mix(t,(noise(x,3050)+.35*s(tau*182*x))*np.exp(-x*31)*(1-t*3))
 save('crack',.55)
+# Hiss and two latches, then a deeper suit seal. No dialogue samples.
+start(72)
+x=tm(.94)
+mix(0,.32*noise(x,3650)*np.minimum(15*x,1)*np.exp(-x*3))
+for at in [0,.073,.44,.72]:
+ x=tm(.27);mix(at,(s(tau*119*x)+.6*s(tau*476*x)+.65*noise(x,1800))*np.exp(-x*32))
+save('seal',.45)
+start(152)
+x=tm(2.46)
+mix(0,(s(tau*(64*x+34*x*x))*.38+s(tau*(128*x+96*x*x))*.24+.7*noise(x,740))*(.5+.43*s(tau*(3*x+3*x*x)))*np.clip(x*2.4,0,1))
+mix(.93,noise(tm(1.5),3140)*np.linspace(.01,.39,len(tm(1.5))))
+save('coil',.36)
+start(64)
+for t in [0,.082,.265,.38,.475]:
+ x=tm(.34)
+ mix(t,(s(tau*87*x)+1.3*noise(x,3900))*np.exp(-32*x))
+x=tm(.98);mix(0,s(tau*(1040*x-486*x*x))*.26*np.exp(-x*2)+noise(x,680)*np.exp(-x*2))
+save('shortout',.5)
+start(62)
+for t,f,g in [(0,1180,1),(.133,1600,.45),(.38,937,.4),(.53,1170,.23)]:
+ x=tm(.48)
+ mix(t,g*(.42*s(tau*f*x)+.2*s(tau*1.7*f*x)+noise(x,2830)*np.exp(-x*68))*np.exp(-x*9))
+save('barclang',.43)

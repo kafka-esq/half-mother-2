@@ -42,7 +42,7 @@ for j in range(0,len(moves),2):
  if moves[j].endswith(('L','A')):q(12)
  if j in (20,34,48):snap('Box'+str(j))
 q(66);snap('Ready')
-a(117);snap('Order')
+a(180);snap('Order')
 a(28);q('43:r 19')
 a(105);snap('Pick')
 a(12);q('40:r');snap('Carry');q('47:r 27');snap('Hold')
