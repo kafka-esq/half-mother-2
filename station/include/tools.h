@@ -115,6 +115,7 @@ void fieldArt(int x,int y,int pose){
   put(anchor.x-16*d.x-10,anchor.y-16*d.y,20,28,crateGrip+560*(16*pullingBox+4*face+((gait/4)&3)));
  }else if(tool==Winding){
   put(cx-8,cy,16,4,groundContact,-300);
+  // Only the fixed north-facing barricade uses the one-frame suited lift.
   put(cx-10,cy,20,32,suited?hevPryWalk:pryWalk+640*(5*face+pose));
  }else if(swing){
   int frame=swing?(swing<5?0:swing<9?1:swing<14?2:3):0;
@@ -135,13 +136,24 @@ void fieldArt(int x,int y,int pose){
  }else{
   const u8* art=(suited?hevSteps:carrying==1&&!cleared?tinCarry:stepsArt)+560*(9*face+pose);
   if(dash.charge)art=(suited?hevWindup:windup)+560*(face*2+(dash.charge==Dash::full));
-  else if(suited&&!pose&&clockTime%157<3)art=hevBlink+560*face;
+  else if(diagonalPose>=0&&!carrying&&mode==FIELD)
+   art=(suited?diagonalSuit:diagonalCoat)+560*(9*diagonalPose+pose);
+  else if(!pose&&frameNo%157<3&&(suited||!carrying))art=(suited?hevBlink:stepsBlink)+560*face;
   put(cx-10,cy,20,28,art);
  }
  if(dash.puff)put(dash.origin.x-6,dash.origin.y,12,8,dust+96*((12-dash.puff)/4),-100);
 }
 void chargeMeter(){
  if(mode!=FIELD||(!dash.charge&&tool!=Winding))return;
+ if(dash.charge&&room!=Lab){
+  // The held crouch is the charge cue. One brief spark marks readiness.
+  if(dash.charge==Dash::full&&frameNo%34<7){
+   Pt at=player.foot();int x=at.x-camX+8,y=at.y-camY-23;
+   int radius=frameNo%34<4?2:1;
+   rect(x-radius,y,1+2*radius,1,62);rect(x,y-radius,1,1+2*radius,62);pixel(x,y,119);
+  }
+  return;
+ }
  Pt basePoint=player.foot();
  int x=basePoint.x-8-camX,y=basePoint.y-33-camY;
  if(x<0||x>224||y<1||y>153)return;

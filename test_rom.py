@@ -323,13 +323,13 @@ elif case=='intro':
 else:
     play('80 4:A 12 4:S 12 '+advance(1)+'402:r 10 '+advance(4))
     if case=='evade':
-        play('3:l 16 3:u 16')
+        play('16:l 8 16:u 8')
         for _ in range(800):
             if val('focusTime')>=20:
                 break
             frame()
         assert val('focusTime')>=20
-        play('3:d 19')
+        play('16:d 10')
         assert val('focusId')==-1 and mode()==1
         for _ in range(900):
             if mode()!=FIELD:
@@ -337,13 +337,13 @@ else:
             frame()
         automatic_encounter(False)
         # Cooldown expiration alone must not cause another photograph.
-        play('3:r 16 3:r 16')
+        play('16:r 8 16:r 8')
         assert point('pip')==(3,6)
         for _ in range(1300):
             frame()
             assert mode()==FIELD and val('focusId')==-1
         assert not val('cooldown')
-        play('3:r 16')
+        play('16:r 8')
         assert point('pip')==(4,6)
         for _ in range(600):
             if val('focusId')>=0:

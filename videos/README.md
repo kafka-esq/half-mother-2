@@ -2,6 +2,12 @@
 
 Each link downloads a continuous mGBA recording with game audio, using a 4× integer enlargement of the 240 × 160 display. On a GitHub file page, use **Download raw file** if there is no player.
 
+## 0.12
+
+| Video | Time | What to watch for |
+| --- | --- | --- |
+| [Arrivals and Ambush](0.12/Half-Mother-2-0.12-4x.mp4?raw=1) | 1:10 | Tap steps at 0:05, paper at 0:06, Pocket at 0:12, trolley at 0:19, commuters at 0:31, room selection at 0:46, baton at 0:53, and a 16-hit finish starting at 0:57. |
+
 ## 0.11
 
 | Video | Time | What to watch for |

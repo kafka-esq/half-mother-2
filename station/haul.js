@@ -94,9 +94,9 @@
   }
   art(10,24,gait[pose])
   art(12,17-rise,body)
-  art(9-(pose===1?1:0),5-rise,side)
-  // A lowered eyebrow sits just above his glasses under load.
-  art(18-(pose===1?1:0),9-rise,'hh. ..h')
+  // Same profile and brow as the charge. Keep the tilt tied to the load.
+  const headX=9-(pose===1?1:0)
+  garb12.face(west?3:2,west?24-headX:headX,5-rise,false,true)
   // The original artwork has a two-pixel transparent lip on all sides.
   // Reflect only Gordon, leaving highlights on the same edge of the iron.
   for(let j=0;j<18;j++)for(let i=0;i<16;i++){

@@ -5,7 +5,7 @@ print(f"""
 66:rA 16 !wChannel 52:dA 16 52:rA 33 !wFloat 4:b 50 !wPontoon 18:u 17 3:l 19 4:lA 34 !wLift 4:r
 35 35:u 38 !wThrow 4:A 14 !wArc 102 !wOne 4:A 14 18:d 18 4:r 17 4:rA 32 4:l 34 35:u 26 4:A 130
 !wTwo 4:A 16 55:d 18 4:d 42 !wRide 45:rA 16 50:uA 16 40:rA 2 !wJump 106:rA 16 30:u 33 !wGate 4:b
-36 33:u 40 !wDepot 75 4:A 54 !wCop 6:r 39 !wGun 4:A 16 !wStrike0 1 4:L 58 !wGuard 88 31 4:A 16
+36 42:u 31 !wDepot 75 4:A 54 !wCop 6:r 39 !wGun 4:A 16 !wStrike0 1 4:L 58 !wGuard 88 31 4:A 16
 !wStrike1 150 6:l 28 31 4:A 16 !wStrike2 257 31 !wPost 22:u 28 4:A 110 !wDrum 4:A 115 4:A 42
 !wReady 4:R 39 !wBlast 149 !wBreach 4:A 15 52:d 22 4:d 29 !wLeave 26:dA 16 108:rA 16 !wChase
 38:rA 16 60:u 26 !wLookout 4:b 43 35:u 23 35:r 18 4:rA 105 !wCoil 4:A 19 36:l 17 36:d 21 4:d 31

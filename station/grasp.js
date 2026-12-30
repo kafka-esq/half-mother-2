@@ -137,40 +137,7 @@
  #aaa#...
  .###....`
  function faceAt(f,x,y,bent){
-  const profile=f>=2
-  let head=[front,back,side,side][f]
-  if(bent&&profile)head=`
- .....#######....
- ...##hhhhhhh##..
- ..#httHHttttth#.
- .#hthhttthhhhth#
- .#htthhhhhhhht#.
- #hhhhhhhhffssh#.
- #hhhhhhfffffh#..
- #hhhhhh######...
- .#hhh##hss#wge#.
- .#hhfsfffs#ffe#.
- ..#hdsssffsh##s#
- ...#hfffffffhh#.
- ....#sshhtthh#..
- .....##hhhhh#...
- .......#####....`
-  if(bent&&f===0)head=`
- .....######.....
- ...##hhhhhh##...
- ..#htHHtttthh#..
- .#httthtthhthh#.
- .#hthhttththhh#.
- .#hhthfffffthh#.
- .#hhfffffffshh#.
- .#h####ff####h#.
- .#s#wge##wge#s#.
- .#d#ffe##ffe#d#.
- ..#s##ssfs##s#..
- ...#htffffth#...
- ....#hhffhh#....
- .....######.....`
-  draw(x,y,head,f===3)
+  garb12.face(f,x,y,false,bent)
  }
  function loaded(f,bob,run,low){
   const flip=f===3,profile=f>=2
@@ -204,7 +171,7 @@
    let i=k?1+(k-1)%4:0,bob=i===1||i===3?0:1
    const feet=f>=2?21:22,pos=(9*f+k)*560
    shoes.copy(a,20*feet,pos+feet*20,pos+560)
-   if(f>=2&&i===1&&k<5)r(f===3?14:0,21,6,2,0)
+   if(f>=2&&i===1&&k<5)r(f===3?14:0,21,6,1,0)
    loaded(f,bob,k>=5,0)
    walking.push(a)
   }

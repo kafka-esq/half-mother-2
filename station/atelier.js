@@ -15,7 +15,7 @@ src=src.replace(/(colors\[\]=\{[^}]+)/,(_,s)=>s+pal.join(',')+',\n')
 let a,w,h,seed=17
 function rand(n){seed=seed*16807%2147483647;return seed%n}
 function start(W=240,H=160,c=40){w=W;h=H;a=Buffer.alloc(w*h,c)}
-function emit(k,b=a){src=src.replace(new RegExp('alignas.....const unsigned char '+k+'\\[\\]=\\{[^}]*\\};','g'),'');src+='\nalignas(4) const unsigned char '+k+'[]={\n'+b.join(',').replace(/((?:\d+,){80})/g,'$1\n')+'};\n'}
+function emit(k,b=a){src=src.replace(new RegExp('alignas[(]4[)] const unsigned char '+k+'\\[\\]=\\{[^}]*\\};','g'),'');src+='\nalignas(4) const unsigned char '+k+'[]={\n'+b.join(',').replace(/((?:\d+,){80})/g,'$1\n')+'};\n'}
 function p(x,y,c){if(x>=0&&y>=0&&x<w&&y<h)a[x+y*w]=c}
 function r(x,y,u,v,c){for(let j=y;j<y+v;j++)for(let i=x;i<x+u;i++)p(i,j,c)}
 function l(x,y,X,Y,c){let n=Math.max(Math.abs(X-x),Math.abs(Y-y),1);for(let i=0;i<=n;i++)p(Math.round(x+i*(X-x)/n),Math.round(y+i*(Y-y)/n),c)}
@@ -224,51 +224,9 @@ function station(t){
  wear(t)
  emit('terminal'+t)
 }
-const hair={h:97,t:98,H:99,f:78,s:77,d:76,w:87,g:84,e:40,m:96,a:82,b:83,c:84,k:81,n:80,j:50,y:61,z:59}
-const front=`
-.....######.....
-...##hhhhhh##...
-..#htHHtttthh#..
-..#tthhtthhth#..
-.#hthfffffthhh#.
-.#hhfffffffshh#.
-..h####ff####h..
-.#h#wge##wge#h#.
-.#s#ffe##ffe#s#.
-.#ds##ssfs##sd#.
-..#hfsffffsfh#..
-...#httsstth#...
-....#hhffhh#....
-.....######.....`
-const side=`
-.....######.....
-...##hhhhhh##...
-..#httHHtttth#..
-.#hthhttthhhth#.
-.#htthhhhffsh#..
-.#hhhhhhffff#...
-.#hhhhh######...
-.#hhh##hs#wge#..
-.#hhhfsff#ffe#..
-..#hhdssfsh##s#.
-..#hhhfffffhh#..
-...#hshhhtth#...
-....#ffhhhh#....
-.....#####......`
-const back=`
-.....######.....
-...##hhhhhh##...
-..#htHHttttth#..
-..#tthhtttthh#..
-.#hthttttttthh#.
-.#hhhthtthhhth#.
-.#hhhhhthhhhth#.
-.#shhhhhhhhhhs#.
-.#shhhhhhhhhhs#.
-..#hhhhhhhhhh#..
-...#h#hhh#hh#...
-....#ssddss#....
-.....######.....`
+// The same head stamps and palette follow the character into prop actions.
+const {front,side,back,garb12}=eval(fs.readFileSync('hero12.js','utf8'))
+const hair={...garb12.faceInk,h:97,t:98,H:99,f:78,s:77,d:76,w:87,g:84,e:40,m:96,a:82,b:83,c:84,k:81,n:80,j:50,y:61,z:59}
 const jacket=`
 ....#bckkcb#....
 ...#bbaaabbk#...
@@ -435,4 +393,6 @@ const ir=fs.readFileSync('include/iris.h','utf8').match(/irisArt\[\]=\{([^}]+)/)
 emit('eyePlate',Buffer.from(ir.trim().split(',').map(v=>Number(v)+192)))
 eval(fs.readFileSync("square.js","utf8"))
 for(const scene of ["block","roof","rescuer","lift","lab","dash","pry","tractor","windwalk","hev","fieldscanner","red_streets","lab_red","ceremony","gloves","misfire","hevswing","battlescanner","retreat","locker","grasp","brace","privacy","haul","kkrail","kksluice","kkdock","kkstrike","spillway","sideways","river","hazard","hunter10","havens10","hero10","kkgrip","east11","cast11","dog11","yard11"])eval(fs.readFileSync(scene+".js","utf8"))
+eval(fs.readFileSync('places12.js','utf8'))
+eval(fs.readFileSync('folio12.js','utf8'))
 fs.writeFileSync('include/art.h',src)

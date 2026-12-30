@@ -1,66 +1,7 @@
 {
- // HEV Mk V. The suit replaces the jumpsuit on the same animation clock.
- // Keep the hunched poses and their individual timing, as well as the
- // existing heel strike and head. Add plates to the moving body.
- const read=name=>Buffer.from(src.match(new RegExp(" "+name+"\\[\\]=\\{([^}]+)"))[1].trim().split(",").map(Number))
+ // The two playable outfits are generated together in hero12.js.
  const tones={'#':1,k:113,d:114,s:115,g:116,G:117,W:118,w:119,
   r:74,R:59,o:60,O:61,Y:62,y:63,F:79,f:78,p:77,e:75,a:41,A:89,b:83,h:40}
- const under={80:112,81:113,82:114,83:116,85:118,97:113,98:115,78:114,77:113,76:113}
- function suit(source,wind){
-  let all=[],length=wind?2:9
-  for(let f=0;f<4;f++)for(let n=0;n<length;n++){
-   start(20,28,0)
-   const pos=560*(f*length+n),flip=f==3,profile=f>=2
-   const y=wind?4+n*2:(n%2?1:2)
-   const dx=profile?(wind?1+2*n:n>=5?1:0):0
-   source.copy(a,0,pos,pos+560)
-   for(let j=14;j<28;j++)for(let x=0;x<20;x++){
-    const u=flip?19-x:x,index=j*20+x,v=a[index]
-    if(v==82||v==83||v==85||v==81){
-     if(j>=22&&v===82)a[index]=60
-     else if(j>=22&&v===81&&a[index-20]===60)a[index]=74
-     else if(j>=17&&j<21&&v==82&&(u<8||u>=12))a[index]=60
-     else if(j>=22&&j<24&&v===81&&a[index-1]===60)a[index]=74
-     else a[index]=under[v]
-    }else a[index]=under[v]??v
-   }
-   if(!profile){
-    const top=wind?17+n:13+y
-    if(!wind){
-     stamp(6,top,f?
-      '#gGddGg# gGssssGg sdkkkdds ddgsggdd okkddkko rksggskr':
-      '#gGYYGg# GgoYYogG sdoOOods dkoorskd okkddkko rksggskr',tones)
-     if(n%2){
-      const x=(n%4==1)?14:3
-      stamp(x,16,n>4?'dk. oo. rk. dk.':'gG. sg. oo. dk.',tones)
-     }
-    }else{
-     stamp(7,top,f?'dggggd kdsdsk okggko':'goYYog doOOrd rkgskr',tones)
-    }
-   }else{
-    const x=wind?5-n:6
-    stamp(flip?20-x-7:x,wind?16:15,wind?'gGGd... sgsko.. ddkoO..':'gGGgd.. sGgskoY dsskdoO',tones,flip)
-    if(!wind){
-     if(n%4==1)stamp(flip?14:4,18,'Oo ro',tones,flip)
-     else if(n%4==3)stamp(flip?8:10,18,'oo ro',tones,flip)
-     else stamp(flip?10:8,18,'Oo ro',tones,flip)
-    }
-   }
-   // Restore each visible pixel of the original head after dressing.
-   const head=(f==0?front:f==1?back:side).trim().split(/\s+/)
-   for(let j=0;j<head.length;j++)for(let i=0;i<16;i++)if(head[j][i]!='.'){
-    const x=flip?17-dx-i:2+dx+i,index=(j+y)*20+x
-    a[index]=source[pos+index]
-   }
-   // Lock the plates inside the contour, including the empty space
-   // between the bent legs and between a raised fist and the head.
-   for(let j=280;j<560;j++)if(source[pos+j]<=1)a[j]=source[pos+j]
-   all.push(a)
-  }
-  return Buffer.concat(all)
- }
- emit('hevSteps',suit(read('stepsArt'),false))
- emit('hevWindup',suit(read('windup'),true))
  // The lab coat hangs past the knees. The chromed rims and high dome
  // repeat the same silhouettes from the station video terminal.
  const scientist=[]

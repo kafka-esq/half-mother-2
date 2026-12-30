@@ -22,6 +22,9 @@ FAST void pixel(int x,int y,int c){
  *p=x&1?((*p&255)|(c<<8)):((*p&65280)|c);
 }
 FAST void rect(int x,int y,int w,int h,int c){
+ if(x<0){w+=x;x=0;}if(x+w>240)w=240-x;
+ if(y<0){h+=y;y=0;}if(y+h>160)h=160-y;
+ if(w<=0||h<=0)return;
  for(int j=y;j<y+h;j++){
   int i=x;if(i&1)pixel(i++,j,c);
   for(;i+1<x+w;i+=2)screen[j*120+i/2]=c*257;
@@ -29,8 +32,12 @@ FAST void rect(int x,int y,int w,int h,int c){
  }
 }
 FAST void draw(int x,int y,const u8* data,int w=16,int h=18){
+ // Odd-width assets alternate byte alignment on every scanline.
+ if((x&1)||(w&1)||((unsigned)data&1)||x<0||y<0||x+w>240||y+h>160){
+  for(int j=0;j<h;j++)for(int i=0;i<w;i++){int v=*data++;if(v)pixel(i+x,j+y,v);}
+  return;
+ }
  for(int j=0;j<h;j++){
-  if(x&1){for(int i=0;i<w;i++){int v=*data++;if(v)pixel(i+x,j+y,v);}continue;}
   auto dst=screen+(j+y)*120+x/2;
   for(int i=0;i<w;i+=2){
    unsigned v=*(const u16*)data;data+=2;
@@ -60,9 +67,21 @@ int previewRoom;
 enum State{TITLE,FIELD,TALK,MENU,FIGHT,RHYTHM,RESULT,ENDING,DOWN,INTRO,INTERLUDE};
 State mode=TITLE,nextMode;
 int room,hp,tea,face,delay,selected;
-field::Step player,boxStep;
+struct PlayerStep:field::Step{
+ Pt offset{};
+ void reset(Pt at,int dir){field::Step::reset(at,dir);offset={};}
+ Pt foot()const{Pt at=field::Step::foot();return {at.x+offset.x,at.y+offset.y};}
+};
+PlayerStep player;
+field::Step boxStep;
+int glance,threadSeen;
+
 int stride,activeBox,pending,queuedDir,gait;
-int contact=-1;
+int contact=-1,diagonalPose=-1,diagonalTravel;
+bool pocketOpen;
+int detailAt(Pt);
+int teaMessage,checkTea,pageAge;
+
 bool motionFrame,called,armed,suited;
 concourseAI::People crowd;
 bool cleared,met;
@@ -84,11 +103,12 @@ extern int cooldown;
 #include "escape_layout.h"
 #include "battle.h"
 #include "lines.h"
-static_assert(sizeof(lines)/sizeof(lines[0])==272);
+static_assert(sizeof(lines)/sizeof(lines[0])==272+sizeof(detailTitles)/sizeof(*detailTitles));
 int idx,last;
 bool revealed;
 const char* labels[]={"TRAIN","ARRIVALS","BACK ROOM","CHECKPOINT","PLAZA","COURTYARD","APARTMENT","ROOFTOPS","WAREHOUSE","LIFT","PASSAGE","KLEINER LAB","TRANSMITTER","SUBSTATION","RAIL SIDING","ROUTE KANAL","BOXCAR","DRAIN","SAFE HOUSE","PUMP ROOM","AIRBOAT","SPILLWAY","RIVER RUN","WATER HAZARD","BLACK MESA EAST","AMBUSH","PRACTICE"};
 const char* speaker(int i){
+ if(i>=272)return detailTitles[i-272];
  if(i>=223){
   switch(redRoles[i-83]){
    case 'E':return "Eli";
@@ -149,18 +169,19 @@ bool atBoards(){return room==Tracks&&!splintered&&pip.y==4&&(pip.x==11||pip.x==1
 #include "ambient.h"
 #include "kanal.h"
 static_assert(sizeof(labels)/sizeof(*labels)==Count);
-void begin(int a,int b){idx=a;last=b;mode=TALK;if(a==56)FX(pounding);else if(a==11||a==60||a==18||a==23)FX(radio);else FX(usefx);}
+void begin(int a,int b){pageAge=0;idx=a;last=b;mode=TALK;if(a==56)FX(pounding);else if(a==11||a==60||a==18||a==23)FX(radio);else FX(usefx);}
 int arrivalKey=-1;
 int heldDir();
 void enter(int n){
  int from=mode==TITLE?-1:room;
+ glance=0;threadSeen=0;diagonalPose=-1;diagonalTravel=0;pocketOpen=false;teaMessage=0;
  arrivalKey=n>=Rail&&n<=Mesa?heldDir():-1;
  chart=false;
  if(mode==TITLE)found=rehearsal?0:save.met;
  if(n<=Rail||(n==Hazard&&from==River)||(n==Mesa&&from==Hazard))found=0;
  if(n==room&&mode!=TITLE){
   found=checkFound;
-  if(mode==MENU&&n>=Rail&&n<=Mesa)hp=checkHealth;
+  if(mode==MENU){hp=checkHealth;tea=checkTea;}
  }
  // The room-entry inventory belongs to the checkpoint. Death and Reset
  // restore spent rounds, while the next room inherits the actual remainder.
@@ -185,8 +206,9 @@ void enter(int n){
  startRed();if(inKanal())startKanal(from);resetHints(n);resetAmbient(n);
 }
 void advance(){
- if(idx<last){++idx;if(idx==62){escort=1;FX(radio);}else if(idx==14){privacy=31;FX(unmask);}else ping(1740,1);return;}
+ if(idx<last){pageAge=0;++idx;if(idx==62){escort=1;FX(radio);}else if(idx==14){privacy=31;FX(unmask);}else ping(1740,1);return;}
  mode=FIELD;contact=-1;
+ if(idx>=272)return;
  if(room==Lab)return;
  if(redRoom()){advanceRed();return;}
  if(inKanal()){advanceKanal();return;}
@@ -230,14 +252,31 @@ int heldDir(){
 int pressedDir(){
  return keypad::right_pressed()?2:keypad::left_pressed()?3:keypad::up_pressed()?1:keypad::down_pressed()?0:-1;
 }
+// Reserve the entire swept square for a diagonal. A walker with a cart
+// must not be able to take either of the two corners mid-step.
+void markWalk(Pt cell,int id){
+ if(room==1)crowd.mark(cell,0,id);
+ if(populated(room))locals.mark(cell,0,id);
+}
+bool walkable(Pt cell){
+ return !obstacle(cell)&&(room!=1||!crowd.owner(cell))&&(!populated(room)||!locals.owner(cell));
+}
 void moveField(){
  motionFrame=player.active();
  if(player.active()){
   Pt old=player.from;
-  player.advance(stride);
+  Pt dest=player.to;
+  bool diagonal=old.x!=dest.x&&old.y!=dest.y;
+  if(diagonal){
+   // 23 units of path length, rounded once per tick to the pixel grid.
+   diagonalTravel+=stride;
+   player.advance((16*diagonalTravel+11)/23-player.progress);
+  }else player.advance(stride);
   gait=(gait+stride)%48;
-  if(!player.active()&&room==1)crowd.mark(old,0,0);
-  if(!player.active()&&populated(room))locals.mark(old,0,0);
+  if(!player.active()){
+   markWalk(old,0);
+   if(diagonal){markWalk({old.x,dest.y},0);markWalk({dest.x,old.y},0);}
+  }
  }
  if(boxStep.active()){
   boxStep.advance(stride);
@@ -252,6 +291,62 @@ int heroPose(){
  if(!motionFrame)return 0;
  int phase=stride==4?gait/6:gait/4;
  return 1+(stride==4?4:0)+(phase&3);
+}
+#include "stroll.h"
+bool tryDiagonal(int& dir){
+ if(dir<0||tool!=Free||carrying||(room==Mesa&&eastGun())||arrivalKey>=0)return false;
+ int x=keypad::right_held()?2:keypad::left_held()?3:-1;
+ int y=keypad::up_held()?1:keypad::down_held()?0:-1;
+ if(dash.running&&x<0&&y<0&&dash.angle>=0){x=2+(dash.angle&1);y=dash.angle/2;}
+ dash.angle=-1;
+ if(x<0||y<0)return false;
+ Pt side=move(pip,x),end=move(pip,y),next=move(side,y);
+ bool across=walkable(side),along=walkable(end);
+ // Slide parallel to a wall. Leave doorway/interaction cells to the
+ // normal cardinal handlers, including the two one-way scripted gates.
+ if(!across||!along||!walkable(next)||
+    (room==Chamber&&redStep==1)||(room==Loft&&revealed&&next==Pt{9,4})){
+  dir=!across&&along?y:x;return false;
+ }
+ if(room==1)crowd.ask(0);
+ if(populated(room))locals.ask(0);
+ markWalk(side,1);markWalk(end,1);markWalk(next,1);
+ if(room>=Yard&&room!=Lift)ping(800,1);
+ diagonalPose=2*y+(x-2);diagonalTravel=0;
+ if(dash.running)dash.angle=diagonalPose;
+ face=x;player.start(pip,face);player.to=next;pip=next;stride=dash.running?4:2;
+ moveField();return true;
+}
+// Optional discoveries. A moving passenger always has priority.
+int detailAt(Pt p){
+ if(room==0){
+  if(p.y==2){
+   if(p.x==2||p.x==12)return 0;
+   if(p.x==5)return 1;
+   if(p.x==9||p.x==23)return 2;
+   if(p.x==19||p.x==20)return 4;
+  }
+  if(p.y==9){
+   if(p.x==1||p.x==2||p.x==23||p.x==24)return 3;
+   if(p.x==12||p.x==13)return 0;
+   if(p.x==17||p.x==18)return 2;
+  }
+  if(p.y==7&&(p.x==16||p.x==17))return 4;
+ }else if(room==1){
+  if(p.y==4){
+   if(p.x==1||p.x==2)return 6;
+   if(p.x==21||p.x==22||p.x==23)return 5;
+  }
+  if(p.y==11){
+   if(p.x==24||p.x==25)return 7;
+   if(p.x==6||p.x==7||p.x==33||p.x==34)return 0;
+  }
+  if(p.y==12&&p.x>=17&&p.x<=20)return 8;
+  if(p.y==9&&(p.x==12||p.x==27||p.x==36))return 9;
+ }else if(room==2&&called&&p==Pt{11,3})return 11;
+ else if(room==3&&!carrying&&p.y==2&&p.x>=11)return 10;
+ else if(room==Research&&p==Pt{12,8})return 12;
+ return -1;
 }
 void walk(){
  motionFrame=false;
@@ -271,15 +366,37 @@ void walk(){
  int action=pending;pending=0;
  int f=queuedDir>=0?queuedDir:heldDir();queuedDir=-1;
  if(f==arrivalKey)f=-1;
+ if((action==1||action==3)&&f<0&&diagonalPose>=0&&room<=1){
+  Pt forward=move(pip,face),vertical=move(pip,diagonalPose/2);
+  if(walkable(forward)&&detailAt(forward)<0&&(!walkable(vertical)||detailAt(vertical)>=0))face=diagonalPose/2;
+ }
+ if(f>=0||action||dash.pressed||dash.running)diagonalPose=-1;
  if(fieldTool(f,action))return;
  if(tool==Free&&!(room==Mesa&&eastGun())&&dash.steer(f,action))return;
  if(room==1&&f<0)crowd.ask(0);
  if(populated(room)&&f<0)locals.ask(0);
- if(action==4){mode=MENU;return;}
+ if(action==4){pocketOpen=false;teaMessage=0;mode=MENU;return;}
+ if(!action&&f>=0&&strolling()){stroll(f);return;}
+ if(!action&&tryDiagonal(f))return;
  if(f>=0)face=f;
  Pt p=move(pip,face);
+ // L doubles as examine when it is not already a physical verb.
+ if(action==3&&!carrying&&!((room==2||room==Lab)&&boxAt(p)>=0)
+    &&!(room==Mesa&&eastGun())&&!(room==Hazard&&carried>=0))action=1;
  bool use=action==1;
  if(inspectCase(p,action)||grip(p,action))return;
+ if(use&&(!room||room==1||room==2||room==3||room==Research)){
+  int id=detailAt(p);
+  if(id>=0&&(room!=1||nearWorker(p)<0)){
+   // Both ends of the story work first. Leave the deduction to the player.
+   if(room==1&&(id==7||id==8)){
+    int bit=id==7?1:2;
+    if(threadSeen&(3-bit))id=id==7?13:14;
+    threadSeen|=bit;
+   }
+   begin(272+id,272+id);return;
+  }
+ }
  if(room==Lab&&use&&labTalk(p))return;
  if(inKanal()&&kAction(p,action,f>=0))return;
  if(redRoom()&&redAction(p,action,f>=0))return;
@@ -387,6 +504,11 @@ void tick(){
  if(redRoom()&&mode==FIELD&&redSequence())return;
  if(!music::playing()&&(mode==FIELD||mode==TALK))BED(air);
  if(mode==TITLE&&keypad::select_pressed()){if(music::playing())music::stop();else SCORE(suit);return;}
+ if(mode==FIELD&&room!=Arena&&room!=Reach&&room!=River&&room!=Hazard){
+  if(heldDir()>=0||keypad::a_pressed()||keypad::b_pressed()||keypad::start_pressed()||keypad::l_pressed())glance=0;
+  else if(keypad::select_pressed())glance=glance?0:90;
+  else if(glance>0)--glance;
+ }else glance=0;
  if(mode==FIELD&&keypad::a_pressed())FX(usefx);
  if(mode==MENU&&(keypad::b_pressed()||keypad::start_pressed()))FX(closefx);
  bool a=keypad::a_pressed(),b=keypad::b_pressed(),s=keypad::start_pressed();
@@ -410,13 +532,25 @@ void tick(){
   if(reel>=1148){enter(0);if(s||a||b)FX(whistle);}
   break;
  }
- case TALK:if(room==Lift&&ride<27)break;if(a||b){if(idx==33){whiteout=1;FX(hitfx);}else advance();}break;
+ case TALK:if(room==Lift&&ride<27)break;if(pageAge<250)++pageAge;if(a||b||keypad::l_pressed()){
+  if(idx>=272&&2+pageAge*2<detailSizes[idx-272]){pageAge=100;break;}
+  if(idx==33){whiteout=1;FX(hitfx);}else advance();}break;
  case MENU:
   if(rehearsal&&keypad::r_pressed()){previewRoom=room+1;mode=TITLE;music::stop();sound::stop_all();break;}
-  if(s||b||a)mode=FIELD;else if(keypad::select_pressed())enter(room);
+  if(keypad::left_pressed()||keypad::right_pressed()){
+   pocketOpen=!pocketOpen;teaMessage=0;FX(cursorfx);break;
+  }
+  if(a&&pocketOpen){
+   if(!tea){teaMessage=2;FX(clickfx);}
+   else if(hp>=48){teaMessage=1;FX(clickfx);}
+   else{--tea;hp=clampI(hp+24,48);teaMessage=3;FX(ding);}
+   break;
+  }
+  if(s||b||a){mode=FIELD;pocketOpen=false;teaMessage=0;}
+  else if(keypad::select_pressed())enter(room);
   break;
  case FIELD:if(!directed())walk();break;
- case DOWN:if(a){hp=48;tea=1;enter(room);}break;
+ case DOWN:if(a){hp=48;tea=checkTea;enter(room);}break;
  case ENDING:if(s){mode=TITLE;music::stop();}break;
  default:combat();
  }
@@ -444,7 +578,7 @@ void world(){
   draw(36,0,privacyRig+1200*phase,30,40);
   if(phase&&!live)draw(180,2,privacyDark,52,30);
   else drawCallScreen(180,2,frameNo,live?(speaking?2:1):0);
-  bool masked=idx<=13||idx>=60;
+  bool masked=idx<=13||(idx>=60&&idx<=62);
   put(42,80,28,28,(masked?warden:mate)+784*(mode==TALK&&idx==15?3:mood));
   put(96,112,64,20,barrier);
   for(int i=0;i<3;i++){
@@ -505,21 +639,34 @@ void world(){
 
 #include "battle_ui.h"
 int feetForText(){return (room==River||room==Hazard)&&shore<0?boat.y()-camY:player.foot().y-camY;}
+#include "field_book.h"
 void render(){
  if(mode==INTRO){project();return;}
  if(mode==TITLE||mode==ENDING){
-  backdrop(vista);
   if(mode==TITLE){
-   panel(16,14,145,44,13);text(26,23,"HALF-LIFE 2",8,2);text(26,44,"01 / POINT INSERTION",13);
-   rect(0,108,240,52,1);
+   backdrop(folio12);
+   int light=frameNo%128,spark=distanceI(frameNo%214-88);
+   pixel(195,1,light<5?119:light<12?125:108);
+   if(spark<6)for(int k=1;k<=(6-spark);k++){
+    pixel(138-k,16,119);pixel(138+k,16,119);
+    pixel(138,16-k,119);pixel(138,16+k,119);
+   }
+   for(int j=0;j<7;j++){
+    int t=(frameNo/5+7*j)%20;
+    if(t<8)rect(140+(j*23+t/2)%31,99+(j*7)%11,1+(t<5)+(t<3),1,j%2?79:63);
+   }
    if(previewRoom){
-    text(12,114,"TEST ROOM",21);text(85,114,labels[previewRoom-1],62);
-    text(12,129,"{ } Choose     @ Play    ~ Back",8);
-    text(12,145,"Normal save is protected",86);
+    text(14,114,"TEST",86);num(43,114,previewRoom,94);
+    text(72,114,labels[previewRoom-1],62);
+    text(14,129,"{ } Choose     @ Play    ~ Back",94);
+    text(14,145,"Your story save stays safe.",85);
    }else{
-    text(12,114,"CITY 17     /     BUILD 0.11",21);
-    text(12,129,hasSave?"@ New game    ^ Continue":"@ New game    ^ Skip during intro",8);
-    text(12,145,music::playing()?"{ } Test room   % Stop":"{ } Test room   % Suit cue",13);
+    rect(13,118,49,1,114);rect(178,118,49,1,114);
+    rect(62,117,3,3,60);rect(175,117,3,3,60);
+    text(75,115,"POINT INSERTION",62);
+    text(15,131,"@ New game",94);
+    text(119,131,hasSave?"^ Continue":"^ Skip intro",94);
+    text(15,146,"{ } Explore",85);text(119,146,music::playing()?"% Stop":"% Suit cue",85);
    }
   }else{
    if(room==Mesa){
@@ -547,34 +694,43 @@ void render(){
  if(mode==FIELD||mode==TALK||mode==MENU){
   world();
   if(chart){paintChart();return;}
-  if(mode==FIELD&&!climbing){fieldHints();ambientSpeech();}
+  if(mode==FIELD&&!climbing&&!glance){fieldHints();ambientSpeech();}
   chargeMeter();focusBrackets();
   if(mode==TALK){
    if(whiteout||(room==Lift&&ride<27))return;
    const char* speech=lines[idx];
-   int portrait=idx>=223?eastPortrait():idx>=132?-1:idx>=83?redPortrait():(idx>=28&&idx<=31)||(idx>=73&&idx<=75)?4:idx==3||idx==4||idx==5||idx==9?0:idx==10?1:idx==11||idx==12||idx==13||(idx>=60&&idx<=62)||idx==66||(idx>=18&&idx<=21)?2:idx==14||idx==15||idx==16||idx==17||idx==22||idx==24||idx==27||(idx>=47&&idx<59&&idx!=50&&idx!=52&&idx!=56)?3:-1;
-   int height=34;
-   for(auto ptr=speech; *ptr; ++ptr)if(*ptr=='\n')height+=11;
+   int portrait=idx>=272?-1:idx>=223?eastPortrait():idx>=132?-1:idx>=83?redPortrait():(idx>=28&&idx<=31)||(idx>=73&&idx<=75)?4:idx==3||idx==4||idx==5||idx==9?0:idx==10?1:idx==11||idx==12||idx==13||(idx>=60&&idx<=62)||idx==66||(idx>=18&&idx<=21)?2:idx==14||idx==15||idx==16||idx==17||idx==22||idx==24||idx==27||(idx>=47&&idx<59&&idx!=50&&idx!=52&&idx!=56)?3:-1;
+   int height=34,pageSize=0;
+   for(auto ptr=speech; *ptr; ++ptr){++pageSize;if(*ptr=='\n')height+=11;}
    if(portrait>=0&&height<54)height=54;
    int top=((room==Reach||room==River||room==Hazard||room==Mesa)&&feetForText()>96)?3:(redRoom()||inKanal())?157-height:(room==3||(room>=Yard&&pip.y>=6)||((room==0||room==1)&&pip.y>=6&&idx>=3&&idx!=6&&idx!=7&&idx!=8))?3:157-height;
    panel(4,top,232,height,94);
    int left=portrait<0?13:62;
    if(portrait>=0){
     const u8* art[]={port0,port1,port2,port3,rescuePortrait,kleinerPortrait,kkEliPortrait11,kkMossPortrait11,kkDogPortrait11};
-    draw(10,top+(height-44)/2,art[portrait]+1936*(frameNo%189<5?2:frameNo%29<8?1:0),44,44);
+    draw(10,top+(height-44)/2,art[portrait]+1936*(frameNo%189<4?2:pageAge<pageSize/2+5&&pageAge%8<4?1:0),44,44);
     rect(57,top+6,1,height-12,49);
    }
    rect(left,top+15,225-left,1,49);rect(left,top+15,16,1,60);
    text(left,top+5,idx==32?"Raid":speaker(idx),13);
-   text(left,top+20,speech);
-   if(idx==3||idx==83||frameNo%64<46)text(218,top+height-13,idx==3||idx==83?"@":">",62);
+   // Brief ink-in, with no input lockout. Rapid readers may advance
+   // immediately. Mouth shapes fall still once the line has been said.
+   int ink=idx>=272?clampI(2+pageAge*2,pageSize):
+     pageAge<6?((pageAge+1)*pageSize+5)/6:pageSize;
+   text(left,top+20,speech,8,1,ink);
+   if(ink==pageSize){
+    if(idx==3||idx==83)text(218,top+height-13,"@",62);
+    else{
+     int y=top+height-11+(frameNo/12%2);
+     for(int k=0;k<3;k++)rect(221+k,y+k,5-2*k,1,62);
+    }
+   }
   }
-  if(mode==MENU){
-   if(rehearsal){panel(6,129,228,22);text(14,136,"} Choose a different test room",62);}panel(6,38,228,92);text(15,47,labels[room],13);if(armed)text(125,47,room==Mesa&&eastGun()?"Gravity gun":room==Hazard&&got(locks::Mounted)?"Pulse gun":room>=Tracks&&room<=Mesa?"Crowbar":"TEST  Crowbar",62);else if(suited)text(152,47,"HEV V",62);
-   text(15,61,room==Arena?"Hold ~ to wind up. Walk while charging.\nRelease beside the officer. Watch left!\n% Lv 1 / Lv 3     ^ Help":room==Lab?"Hold ~ then release to dash. ~ stops.\n{ Hold / drop    @ Use    } Push\nOrange lane   { Lift by hand\nHold ~ for the gun. @ Launch.":inKanal()?kanalHelp():redRoom()?redHelp():room>=Yard?districtHelp():room==1?"Head east. @ Talk. Move to dodge.\nHold ~ then release to dash.":room==2?(!called?"Go to Barney by the back wall.\nFace him and press @ to talk.":"Build steps under the open window.\n@ Push onto a crate     { Pull the top\nFace the low step. @ Climb"):room==3&&!cleared?"Face the can and press @ to pick it up.\nFace bin or officer. @ Toss   { Drop":"Face someone and press @ to talk.\nHold ~ then release to dash.");
-   if(hasPistol&&room!=Mesa){text(189,47,"Gun",21);num(210,47,ammo,62);}
-   text(15,113,"% Reset room     ~ Back",21);
-  }return;
+  if(mode==MENU)fieldBook();
+  if(mode==FIELD&&!climbing&&!operating&&glance){
+   lifeCard(61,feetForText()>98?6:117);
+  }
+  return;
  }
  if(mode==DOWN){backdrop(pulse0);panel(22,50,196,60);text(32,64,"YOUR SHIFT ISN'T OVER.",13);text(32,87,"@ Retry checkpoint");return;}
  battleScreen();

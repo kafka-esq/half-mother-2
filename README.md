@@ -1,8 +1,10 @@
 # Half-Mother 2
 
-A work-in-progress Game Boy Advance RPG built with Butano. Build 0.11 runs from Point Insertion through Black Mesa East and the entrance to Ravenholm. This is an unofficial fan project.
+A work-in-progress Game Boy Advance RPG built with Butano. Build 0.12 runs from Point Insertion through Black Mesa East and the entrance to Ravenholm. This is an unofficial fan project.
 
-**Play the new section** — Tap L three times at the title and press A. Walk right into the airlock. Start gives a hint for your current task. In the yard, use B to pull, A to launch and L to set down.
+**Try the new movement** by pressing R once at the title and A for the train. Try two tiny steps, a diagonal, and a dash. From a fresh title press L twice and A for the separate combat rehearsal. [Field review and playtest notes](docs/field-review.md) · [Watch 70 seconds in mGBA](videos/0.12/Half-Mother-2-0.12-4x.mp4?raw=1)
+
+**Jump to Black Mesa East.** Tap L three times at the title and press A. Walk right into the airlock. Start gives a hint for your current task. In the yard, use B to pull, A to launch and L to set down.
 
 [Black Mesa East](docs/black-mesa-east.md) · [Water Hazard and combat guide](docs/water-hazard.md) · [Gameplay videos](videos/README.md) · [River Run and Spillway guide](docs/river-run.md)
 
@@ -18,10 +20,15 @@ Open the compiled ROM in mGBA with integer scaling. The native picture is 240 ×
 | Start, then R in a test room | Return to room selection |
 | D-pad and B | Walk, hold B to charge, release to dash, tap B to brake |
 | A | Talk, examine, pick up, use or push |
+| L in a conversation or by a person | Talk or advance the page where a tool action has no priority |
+| Select while on foot | Quick HP card where available. Move to dismiss. |
+| Start, then left or right | Switch Notes and Pocket. A drinks tea for up to 24 HP. |
 | L by the can | Pick up or set down |
 | L / R near a crate | Pull / push the crate you face |
 | Start, then Select | Restart the room |
 | A in an armed encounter | Choose a command. Tap with the drums for up to 16 crowbar hits. |
+| R with Crowbar selected | Hold to hear the pulse, including during the combo |
+| L after taking damage | Hold to slow the HP count. A finishing blow stops it. |
 | L before enemy contact | Guard for one point of damage. A Manhack can also be jammed by a two-hit crowbar attack. |
 | Select on the spillway or river | Pause and read the chart |
 | D-pad on the river | Steer. Hold A to boost. |
@@ -41,6 +48,7 @@ Press B to return to the default title selection before counting taps. Press A t
 
 | Room | Title shortcut |
 | --- | --- |
+| Train | R once |
 | Arrivals | R twice |
 | Back room | R three times |
 | Checkpoint | R four times |
@@ -75,7 +83,7 @@ bash tools/assets.sh
 make -C station -j4 LIBBUTANO=/absolute/path/to/butano/butano
 ```
 
-Load `station/station.gba`. Regenerate the assets after editing JavaScript, sound sources or dialogue in `station/script.txt`, `station/red.txt`, `station/kanal.txt`, `station/delta.txt`, `station/hazard.txt` or `station/east.txt`. Each dialogue line maps to a numeric dialogue ID. The intro captions live in `station/include/projection.h`. Keep those IDs stable when extending the script.
+Load `station/station.gba`. Regenerate the assets after editing JavaScript, sound sources or dialogue in `station/script.txt`, `station/red.txt`, `station/kanal.txt`, `station/delta.txt`, `station/hazard.txt`, `station/east.txt` or `station/details.txt`. Each dialogue line maps to a numeric dialogue ID. The intro captions live in `station/include/projection.h`. Keep those IDs stable when extending the script.
 
 ## Test and record
 
@@ -85,15 +93,18 @@ Use a C++20 host compiler for the path and crate checks. For the emulator tests 
 bash tools/test.sh
 export MGBA_CORE=/absolute/path/to/mgba_libretro.so
 bash tools/emulator.sh
+bash encode12 Half-Mother-2-0.12-4x.mp4
 bash encode11 Black-Mesa-East-0.11-4x.mp4
 bash encode10 Water-Hazard-0.10-4x.mp4
 bash encode09 Spillway-0.9-4x.mp4
 bash encode09 River-Run-0.9-4x.mp4 river
 ```
 
-The capture commands need FFmpeg with libx264 and up to 1.3 GB of temporary space per run. They record continuous mGBA runs with scripted button presses and 4× nearest-neighbour scaling. The 0.11 recording visits both optional lab keepsakes, catches one throw, misses the second and climbs to Ravenholm. Older numbered capture scripts target earlier ROMs. Keep the [video index](videos/README.md) current when publishing a new build.
+The capture commands need FFmpeg with libx264 and up to 1.3 GB of temporary space per run. They record continuous mGBA runs with scripted button presses and 4× nearest-neighbour scaling. The 0.12 recording covers the train, arrivals and an Ambush rehearsal. The 0.11 recording visits both optional lab keepsakes, catches one throw, misses the second and climbs to Ravenholm. Older numbered capture scripts target earlier ROMs. Keep the [video index](videos/README.md) current when publishing a new build.
 
 ## Source guide
+
+- `station/hero12.js`, `places12.js` and `folio12.js` draw the hero, scenery and title. `station/include/stroll.h` handles free movement. `field_book.h` draws the field menu.
 
 - `east.h` stages Black Mesa East. `workshop.h` defines the gravity gun tether, throws and bounces. `east11.js` and `yard11.js` build the environments. `cast11.js` and `dog11.js` define the cast and poses.
 - `hazard_layout.h` defines the waterway. `hazard.h` and `hazard_field.h` handle travel, exploration and encounters. `hazard.js`, `havens10.js`, `hunter10.js` and `hero10.js` draw the shoreline, interiors, helicopter, Gordon and the boat.

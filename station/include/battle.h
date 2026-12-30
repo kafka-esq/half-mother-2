@@ -10,6 +10,34 @@ volatile bool listening;
 // window opens when the chain ends and closes on the enemy's contact cel.
 volatile bool guardWindow,guardReady;
 int readHead;
+int foe,base,target,turn,hits,damage,stun,beatDue,hitAge,hitValue,hitTick,encounter,returnLight,ammo;
+bool patrol,blade,win,ran,shooting,early,hasPistol;
+enemy_intent::Kind enemyKind;
+enemy_intent::Move enemyMove;
+bool guarded,interrupted;
+int impactAge(){return enemy_intent::contact(enemyMove);}
+// The odometer starts on actual contact, never on a global frame boundary.
+// Using half-ticks keeps the same fractional progress when L changes state.
+int reelPhase,listenTick;
+bool hearing,braking;
+bool finishedBlow(){
+ return mode==RHYTHM&&damage>=foe;
+}
+bool rolling(){
+ return hp>target&&!win&&!ran&&!finishedBlow();
+}
+// Sound the HEV monitor only on a real crossing, including across XM wrap.
+// It follows the track while the player holds R. No track seek or free hits.
+void monitorBeat(){
+ int now=pulseTick;
+ bool active=(mode==FIGHT&&selected==0)||(mode==RHYTHM&&!shooting);
+ bool wants=active&&keypad::r_held();
+ if(wants&&hearing&&sound_battle::phase(now)<sound_battle::phase(listenTick)){
+  bn::sound_items::stepfx.play(bn::fixed(0.96),bn::fixed(1.38),0);
+ }
+ hearing=wants;
+ listenTick=now;
+}
 void sampleBeat(){
  static bool held;
  bool a=!(IO(0x130)&1);
@@ -21,12 +49,6 @@ void sampleBeat(){
  }
  held=a;
 }
-int foe,base,target,turn,hits,damage,stun,beatDue,hitAge,hitValue,hitTick,encounter,returnLight,ammo;
-bool patrol,blade,win,ran,shooting,early,hasPistol;
-enemy_intent::Kind enemyKind;
-enemy_intent::Move enemyMove;
-bool guarded,interrupted;
-int impactAge(){return enemy_intent::contact(enemyMove);}
 #include "hunt.h"
 void hazardReturn();
 void trialReturn();
@@ -36,6 +58,7 @@ void fight(bool cop,bool saw=false,bool surpriseAttack=false){
  using enemy_intent::Kind;
  enemyKind=saw?Kind::Manhack:cop?Kind::Officer:Kind::Scanner;
  foe=base=matchup::file(enemyKind).hp;target=hp;turn=hits=damage=stun=encounter=0;
+ reelPhase=listenTick=0;hearing=braking=false;
  if(!armed){mode=INTERLUDE;FX(wash);return;}
  guardWindow=false;guardReady=false;guarded=interrupted=false;
  enemyMove=enemy_intent::first(enemyKind,surpriseAttack);
@@ -112,7 +135,12 @@ void combat(){
   return;
  }
  if(mode!=RESULT||(!win&&!ran)){
-  if(hp>target&&frameNo%8==0&&(mode!=RESULT||delay<=50-impactAge()))--hp;
+  monitorBeat();
+  braking=rolling()&&keypad::l_held();
+  if(rolling()){
+   reelPhase+=braking?1:2;
+   if(reelPhase>=16){--hp;reelPhase=hp==target?0:reelPhase-16;}
+  }
   if(hp<=0){mode=DOWN;listening=false;guardWindow=false;ping(720,7);return;}
  }
  if(mode==RESULT){

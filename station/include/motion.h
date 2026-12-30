@@ -28,7 +28,7 @@ struct Step {
   if(progress>=16){from=to;progress=0;}
  }
  Tile foot() const {
-  return {16*from.x+8+direction[heading].x*progress,16*from.y+16+direction[heading].y*progress};
+  return {16*from.x+8+(to.x-from.x)*progress,16*from.y+16+(to.y-from.y)*progress};
  }
 };
 

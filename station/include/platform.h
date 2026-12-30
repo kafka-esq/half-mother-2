@@ -70,7 +70,11 @@ void finishWorld(){
  // Ground paint is complete before any opaque body, gear or upright prop.
  for(int i=0;i<numPeople;i++){
   auto u=people[i];int foot=u.y+u.h;
-  if((u.h==28&&u.w!=24)||(u.h==24&&u.w==16)||u.image==kkVort||u.image==kkVort+1024||u.image==kkVort+2048)footShade(u.x+u.w/2,foot);
+  if((u.h==28&&u.w!=24&&u.depth==foot)||(u.h==24&&u.w==16)||u.image==kkVort||u.image==kkVort+1024||u.image==kkVort+2048)footShade(u.x+u.w/2,foot);
+  else if(u.w==16&&u.h==18&&u.depth==foot){
+   for(int j=0;j<4;++j)for(int k=j==3?1:0;k<17;++k)
+    shadePixel(u.x+k-1,foot-3+j,j<3?2:1);
+  }
   else if(u.h==76)clipped({u.x,foot-8,0,24,8,postContact});
   else if((u.h==12||u.h==16)&&u.depth==foot)clipped({u.x+2,foot-4,0,12,4,smallContact});
  }
@@ -89,8 +93,12 @@ void stage(int x,int y,int pose){
  put(138,128,28,28,scarf+784*womanPose);
  if(room==0){
   put(76,53,24,28,sleeper+672*(t%240<9?2:t%180>110?1:0));
-  put(280,52,28,28,passenger(1,14));put(346,96,28,28,passenger(3,9));
+  put(280,52,28,28,passenger(1,14),-1);put(346,96,28,28,passenger(3,9));
   put(252,130,44,31,trolley);
+  // The nearest bench is in front of the last walkable lane. Reuse the
+  // visible strip only for the few rows that can mask the boots.
+  if(y>=121)for(int j=138;j<146;++j)
+   put(camX,j+1,240,1,longCar+j*432+camX,64);
  }else{
   for(int id=0;id<concourseAI::count;id++){
    const auto& w=crowd.walkers[id];const auto& j=concourseAI::jobs[id];
@@ -129,10 +137,13 @@ void stage(int x,int y,int pose){
   for(int i=0;i<numPeople;i++){
    auto u=people[i];if(u.h!=28)continue;
    int X=u.x+u.w/2,Y=u.y+u.h;
-   if(X<20||X>230||Y<2||Y>153)continue;
+   if(Y<0||Y>=163||u.depth!=Y)continue;
    int ray=((X+camX)*2+3*(Y+camY))%320;
    if(ray>46&&ray<172){
-    for(int j=0;j<6;j++)rect(X-6-2*j,Y-2+j,11-j,1,66);
+    // The window casts a short tapered shadow. Preserve tile seams.
+    constexpr int span[]={3,5,6,5,4,2};
+    for(int j=0;j<6;j++)for(int k=-span[j];k<span[j];k++)
+     shadePixel(X-2*j+k,Y-2+j,j<4?2:1);
    }
   }
  }

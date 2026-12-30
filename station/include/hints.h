@@ -4,7 +4,7 @@
 namespace field_tips {
 enum Lesson : unsigned {
  None=0, Help=1, Talk=2, DashTip=4, Directions=8, Dodge=16,
- Barney=32, Push=64, Pull=128, Climb=256, PickUp=512, Drop=1024, Toss=2048
+ Barney=32, Push=64, Pull=128, Climb=256, PickUp=512, Drop=1024, Toss=2048, Read=4096
 };
 struct Tip { unsigned lesson; const char* label; int wait; };
 struct State {
@@ -21,6 +21,7 @@ State state{};
 // Observe a successful action even when the player never needed its hint.
 void learnedControls(){
  if(dash.running||dash.puff)state.learned|=DashTip;
+ if(room<2&&idx>=272)state.learned|=Read;
  if(room<2&&(idx==4||idx==9||idx==10||(idx>=34&&idx<=44)))state.learned|=Talk;
  if(room==2&&boxStep.active())state.learned|=(pullingBox?Pull:Push);
  if(room==1||room==4){
@@ -39,6 +40,7 @@ Tip context(){
  if(room<2){
   if(p==Pt{5,5}||p==Pt{9,7}||(!room&&p==Pt{22,5})||
      (room==1&&(p==Pt{36,5}||nearWorker(p)>=0)))return {Talk,"@ Talk",14};
+  if(detailAt(p)>=0)return {Read,"@ Examine",14};
   if(!room&&pip.x<=3)return {Help,"^ Help",60};
   if(pip.y==6&&pip.x>=6&&pip.x<=(room?29:18))return {DashTip,"Dash  Hold ~ then release",39};
   if(room==1&&pip.y>6)return {Directions,"Exit up and right",48};

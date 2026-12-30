@@ -8,7 +8,7 @@ constexpr int AllBeacons=7*Buoy0;
 int found,checkFound,checkHealth;
 bool got(int bits){return (found&bits)==bits;}
 void keep(){
- checkFound=found;checkAmmo=ammo;checkHealth=hp;
+ checkFound=found;checkAmmo=ammo;checkHealth=hp;checkTea=tea;
  if(!rehearsal){
   save={0x115701,room,hp,tea,ammo+1,found};
   sram::write(save);hasSave=true;
@@ -20,6 +20,7 @@ void reward(int bits,int rounds,int healing){
 int heldDir();
 extern int arrivalKey;
 void place(Pt tile,int dir){
+ diagonalPose=-1;
  pip=tile;face=dir;player.reset(pip,face);gait=kanalIdle=0;
  arrivalKey=heldDir();kCue(KFree);
 }

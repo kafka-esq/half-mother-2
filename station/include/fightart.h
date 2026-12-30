@@ -1,19 +1,52 @@
+// Small repeat plates for the two industrial opponents. Two 64x32 designs
+// baked into long scanlines so the game can still scroll in one DMA per row.
+namespace signalPlate {
+constexpr int sample(int x,int y,bool blade){
+ if(blade){
+  // Alternating teeth, lit at the cutting edge and dull at the root.
+  int edge=y<16?y:31-y;
+  int d=(x+64-2*edge)&63;
+  if(d<2&&edge>10)return 108;
+  if(d<4&&edge>6)return 106;
+  if(d<8)return 105;
+  if(d<16)return 104;
+  if(d<25&&edge<10)return 81;
+  if(d>=51&&d<54&&edge<6)return 104;
+  return 80;
+ }
+ // Linked lozenges in cold blue. A short glint runs across one bevel.
+ int k=y<16?y:31-y;
+ int v=x<32?x:63-x;
+ int d=v-2*k;
+ if(d==0||d==1)return k>=10?83:82;
+ if(d>=-5&&d<=-1)return 81;
+ if(d>1&&d<=8)return k<5?82:81;
+ if(d>=16&&d<19&&k<=3)return 81;
+ return 80;
+}
+struct Field {
+ alignas(4) u8 cells[64][304]{};
+ constexpr Field(){
+  for(int y=0;y<64;y++)for(int x=0;x<304;x++)
+   cells[y][x]=sample(x%64,y%32,y>=32);
+ }
+};
+constexpr Field field{};
+}
 // Two independent, wrapping maps. Each byte holds one contribution to an indexed colour.
 FAST void interference(){
  screen=(volatile u16*)(0x6000000+page*0xa000);
  int t=frameNo;
  rect(0,0,240,21,80);rect(0,102,240,58,80);
  if(patrol||blade){
-  // Reuse one periodic strip per tone pair. The two phases below
-  // preserve sub-tile scroll while DMA copies the visible 240 pixels.
   auto dma=(volatile unsigned*)0x40000d4;
   for(int y=21;y<102;y++){
-   int wave=(sineLut[(y*5+2*t)&255]-127)/(blade?5:16);
-   int off=(2*y+t/2+wave+72)&63;if(blade&&y>40)off=63-off;
-   int level=blade?(2+(((y+t/2)&31)<5)):(((y+t/2)&31)<4);
-   int accent=((y+t)&31)<7;
-   const u8* strip=kkWaves+304*(level*2+accent);
-   dma[0]=(unsigned)(strip+((64-off)&62));dma[1]=(unsigned)(screen+y*120);
+   int wave=(sineLut[(y*(blade?7:4)+t*2)&255]-127)>>(blade?3:4);
+   int v=blade?y+t/5:y-t/5;
+   int row=(v&31)+(blade?32:0);
+   int off=(wave+(blade?((v&32)?t:-t):t/2))&62;
+   const u8* strip=signalPlate::field.cells[row];
+   dma[0]=(unsigned)(strip+off);dma[1]=(unsigned)(screen+y*120);
    dma[2]=0x80000000+120;
    asm volatile("nop; nop; nop":::"memory");
   }
@@ -42,6 +75,13 @@ void glint(int x,int y,int size,int color){
  for(int k=-size;k<=size;k++){pixel(x+k,y,color);pixel(x,y+k,color);}
  if(size>=3)rect(x-1,y-1,3,3,119);
 }
+// Draw into the moving background before the enemy body, even during a hit.
+void fighterShadow(int x,int y,int width){
+ for(int r=-2;r<=2;r++){
+  int w=width-(width*r*r>>3);
+  rect(x-w,y+r,w*2,1,112);
+ }
+}
 void impactFx(){
  int age=resultAge();
  if(mode==RHYTHM&&hitAge<19){
@@ -53,7 +93,12 @@ void impactFx(){
   }
   if(t<16)draw(169,43,(shooting?kkShot:kkSwat)+1920*(t/4),48,40);
   x+=side*17-6;y=51-t*(34-t)/12;
-  num(x+1,y+1,hitValue,112);num(x-1,y-1,hitValue,112);num(x,y,hitValue,119);
+  if(hitValue>=10){
+   num(x+1,y+1,hitValue,112);num(x-1,y-1,hitValue,112);num(x,y,hitValue,119);
+  }else{
+   char digit[]={char('0'+hitValue),0};
+   text(x+1,y+1,digit,112);text(x-1,y-1,digit,112);text(x,y,digit,119);
+  }
   if(hits>=2){
    x=114-side*(30+t);y=63-2*t;
    int c=hits%2?62:94;
@@ -61,7 +106,7 @@ void impactFx(){
   }
  }
  if(mode!=RESULT||ran)return;
- if(age<36){
+ if(hits>1&&age<36){
   int x=163+age/2,y=46-age*(36-age)/18;
   num(x+1,y+1,damage,112);num(x-1,y-1,damage,112);num(x,y,damage,119);
  }
@@ -113,7 +158,10 @@ void scanner(){
   }else if(interrupted||enemyMove==enemy_intent::Move::Caught)pose=5;
   else pose=enemyMove==enemy_intent::Move::Focus?2:0;
  }
- if(!(win&&age>=18))draw(88+dx,24+dy,battleDrone+3584*pose,64,56);
+ if(!(win&&age>=18)){
+  fighterShadow(120+dx,83,15+dy);
+  draw(88+dx,24+dy,battleDrone+3584*pose,64,56);
+ }
  impactFx();
 }
 void batonEnemy(){
@@ -132,6 +180,7 @@ void batonEnemy(){
   int x=76+(mode==RESULT&&!ran&&age<12?(age%6<3?3:-3):0);
   if(mode==RESULT&&guarded&&age>=impactAge())x-=clampI(impactAge()+9-age,8);
   if(mode==RHYTHM&&hitAge<8)x+=hits%2?-3:3;
+  fighterShadow(120,79,21);
   draw(x,18,patrolBattle+5632*key,88,64);
  }
  impactFx();

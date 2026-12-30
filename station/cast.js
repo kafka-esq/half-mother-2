@@ -206,78 +206,9 @@ steps=[
 .######....#hhth#.
 ...........######.
 ..................`]
-// The can and arms form a single cel. At the back the can sits to the
-// right of the torso, partly hidden by the near forearm. In profile,
-// the far hand wraps the rim and the near hand supports the base.
-let gripSouth=`
-......####......
-....##WGGW##....
-...#b#oRQQ#b#...
-..#bb#oRQQ#bb#..
-..#bafWwwWfab#..
-..#akffRRffka#..
-...#as#RR#sa#...
-....##GGGG##....
-.....#nnnn#.....`
-let gripNorth=`
-.....#ssds#.....
-....#bcbbc#.###.
-...#bbbaab##WGG#
-..#bbaaaaak#oRQ#
-..#baabbbaafWRQ#
-..#kaaaaaakbsWW#
-...#kaaaakbbfRQ#
-....#kkkkkk##GG#
-.....#nnnn#..##.`
-let gripSide=`
-.....##ss###..####..
-.....#bbcaak##WGGG#.
-.....#bbbaak##oRQQf#
-.....#abbbak##oRQfs#
-.....#aabbbak#WwwW#.
-.....#kaabbafffRQQ#.
-......#kaaaasssRQQ#.
-......#nnnnnn#GGGG#.
-..............####..`
-let stroll=[],loads=[]
-for(let f=0;f<4;f++)for(let k=0;k<9;k++){
- start(20,28,0)
- let run=k>4,i=k?1+(k-1)%4:0,bob=i==1||i==3?0:1
- let m={...ink,c:85,b:83,h:97}
- if(f>=2){
- let shape=i==4?2:i
- stamp(1,15,steps[run&&i==1?4:shape],m,f==3)
- if(i==4){stamp(6,22,'..#kkk#.. .#akk#... .#kkk#... .#hhhth#. .#######.',m,f==3)}
- if(run&&i==3)stamp(1,21,'...#kk#.. .##kk#... #hhk#.... ####.....',m,f==3)
- }else{
- stamp(2,23,legs[i==1?1:i==3?2:0],m)
- if(!bob)r(6,22,8,1,80)
- if(f==1)r(7,14+bob,6,1,40)
- stamp(2,15+bob,jacket,m)
- if(i==1||i==3)stamp(i==1?12:2,16,'..###. .#bbb# .#baa# .#fff# ..#ss# ...##.',m,i==3)
- if(run&&i%2)stamp(i==1?13:1,14,'..##.. .#ff#. .#ss#. .#bb#. ..##..',m)
- if(f==1){r(7,17+bob,6,3,82);r(8,18+bob,5,1,83)}
- }
- stamp(2+(run&&f>=2?(f==2?1:-1):0),1+bob,[front,back,side,side][f],m,f==3)
- stroll.push(a)
- // Reuse the lower body so the step phase survives pick-up and release.
- const feetAt=f<2?23:21
- start(20,28,0)
- stroll[stroll.length-1].copy(a,20*feetAt,20*feetAt)
- const grip={...m,W:94,G:91,R:59,o:60,Q:58,w:87}
- if(f<2){
-  if(!bob)r(6,22,8,1,80)
-  stamp(2,14+bob,f==0?gripSouth:gripNorth,grip)
- }else{
-  // Remove the trailing free hand on the extended stride.
-  if(i==1&&!run)r(f==3?14:0,21,6,2,0)
-  stamp(0,14+bob,gripSide,grip,f==3)
- }
- stamp(2+(run&&f>=2?(f==2?1:-1):0),1+bob,[front,back,side,side][f],m,f==3)
- loads.push(a)
-}
-emit('stepsArt',Buffer.concat(stroll))
-emit('carryArt',Buffer.concat(loads))
+// All clothing and direction sheets use one set of measured support poses.
+// The can interaction assembles its own grips in grasp.js from these feet.
+for(const [id,sheet] of Object.entries(garb12.sheets()))emit(id,sheet)
 // Slumped night worker. The hat follows the head, the shoes stay on the floor.
 let seated=[]
 for(let i of [0,1,2]){

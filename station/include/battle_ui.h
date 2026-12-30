@@ -25,7 +25,41 @@ void cutterEnemy(){
    }else if(enemyMove==Move::Spin)pose=2;
   }
   if(mode==RHYTHM&&hitAge<8)x+=hits%2?-4:4;
+  // The rotor loses momentum, pitches and sheds its two blades first.
+  if(win){
+   int u=age<6?2:age<12?-3:1;
+   x=88+u;y=24-(age>>2);
+   pose=age<8?(age/4)&1:0;
+  }
+  fighterShadow(x+32,83,18+(y-24));
   draw(x,y,kkBlade+3584*pose,64,56);
+  if(win&&age>=12)glint(x+31,y+20,age-10,119);
+ }else if(age<52){
+  int t=age-18;
+  // Split the fixed-pitch picture at the hubs. Only the detached ends
+  // spin. Each new angle and its specular edge has an authored silhouette.
+  for(int j=0;j<41;j++){
+   int y=27+j+t*(t-5)/14;
+   if(y>=85)break;
+   const auto* row=kkBlade+(j+6)*64+19;
+   for(int i=0;i<26;i++){
+    int c=row[i];
+    if(c)pixel(107+i+(t>>2),y,c>=120?(t>9?112:121):c);
+   }
+  }
+  for(int side:{-1,1}){
+   int x=120+side*(20+t*2),y=48+side*4+t*(t-17)/9;
+   static constexpr int dx[][2]={{1,-1},{1,0},{2,1},{1,2},{0,1},{-1,2},{-2,1},{-1,0}};
+   int key=(t/3+(side>0?0:3))&7;
+   for(int pass=0;pass<2;pass++)for(int k=-7;k<=7;k++){
+    int u=dx[key][0],v=dx[key][1];
+    int px=x+side*k*u,py=y+k*v;
+    if(py<11||py>82)continue;
+    if(!pass)rect(px-1,py-1,3,3,112);
+    else rect(px,py,u==1||u==-1?1:2,v==2?2:1,k<3?115:119);
+   }
+   if(t<8)glint(x,y,3-t/3,62);
+  }
  }
  impactFx();
 }
@@ -64,26 +98,39 @@ void ivory(int x,int y,int w,int h){
  rect(x+2,y+1,w-4,h-2,68);rect(x+2,y+3,w-4,h-6,94);
  rect(x+3,y+2,w-6,2,95);rect(x+3,y+h-4,w-6,2,92);
 }
-// Vertical number drums. Clip both outgoing and incoming glyphs to the slot.
+// Recessed seven-row drums. Single-digit numerals have their own shapes.
+// A crossing from 40 to 39 moves both reels on the same tick.
 void reelDigit(int x,int y,int value,int shift,int color){
- rect(x,y,10,13,112);rect(x+1,y+1,8,2,113);rect(x+1,y+9,8,3,80);
- for(int j=0;j<9;++j){
+ static constexpr u8 digits[10][7]={
+  {14,27,27,27,27,27,14},{4,12,28,12,12,12,30},
+  {14,27,3,6,12,24,31},{30,3,3,14,3,3,30},
+  {6,14,30,22,31,6,6},{31,24,24,30,3,27,14},
+  {14,24,24,30,27,27,14},{31,27,3,6,6,12,12},
+  {14,27,27,14,27,27,14},{14,27,27,15,3,3,14}
+ };
+ rect(x,y,10,14,112);rect(x+1,y+1,8,2,113);rect(x+1,y+10,8,3,80);
+ rect(x+1,y+14,8,1,95);
+ for(int j=0;j<10;++j){
   int row=j+shift,d=(value-(row>=10)+10)%10;
   if(row%10>=7)continue;
-  for(int i=0;i<5;++i)if((printBits[('0'+d)*6+i]>>(row%10))&1){
-   pixel(x+i+2,y+j+3,color);pixel(x+i+3,y+j+3,color);
-  }
+  int bits=digits[d][row%10];
+  for(int i=0;i<5;++i)if(bits&(16>>i))pixel(x+i+2,y+j+3,color);
  }
 }
 void gordonCard(){
  ivory(5,123,117,36);
- draw(10,127,suited?hevSteps:stepsArt,20,28);
+ bool falling=rolling();
+ bool hurt=hunterFight?(mode==RESULT&&stun&&gunAge>=62&&gunAge<72):
+      (mode==RESULT&&!ran&&!win&&stun&&resultAge()>=impactAge()&&resultAge()<impactAge()+10);
+ bool brace=!hunterFight&&((guardReady&&guardWindow)||(braking&&falling));
+ auto art=suited?(hurt||brace?hevWindup+560*int(hurt):frameNo%181<4?hevBlink:hevSteps):stepsArt;
+ rect(11,153,18,1,92);rect(14,152,12,1,92);
+ draw(10,127,art,20,28);
  text(34,129,"Gordon",40);
  text(34,144,"HP",41);
- bool falling=hp>target&&!win&&!ran;
- int d=falling?(frameNo%(hunterFight?6:8))*10/(hunterFight?6:8):0;
+ int d=falling?(hunterFight?frameNo%6*10/6:reelPhase*10/16):0;
  int ink=hp<13?125:falling?62:95;
- reelDigit(49,140,hp/10,hp%10?0:d,ink);reelDigit(60,140,hp%10,d,ink);
+ reelDigit(49,139,hp/10,hp%10?0:d,ink);reelDigit(60,139,hp%10,d,ink);
  text(72,144,"/48",64);
  if(hunterFight){
   text(79,129,braced?"Boost":"HEV",braced?99:65);
@@ -91,16 +138,134 @@ void gordonCard(){
  }else if(hasPistol){
   text(76,129,"Ammo",64);num(104,129,ammo,40);
  }
+ if(!hunterFight&&falling){
+  // Keep the number legible. Tiny chevrons indicate that damage is still rolling.
+  if(braking)text(93,144,"Slow",50);
+  else{
+   int y=142+(frameNo/5)%3;
+   for(int n=0;n<2;n++)for(int k=0;k<3;k++)
+    rect(99+k,y+n*4+k,6-k*2,1,target<=0?122:107);
+  }
+ }
+}
+// 12x12 native silhouettes. The same glyphs stay readable on both paper
+// and dark menu rows. # is the outline, + a warm accent and * a cool edge.
+namespace orders {
+constexpr char signs[][145]={
+ "............"
+ ".......####."
+ "......#***.#"
+ ".....#**..#."
+ "....#++#...."
+ "...#++#....."
+ "..#++#......"
+ ".#++#......."
+ ".#*#........"
+ ".#*#........"
+ "..#........."
+ "............",
+ "............"
+ "............"
+ ".##########."
+ "#*********##"
+ ".#######.##."
+ "..#++#.#...."
+ "..#++###...."
+ ".#++#......."
+ ".#++#......."
+ ".###........"
+ "............"
+ "............",
+ "...###......"
+ "..#++#..#..."
+ "..#++#..##.."
+ "..#++####*#."
+ "..#++##****#"
+ "..#++####*#."
+ "..#++#..##.."
+ "..#++#..#..."
+ "..#++#......"
+ "..##+#......"
+ "....##......"
+ "............",
+ ".........#.."
+ ".....#..#*#."
+ "....#*##*#.."
+ "...#*##*#..."
+ "..#*##*#..#."
+ ".#*##*#..#+#"
+ "..##*#..#+#."
+ "..#*#..#+#.."
+ ".#*#..#+#..."
+ "..#....#...."
+ "............"
+ "............",
+ "............"
+ "......##...."
+ ".....#*#...."
+ "....#**####."
+ "...#******#."
+ "....#**##*#."
+ ".....#*##*#."
+ "......###*#."
+ "........#+#."
+ "........#+#."
+ ".........#.."
+ "............",
+ "............"
+ "....#..#...."
+ ".#..#**#..#."
+ ".#*#*++*#*#."
+ "..#*++++*#.."
+ "..#*++++*#.."
+ ".#*#*++*#*#."
+ ".#..#**#..#."
+ "....#..#...."
+ "............"
+ "............"
+ "............"
+};
+constexpr auto icons(){
+ struct Sheet{alignas(4) u8 c[2][6][144]{};};
+ Sheet sheet;
+ for(int a=0;a<2;a++)for(int n=0;n<6;n++)for(int i=0;i<144;i++){
+  char ch=signs[n][i];
+  sheet.c[a][n][i]=ch=='#'?(a?40:113):ch=='+'?(a?107:62):ch=='*'?(a?51:86):0;
+ }
+ return sheet;
+}
+constexpr auto atlas=icons();
 }
 void orderRow(const char* first,const char* second,const char* third){
  int count=third?3:2;
  for(int i=0;i<count;++i){
   int w=count==2?116:77,x=5+i*w;
-  if(i==selected){
+  bool focus=i==selected;
+  if(focus){
    ivory(x,102,w-2,20);
-   for(int j=0;j<=3;j++)rect(x+7+j,108+j,1,7-2*j,107);
+   for(int j=0;j<=3;j++)rect(x+5+j,108+j,1,7-2*j,107);
   }else panel(x,102,w-2,20,90);
-  text(x+16,109,i==0?first:i==1?second:third,i==selected?40:94);
+  int icon=hunterFight?3+i:(i==count-1?2:i);
+  int a=x+(count==2?22:10);
+  draw(a,106,orders::atlas.c[focus][icon],12,12);
+  text(a+15,109,i==0?first:i==1?second:third,focus?40:94);
+ }
+}
+void monitor(){
+ if(hunterFight||!((mode==FIGHT&&selected==0)||(mode==RHYTHM&&!shooting)))return;
+ if(!hearing){
+  if(!turn&&mode==FIGHT)text(80,8,"} Listen",86);
+  return;
+ }
+ int phase=sound_battle::phase(pulseTick);
+ int pulse=phase<4?3:phase<8?2:phase>20?1:0;
+ int x=88,y=9;
+ int c=pulse>1?126:125;
+ for(int k=0;k<4;++k)rect(x+k,y+2+k,8-2*k,1,c);
+ rect(x,y,3,2,c);rect(x+5,y,3,2,c);
+ for(int k=0;k<3;k++){
+  rect(x-4-3*k,11-k,2,1+2*k,k<pulse?86:82);
+  rect(x+10+3*k,11-k,2,1+2*k,k<pulse?86:82);
  }
 }
 void battleScreen(){
@@ -115,9 +280,11 @@ void battleScreen(){
  panel(5,2,230,19,92);
  text(13,8,hunterFight?"Hunter-Chopper":blade?"Manhack":patrol?"Metrocop":"City Scanner",94);
  int left=mode==RHYTHM?clampI(foe-damage,base):foe;
+ monitor();
  rect(131,9,76,5,112);
  if(left)rect(131,9,(76*left+base-1)/base,5,left<=base/4?125:52);
  if(left)rect(131,9,(76*left+base-1)/base,1,left<=base/4?126:86);
+ for(int i=1;i<4;i++)pixel(130+i*19,13,112);
  num(214,8,left,94);
  gordonCard();
  panel(123,123,112,36,92);
@@ -153,14 +320,28 @@ void battleScreen(){
   }else text(131,143,enemyMove==enemy_intent::Move::Caught?"Surprise attack!":blade?"Blades snagged":patrol?"Recharging":"Focusing",86);
   return;
  }
+ if(mode==RHYTHM){
+  // Give the strike the stage. The command row is gone and the damage
+  // travels with the contact, with the total retained on the lower card.
+  text(131,130,hits>1?"Combo":shooting?"Shot":"Strike",94);
+  num(170,130,damage,62);
+  if(hits>1){
+   num(192,130,hits,86);text(205,130,"hits",86);
+   text(131,143,hits==16?"Perfect!":finishedBlow()?"Finishing blow!":hits>=matchup::file(enemyKind).stability?"Off balance!":"In step!",hits==16?62:86);
+  }else text(131,143,shooting?"Pistol":"Crowbar",86);
+  return;
+ }
  panel(5,102,229,20,92);
- text(13,109,mode==RHYTHM?(shooting?"Gordon fires!":"Gordon swings!"):note,94);
+ text(13,109,note,94);
  if(ran){text(131,136,"Escaped!",86);return;}
  text(131,130,"Damage",94);num(170,130,damage,62);
  if(hits>1){num(192,130,hits,86);text(205,130,"hits",86);}
  if(win)text(131,143,"Clear!",86);
  else if(mode==RESULT&&guardWindow)text(131,143,guardReady?"Guard ready":"{ Guard",guardReady?86:94);
- else if(mode==RESULT&&stun){text(131,143,guarded?"Guarded":"Gordon",94);num(185,143,stun,guarded?86:125);}
+ else if(mode==RESULT&&stun){
+  if(rolling()&&!guarded){text(131,143,braking?"HP slowing":"Hold { Slow HP",86);num(212,143,stun,125);}
+  else{text(131,143,guarded?"Guarded":"HP loss",94);num(185,143,stun,guarded?86:125);}
+ }
  else if(interrupted)text(131,143,"Interrupted!",86);
  else if(mode==RESULT)text(131,143,"No counter",86);
 }

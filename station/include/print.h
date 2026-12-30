@@ -1,7 +1,7 @@
 // Markers for controller buttons use spare ASCII characters in UI strings.
-FAST void text(int x,int y,const char*s,int c=8,int scale=1){
+FAST void text(int x,int y,const char*s,int c=8,int scale=1,int remaining=1024){
  const int start=x;
- while(*s){
+ while(*s&&remaining-- > 0){
   int ch=*s++;
   if(ch=='\n'){y+=11*scale;x=start;continue;}
   int key=ch=='@'?0:ch=='~'?1:ch=='{'?2:ch=='}'?3:ch=='^'?4:ch=='%'?5:-1;

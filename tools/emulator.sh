@@ -6,6 +6,8 @@ for test in intro rooms evade cheat bin run ending practice trial trial_short tr
     python3 test_rom.py "$test"
 done
 python3 test_beat.py
+python3 test_combat12.py
+python3 test_field12.py
 for route in campaign alternate dry; do
     python3 test_kanal.py "$route"
 done

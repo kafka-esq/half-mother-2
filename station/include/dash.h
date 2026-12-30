@@ -1,12 +1,12 @@
 #pragma once
-// One tick is two video refreshes. Steering is sampled at cell boundaries.
+// One tick is two video refreshes. Open streets steer on every tick.
 // A tap never launches. Braking completes the step that's already reserved.
 struct Dash {
- static constexpr int full=18;
- int charge=0,puff=0;
+ static constexpr int full=7;
+ int charge=0,puff=0,angle=-1;
  Pt origin{};
  bool running=false,brake=false,pressed=false;
- void reset(){charge=puff=0;running=brake=pressed=false;}
+ void reset(){angle=-1;charge=puff=0;running=brake=pressed=false;}
  void sample(){
   if(puff)--puff;
   if(keypad::b_pressed()){if(running)brake=true;else pressed=true;}
@@ -19,6 +19,8 @@ struct Dash {
    pressed=false;
    if(dir>=0)face=dir;
    if(keypad::b_held()){
+    int y=keypad::up_held()?1:keypad::down_held()?0:-1;
+    angle=dir>=2&&y>=0?2*y+dir-2:-1;
     if(charge<full&&++charge==full)FX(tickfx);
     return true;
    }

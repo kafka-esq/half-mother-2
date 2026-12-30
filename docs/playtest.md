@@ -1,4 +1,6 @@
-# Build 0.11 playtest
+# Build 0.12 playtest
+
+Start with the [field and battle review](field-review.md) for the new controls. Run `python3 test_field12.py` for free movement, dialogue, the two clue orders and tea. Run `python3 test_combat12.py` for pulse monitoring, guarding, damage and finishing. Both run as part of `tools/emulator.sh`.
 
 At the title, tap L three times and press A for [Black Mesa East](black-mesa-east.md). From a fresh title, [Water Hazard](water-hazard.md) takes four taps and [River Run and Spillway](river-run.md) take five and six.
 
