@@ -1,7 +1,7 @@
 #pragma once
 // Route Kanal and the river. Scene-local events never advance while text,
 // menus or the battle system own the controls.
-bool inKanal(){return room>=Rail&&room<=Raven;}
+bool inKanal(){return room>=Rail&&room<=Highway;}
 enum KanalAction{KFree,KCharge,KThrow,KFire,KTurn,KBoat,KThreat,KPick};
 KanalAction eventK;
 int eventTime,railTime,stepK,kanalIdle,carried,liveMouth,drumId;
@@ -21,6 +21,7 @@ void kBegin(int a,int b){
 #include "hazard.h"
 #include "east.h"
 #include "raven.h"
+#include "highway.h"
 int turnsK;
 void startKanal(int from){
  turnsK=0;
@@ -40,6 +41,7 @@ void startKanal(int from){
  if(room==Hazard)startHazard();
  if(room==Mesa)startEast();
  if(room==Raven)raven::start();
+ if(room==Highway)coast::start();
  if(room==Drain)for(int i=0;i<3;i++){
   fed[i]=got(Mouth0<<i);shot[i]=got(Round0<<i);
   if(fed[i]&&!shot[i])drums[i]={-5,-5};
@@ -60,6 +62,7 @@ void kanalReturn(){
 const char* kanalHelp(){
  if(room==Reach)return reachHelp();
  if(room==River)return riverHelp();
+ if(room==Highway)return coast::help();
  if(room==Raven)return raven::help();
  if(room==Mesa)return eastHelp();
  if(room==Hazard)return hazHelp();
@@ -169,6 +172,7 @@ void operate(){
  ++turnsK;kCue(KTurn);FX(rattle);
 }
 bool kanalTick(){
+ if(room==Highway)return coast::tick();
  if(room==Raven)return raven::tick();
  if(readingChart())return true;
  if(room==Reach&&reachTick())return true;

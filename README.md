@@ -1,10 +1,10 @@
 # Half-Mother 2
 
-A work-in-progress Game Boy Advance RPG built with Butano. Build 0.13 runs from Point Insertion through Ravenholm. The demo ends at dawn on the railway tracks. Highway 17 appears on the end card only. This is an unofficial fan project.
+A work-in-progress Game Boy Advance RPG built with Butano. Build 0.14 runs from Point Insertion through **Highway 17**. The demo ends at the tunnel after the train crossing. Sandtraps appears on the end card only. This is an unofficial fan project.
 
-**Jump to Ravenholm.** At the title, tap **L three times**, then **A**. Before you take the saw blade, walk up to the lit door behind you and press A. In the kitchen, check the table twice. [Ravenholm guide](docs/ravenholm.md) · [Watch the mGBA recording](videos/0.13/Half-Mother-2-0.13-4x.mp4?raw=1)
+**Try Highway 17.** Press **B** at the title to clear any selection, tap **L three times**, then press **A**. Check in at Leon’s radio, then head right to the buggy. After the drop, stand beside it and press **B** to flip it. Press **A** to get in. [Highway 17 guide](docs/highway-17.md) · [Watch the 4× mGBA recording](videos/0.14/Half-Mother-2-0.14-4x.mp4?raw=1)
 
-**Start one chapter earlier.** Tap L four times at the title and press A for Black Mesa East. Walk right into the airlock. In the yard, use B to pull, A to launch and L to set down. The ladder after the alarm now leads into Ravenholm.
+**Start one chapter earlier.** Tap **L four times** at the title, then press **A** for [Ravenholm](docs/ravenholm.md). Before taking the saw blade, check the lit door behind you. At the railway end card, press **A** to continue to the coast with your remaining shells.
 
 [Black Mesa East](docs/black-mesa-east.md) · [Water Hazard and combat guide](docs/water-hazard.md) · [Gameplay videos](videos/README.md) · [River Run and Spillway guide](docs/river-run.md)
 
@@ -35,8 +35,10 @@ Open the compiled ROM in mGBA with integer scaling. The native picture is 240 ×
 | B on the river | Park or land at a striped berth. A at the boarding point gets you back on. |
 | Gravity gun in Black Mesa East | Tap B to pull or hold it to catch. A shoves or launches. L lowers or stacks. |
 | Gravity gun in Ravenholm | B pulls the blade or tank. Face the target and press A to launch. L lowers the load. |
+| Buggy on Highway 17 | Steer with the D-pad. Hold A to boost. Press B to park and get out. |
+| Crane controls | Move the magnet with Left or Right. A picks up or lowers a load. |
 | Rooftop toss | Hold B as the shotgun flies. If it lands, walk up to it and press A. |
-| R with a firearm selected in Ravenholm | Switch between the pistol and shotgun when both have ammunition. |
+| R with a firearm selected in Ravenholm or against an antlion | Switch between the pistol and shotgun when both have ammunition. |
 | B in a regular armed encounter | Highlight Escape. A confirms. |
 | R at the checkpoint padlock | Shoot the suspended red drum |
 | R afloat after the upgrade | Hold for pulse fire. The gun tracks nearby mines. |
@@ -47,7 +49,7 @@ The station scanner can be dodged by moving. If it locks on, its close-up plays 
 
 ### Jump to a test room
 
-Press B to return to the default title selection before counting taps. Press A to enter. Test progress stays separate from the story save. Use this table for 0.13. Older chapter notes give the button counts for their original builds.
+Press B to return to the default title selection before counting taps. Press A to enter. Test progress stays separate from the story save. These shortcuts apply to build 0.14.
 
 | Room | Title shortcut |
 | --- | --- |
@@ -56,18 +58,19 @@ Press B to return to the default title selection before counting taps. Press A t
 | Back room | R three times |
 | Checkpoint | R four times |
 | Passage | R eleven times |
-| Rail siding, before the crowbar | L fourteen times |
-| Route Kanal, after the handoff | L thirteen times |
-| Boxcar | L twelve times |
-| Drain | L eleven times |
-| Safe house | L ten times |
-| Pump room | L nine times |
-| Airboat launch | L eight times |
-| Spillway | L seven times |
-| River Run | L six times |
-| Water Hazard | L five times |
-| Black Mesa East | L four times |
-| Ravenholm | L three times |
+| Rail siding, before the crowbar | L fifteen times |
+| Route Kanal, after the handoff | L fourteen times |
+| Boxcar | L thirteen times |
+| Drain | L twelve times |
+| Safe house | L eleven times |
+| Pump room | L ten times |
+| Airboat | L nine times |
+| Spillway | L eight times |
+| River Run | L seven times |
+| Water Hazard | L six times |
+| Black Mesa East | L five times |
+| Ravenholm | L four times |
+| Highway 17 | L three times |
 | Ambush | L twice |
 | Practice | L once |
 
@@ -87,7 +90,7 @@ bash tools/assets.sh
 make -C station -j4 LIBBUTANO=/absolute/path/to/butano/butano
 ```
 
-Load `station/station.gba`. Regenerate the assets after editing JavaScript, sound sources or dialogue in `station/script.txt`, `station/red.txt`, `station/kanal.txt`, `station/delta.txt`, `station/hazard.txt`, `station/east.txt`, `station/details.txt` or `station/raven.txt`. Each dialogue line maps to a numeric dialogue ID. The intro captions live in `station/include/projection.h`. Keep those IDs stable when extending the script.
+Load `station/station.gba`. Regenerate the assets after editing JavaScript, sound sources or dialogue in `station/script.txt`, `station/red.txt`, `station/kanal.txt`, `station/delta.txt`, `station/hazard.txt`, `station/east.txt`, `station/details.txt`, `station/raven.txt` or `station/highway.txt`. Each dialogue line maps to a numeric dialogue ID. The intro captions live in `station/include/projection.h`. Keep those IDs stable when extending the script.
 
 ## Test and record
 
@@ -97,6 +100,9 @@ Use a C++20 host compiler for the path and crate checks. For the emulator tests 
 bash tools/test.sh
 export MGBA_CORE=/absolute/path/to/mgba_libretro.so
 bash tools/emulator.sh
+python3 test_highway.py
+python3 test_highway.py extra
+bash encode14
 bash encode13 Half-Mother-2-0.13-4x.mp4
 bash encode12 Half-Mother-2-0.12-4x.mp4
 bash encode11 Black-Mesa-East-0.11-4x.mp4
@@ -105,9 +111,11 @@ bash encode09 Spillway-0.9-4x.mp4
 bash encode09 River-Run-0.9-4x.mp4 river
 ```
 
-The capture commands need FFmpeg with libx264 and up to 1.3 GB of temporary space per run. They record continuous mGBA runs with scripted button presses and 4× nearest-neighbour scaling. The 0.13 route starts at the mill, stops in the kitchen and follows Grigori through the graveyard before taking the mine exit. Older numbered capture scripts target earlier ROMs. Keep the [video index](videos/README.md) current when publishing a new build.
+The first Highway 17 test follows the recording route. The `extra` run tries detours and alternative approaches to the gunships and railway. Run `bash encode14` for the Highway 17 recording. It uses FFmpeg with libx264, scripted button presses in mGBA and 4× nearest-neighbour scaling. Allow temporary space for uncompressed audio and video. Older numbered capture scripts target earlier ROMs. Keep the [video index](videos/README.md) current when publishing a new build.
 
 ## Source guide
+
+- `station/include/highway.h` handles the coast, buggy, crane, gunship encounters and checkpoints. `seaside14.js` draws the docks, road, cottage and outpost. `highway14.js` draws the cellar. `trestle14.js` supplies the bridge and rails. `roadcast14.js` draws the buggy and coastal cast.
 
 - `station/include/raven.h` handles the Ravenholm route, enemy movement, Grigori and the new battles. `village13.js` and `church13.js` draw the streets and mine. `ravencast13.js` supplies the field and battle poses. `raven13.js` draws the moving props. `take13.py` supplies the buttons for the recording.
 

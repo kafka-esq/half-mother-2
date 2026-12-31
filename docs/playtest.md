@@ -2,7 +2,7 @@
 
 Start with the [field and battle review](field-review.md) for the new controls. Run `python3 test_field12.py` for free movement, dialogue, the two clue orders and tea. Run `python3 test_combat12.py` for pulse monitoring, guarding, damage and finishing. Both run as part of `tools/emulator.sh`.
 
-At the title, tap L three times and press A for [Black Mesa East](black-mesa-east.md). From a fresh title, [Water Hazard](water-hazard.md) takes four taps and [River Run and Spillway](river-run.md) take five and six.
+In build 0.14, press B at the title, tap L to select a chapter, then press A. [Highway 17](highway-17.md) takes three taps, [Ravenholm](ravenholm.md) four, [Black Mesa East](black-mesa-east.md) five, [Water Hazard](water-hazard.md) six, [River Run](river-run.md) seven and [Spillway](river-run.md) eight. See the [full shortcut table](../README.md#jump-to-a-test-room).
 
 Open the ROM at 2×, 3× or 4× with frame blending off. All field art and hit poses are authored on the 240 × 160 grid. The two rooms below share the same movement and rendering code as the chapter. They never write the story save.
 

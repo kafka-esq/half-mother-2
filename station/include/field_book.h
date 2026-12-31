@@ -35,7 +35,7 @@ void fieldBook(){
  lifeCard(6,8);
  panel(125,8,109,37,94);
  if(armed){
-  bool gun=room==Raven||(room==Mesa&&eastGun()),pulse=room==Hazard&&got(locks::Mounted);
+  bool gun=arsenal()||(room==Mesa&&eastGun()),pulse=room==Hazard&&got(locks::Mounted);
   if(gun)text(135,16,"Gravity gun",62);
   else{
    draw(133,13,orders::atlas.c[0][pulse?3:0],12,12);
@@ -44,7 +44,7 @@ void fieldBook(){
  }else text(135,16,suited?"HEV Mk V":"Plain clothes",94);
  if(hasPistol){
   draw(133,26,orders::atlas.c[0][1],12,12);
-  text(150,30,room==Raven&&raven::armedShot()?"Shells":"Ammo",93);num(209,30,room==Raven&&raven::armedShot()?raven::shells():ammo,86);
+  text(150,30,arsenal()&&raven::armedShot()?"Shells":"Ammo",93);num(209,30,arsenal()&&raven::armedShot()?raven::shells():ammo,86);
  }else text(135,30,armed?(room>=Arena?"Practice":"Melee"):"Unarmed",86);
  panel(6,46,228,83,94);
  rect(14,65,212,1,82);rect(14,65,24,1,62);

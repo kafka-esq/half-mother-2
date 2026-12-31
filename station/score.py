@@ -41,7 +41,7 @@ def score(name,vol):
  # All cues draw on the same small set of patches. mmutil shares identical samples.
  speed=3
  rowtime=2.5*speed/bpm
- rows={'vespers':256,'fetch':256,'arrival':256,'pursuit':256,'impeller':256,'downstream':256,'squall':256,'suit':94}[name]
+ rows={'saltair':256,'vespers':256,'fetch':256,'arrival':256,'pursuit':256,'impeller':256,'downstream':256,'squall':256,'suit':94}[name]
  # 168 whole cycles, with two other oscillators exactly one cycle detuned.
  f=440*2**((48-69)/12)
  length=round(R*168/f)
@@ -292,3 +292,32 @@ start(37)
 x=tm(n/R);z=tau*(103*x+3*s(5*x)+.22*s(29*x))
 y+=np.tanh(.7*s(z)+s(2*z)+.35*noise(x,820))*np.sin(np.pi*x/x[-1])**2
 save('growl',.41)
+
+# A slow six-channel XM. A short answer on the bell is deliberately
+# missing on the third phrase, leaving a bar for the surf and the engine.
+start(1200,96)
+for bar,(lo,third,top) in enumerate([(38,54,61),(45,56,64),(42,57,61),(40,55,62),
+                                     (38,54,61),(45,56,64),(47,54,62),(43,57,62)]):
+ t=bar*2.5
+ for i,note in enumerate([lo,third,top]):tone(t+i*.078125,note,2.43-i*.078125,.074-i*.012,0)
+ seq=[[(1,69),(6,73),(9,76)],[(2,71),(7,69)],[(4,66),(5,69),(12,73)],[(0,67),(5,64)],
+      [(1,69),(6,73),(9,78)],[],[(1,74),(4,73),(8,69),(14,66)],[(2,67),(7,69),(11,62)]][bar]
+ for step,key in seq:tone(t+step*.15625,key,.72,.090 if step<8 else .067,1)
+save('saltair',.50)
+for label,length in [('ignite',28),('searush',89),('trucker',72),('guidance',27),('piston',29)]:
+ start(length)
+ x=tm(n/R)
+ if label=='searush':
+  y+=noise(x,1250)*np.sin(np.pi*x/x[-1])**2*(.9+.16*s(16*x))
+ elif label=='ignite':
+  z=tau*(55*x+45*x*x+.11*s(39*x))
+  y+=np.tanh(2*s(z)+s(2*z)+noise(x,1800))*(.45+.4*s(13*x)**2)*np.minimum(1,40*x)
+ elif label=='trucker':
+  z=tau*(244*x-19*x*x)
+  y+=np.tanh(s(z)+.65*s(z*1.196)+.35*s(3*z)+noise(x,700)*.35)*np.sin(np.pi*x/x[-1])**.55
+ elif label=='guidance':
+  y+=(noise(x,2500)+.28*s(tau*(295*x+440*x*x)))*np.sin(np.pi*x/x[-1])**1.1
+ else:
+  y+=np.tanh(2*s(tau*(58*x+.7*s(21*x)))+noise(x,1600))*np.exp(-11*x)
+  y+=.23*s(2117*x)*np.exp(-6*x)
+ save(label,dict(ignite=.30,searush=.24,trucker=.48,guidance=.54,piston=.51)[label])

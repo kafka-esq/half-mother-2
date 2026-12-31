@@ -1,0 +1,53 @@
+Leon|Shorepoint to Odessa. Come in, Odessa. Come in, anybody.
+Leon|Hang on. Alyx, I think your anybody just walked in.
+Alyx|Gordon! They took my dad to Nova Prospekt. Take the coast road. I'll meet you there.
+Leon|The road's on this map. Mind you, so's the sea. Used to come right up to my window.
+Noriko|Car's on the pier. Climb in. I'll set you down nice and easy.
+Noriko|Hold still. The magnet's...
+Noriko|Doc? The wheels go on the bottom. Try your gravity gun.
+Noriko|Sorry.
+Leon|Used to be a nice view. Now it's mostly things with legs.
+Beach road|You can hear something small and busy under the sand.
+At the door|Two sets of rubber boots. One pair is full of sand.
+A postcard|The picture is of this very house. On the back, someone has drawn in the sea.
+A postcard|They've put a little boat outside the kitchen window.
+Bread bin|A packet of shells. The bread is in the ammunition box.
+A sailor's mug|The tea tastes faintly of salt.
+Thumper|The sand goes still. Through the soles of your boots you can feel the next thump coming.
+Thumper|Someone has tied the switch down with a shoelace.
+Lookout|Dr. Freeman! In the cellar. The Colonel's giving a lesson.
+Lookout|Hurry. I think he's almost ready to ask for a volunteer.
+Col. Cubbage|Now. To bring down a gunship one requires a steady hand, a clear head and...
+Col. Cubbage|Ah! A volunteer.
+Col. Cubbage|See the red spot? The rocket follows it. If she sees one coming straight, she'll shoot it down.
+Col. Cubbage|Curl it round her nose. When she banks, go straight for the belly.
+Col. Cubbage|I'll be right behind you. As soon as I can get through to Lighthouse Point.
+An aide|He's had them on the line for ten minutes.
+Lookout|It's over the roofs! Take the high shot first!
+Col. Cubbage|A splendid demonstration. I trust you were all taking notes.
+Col. Cubbage|The bridge has gone quiet. Do give Dr. Vance my regrets. I should dearly have liked to rescue him myself.
+Lookout|There's a crane at the yard. They'll have raised the bridge by now.
+A map|A new name for every little outpost. The pin for home has been moved three times.
+A field phone|A woman at the other end is asking if the Colonel has finished yet.
+The crane|First shift the blue container onto the striped plate. Its weight lowers the bridge.
+The crane|Then put the car on the far bank. You'll want it back.
+A red lever|The chain goes all the way across the water to that yellow plate.
+Signal box|No current in the rails. Plenty of it in the blue fence. There's a service stair under the bridge.
+On the girder|An enamel cup wired to a beam. Every time a train goes by it rings like a bell.
+Breaker|The blue light goes out. The sound of the wind comes back.
+Radio|Movement under the bridge. Doc, get down!
+A strip of cloth|A bit of lace curtain. Up close you can see it's a windsock.
+The signal|Green. The line to Nova Prospekt is open.
+The signal|So is the line in the other direction.
+Beyond the tunnel|The last light of day travels along the rails for a little while after the sun goes down.
+Noriko|Your jacket's full of sand. Wait. No. That's my jacket.
+Lookout|He wanted to paint a little gunship on your door. We told him not to.
+A kitchen clock|The minute hand is missing. A pencilled note says, 'Back at three.'
+The crane|The magnet won't stick to the wood. Try the car or the steel container.
+An old stamp|There was a second postcard under the first. Same boat. A tiny orange figure is standing on the deck.
+A lunch tin|There's enough in here for two. You leave half.
+A lunch tin|The other half is still here.
+A field phone|All you can hear now is someone turning pages.
+Col. Cubbage|One moment. I'm on the telephone.
+Leon|Hear that? Odessa's back on the air.
+Noriko|Good. Now see if you can do it the right way up.

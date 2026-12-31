@@ -1,6 +1,6 @@
 # Water Hazard · Build 0.10
 
-In build 0.11, tap L four times at the title and press A to start in the red barn. This practice route leaves the campaign save alone. Tap L five times for the earlier river stretch. The story route connects them at Station 7.
+In build 0.14, tap L six times at the title and press A to start in the red barn. This practice route leaves the campaign save alone. From a fresh title, tap L seven times for the earlier river stretch. The story route connects them at Station 7.
 
 ## The river
 

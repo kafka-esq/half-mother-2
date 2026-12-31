@@ -2,16 +2,17 @@
 // An enemy commits to a move before the command menu opens. The player can
 // plan around it. Only the NEXT move reacts to a parry or an interrupt.
 namespace enemy_intent {
-enum class Kind { Officer, Manhack, Scanner, Zombie, Runner, Carrier };
-enum class Move { Caught, Baton, Recharge, Sweep, Clip, Spin, Coast, Focus, Flash, Lurch, Pounce, Venom, Breath };
+enum class Kind { Officer, Manhack, Scanner, Zombie, Runner, Carrier, Antlion };
+enum class Move { Caught, Baton, Recharge, Sweep, Clip, Spin, Coast, Focus, Flash, Lurch, Pounce, Venom, Breath, Sting };
 
 constexpr Move first(Kind who,bool surprised=false){
  if(surprised)return Move::Caught;
+ if(who==Kind::Antlion)return Move::Sting;
  if(who>=Kind::Zombie)return who==Kind::Zombie?Move::Lurch:who==Kind::Runner?Move::Pounce:Move::Venom;
  return who==Kind::Officer?Move::Baton:who==Kind::Manhack?Move::Clip:Move::Focus;
 }
 constexpr Move next(Kind who,Move move,bool disrupted){
- if(who>=Kind::Zombie)return disrupted||move==Move::Venom||move==Move::Lurch?Move::Breath:first(who);
+ if(who>=Kind::Zombie)return disrupted||move==Move::Venom||move==Move::Lurch||move==Move::Sting?Move::Breath:first(who);
  if(disrupted)return who==Kind::Officer?Move::Recharge:who==Kind::Manhack?Move::Coast:Move::Focus;
  switch(move){
  case Move::Caught:return first(who);
@@ -33,6 +34,7 @@ constexpr int power(Move move){
  case Move::Clip:return 5;
  case Move::Spin:return 8;
  case Move::Flash:return 5;
+ case Move::Sting:return 8;
  case Move::Lurch:return 9;
  case Move::Pounce:return 7;
  case Move::Venom:return 15;
@@ -60,6 +62,7 @@ constexpr const char* forecast(Move move){
  case Move::Coast:return "The blades snag. Now's your chance!";
  case Move::Focus:return "Focusing... No flash this turn.";
  case Move::Flash:return "The scanner is about to flash!";
+ case Move::Sting:return "Its forelegs fold for a strike.";
  case Move::Lurch:return "The dead man reaches for your collar.";
  case Move::Pounce:return "It crouches to spring!";
  case Move::Venom:return "Something stirs on its shoulder.";
@@ -74,6 +77,7 @@ constexpr const char* impact(Move move){
  case Move::Clip:return "Blades scrape the suit!";
  case Move::Spin:return "The Manhack dives at you!";
  case Move::Flash:return "The flash blinds you!";
+ case Move::Sting:return "A claw finds a seam in the suit!";
  case Move::Lurch:return "It grabs you by the collar!";
  case Move::Pounce:return "Claws rake across the visor!";
  case Move::Venom:return "A poison headcrab bites you!";

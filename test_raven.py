@@ -172,4 +172,11 @@ for token in route.split():
         assert rv('act') == EXIT and val('hp') == 47
         inventory(3, 2)
 assert not expected, list(expected)
-print('PASS kitchen, saw, fence, catch, shotgun, crossing, escort, carrier, mine and dawn')
+# Crossing the chapter boundary consumes the old objectives but carries
+# both ammunition counts and current health into the coastal chapter.
+play('4:A 30')
+assert val('room') == HIGHWAY and mode() == FIELD
+assert flag('rehearsal') and not flag('hasSave') and val('hp') == 47
+inventory(3, 2)
+assert val('found') == 2 << 24
+print('PASS kitchen, saw, fence, catch, shotgun, crossing, escort, carrier, mine and Highway 17 handoff')

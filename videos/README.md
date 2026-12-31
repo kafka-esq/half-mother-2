@@ -45,3 +45,11 @@ For either outcome of the rooftop throw, see the [Ravenholm guide](../docs/raven
 ## Adding a recording
 
 Keep each build in its own numbered folder. Use a descriptive filename ending in the build number and scale, then link it here with its running time. Publish only captured game output. Keep source videos, emulator state, test dumps and raw audio outside the repository.
+
+## 0.14
+
+| Video | Time | What to watch for |
+| --- | --- | --- |
+| [Highway 17](0.14/Half-Mother-2-0.14-4x.mp4?raw=1) | 3:35 | Failed lift at 0:18, the postcard at 0:34, Cubbage at 0:55, guided rockets at 1:12, crane at 1:49, underside at 2:23, second gunship at 2:44, train at 3:27. |
+
+Replay the same input with `bash encode14`. The separate `python3 test_highway.py extra` route also checks the antlion fight, an interrupted crane job, the launcher checkpoint and waiting for the train.

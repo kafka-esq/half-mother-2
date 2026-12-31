@@ -1,6 +1,6 @@
 # Ravenholm · Build 0.13
 
-From a fresh title, tap **L three times** and press **A**. If a room is already selected, press **B** first to clear it. This test route leaves your story save alone. For the full approach, play through the alarm and climb the ladder at the end of [Black Mesa East](black-mesa-east.md). That chapter is now **L four times**, then **A**.
+In build 0.14, start at a fresh title, tap **L four times** and press **A**. If a room is already selected, press **B** first to clear it. This test route leaves your story save alone. For the full approach, play through the alarm and climb the ladder at the end of [Black Mesa East](black-mesa-east.md). That chapter is **L five times**, then **A**.
 
 Walk east to advance. **Start** opens a hint for the current task. Take any detours before crossing the right edge of a street. Once you cross, you continue from the next section.
 
@@ -19,7 +19,7 @@ Walk up to the lit door near the start and press **A**. In the kitchen, check th
 | Graveyard | Keep pace with Grigori. He can drop the first zombie and wound the carrier. Take a moment to speak to him twice along the way. Check the headstone near the back of the path, then listen to what he remembers about the gate. |
 | Mine | Press **A** at the brake to the left of the cart. Walk up behind the cart, still on its left, and press **A** again. Let the cart clear the rails. Follow it east. |
 
-The demo ends on the railway at dawn. **Highway 17** is the name on the end card. Its gameplay is still to come. **Start** returns to the title.
+At dawn on the railway, press **A** on the end card to continue to [Highway 17](highway-17.md) with your remaining shells. **Start** returns to the title.
 
 ## Choosing a weapon
 

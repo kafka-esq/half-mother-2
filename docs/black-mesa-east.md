@@ -1,6 +1,6 @@
 # Black Mesa East · Build 0.11
 
-For a quick start, press B on the title to clear any selection, tap L three times, then press A. This route leaves the campaign save alone. The story route enters the airlock after the dam. Start gives a hint for the current objective.
+In build 0.14, press B on the title to clear any selection, tap L five times, then press A. This route leaves the campaign save alone. The story route enters the airlock after the dam. Start gives a hint for the current objective.
 
 ## What to try
 

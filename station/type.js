@@ -33,13 +33,13 @@ for(const line of fs.readFileSync("delta.txt","utf8").trim().split("\n")){let [r
 for(const line of fs.readFileSync("hazard.txt","utf8").trim().split("\n")){let [role,phrase]=line.split("|");roles.push(role);lines.push(phrase)}
 for(const line of fs.readFileSync("east.txt","utf8").trim().split("\n")){let [role,phrase]=line.split("|");roles.push(role);lines.push(phrase)}
 const detailTitles=[]
-for(const line of ["details.txt","raven.txt"].flatMap(k=>fs.readFileSync(k,"utf8").trim().split("\n"))){
+for(const line of ["details.txt","raven.txt","highway.txt"].flatMap(k=>fs.readFileSync(k,"utf8").trim().split("\n"))){
  const [title,phrase]=line.split('|')
  if(!title||!phrase||[...title+phrase].some(c=>!chars.includes(c)&&c!==" "))throw Error('Check glyphs '+line)
  detailTitles.push(title);lines.push(phrase)
 }
 let out=lines.map((s,i)=>{
- let max=detailTitles[i-272]==="Father Grigori"||(i>=223&&i<272&&"AME".includes(roles[i-83]))||(i>=83&&i<132)||[3,4,5,9,10,11,12,13,14,15,16,17,18,19,20,21,22,24,27,47,48,49,51,53,54,55,57,58,60,61,62,28,29,30,31,66,73,74,75].includes(i)?151:200
+ let max=i>=323||detailTitles[i-272]==="Father Grigori"||(i>=223&&i<272&&"AME".includes(roles[i-83]))||(i>=83&&i<132)||[3,4,5,9,10,11,12,13,14,15,16,17,18,19,20,21,22,24,27,47,48,49,51,53,54,55,57,58,60,61,62,28,29,30,31,66,73,74,75].includes(i)?151:200
  let line='',rows=[]
  for(let word of s.split(' ')){
  let trial=line?line+' '+word:word

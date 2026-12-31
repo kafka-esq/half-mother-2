@@ -66,18 +66,21 @@ void fight(bool cop,bool saw=false,bool surpriseAttack=false){
  note=enemy_intent::forecast(enemyMove);
  readHead=writeHead;listening=true;FX(hitfx);
 }
+namespace coast {extern bool flying;void returnFromFight();void airCombat();}
+bool arsenal(){return room==escape::Raven||room==escape::Highway;}
 namespace raven {void returnFromFight();bool armedShot();int shells();void spend();void swap();}
 int primaryDamage(bool gun){
  auto profile=matchup::file(enemyKind);
- if(room==escape::Raven&&gun&&raven::armedShot()){
+ if(arsenal()&&gun&&raven::armedShot()){
   // Buckshot breaks a leap, but only grazes the crabs on a carrier.
-  return enemyKind==enemy_intent::Kind::Runner?35:enemyKind==enemy_intent::Kind::Carrier?22:28;
+  return enemyKind==enemy_intent::Kind::Antlion?32:enemyKind==enemy_intent::Kind::Runner?35:enemyKind==enemy_intent::Kind::Carrier?22:28;
  }
  return matchup::primary(profile,gun);
 }
 void leaveFight(){
  listening=false;guardWindow=false;
- if(room==escape::Raven)raven::returnFromFight();
+ if(room==escape::Highway)coast::returnFromFight();
+ else if(room==escape::Raven)raven::returnFromFight();
  else if(room==escape::Arena){BED(air);trialReturn();}
  else if(room==escape::Hazard)hazardReturn();
  else if(room>=escape::Rail&&room<=escape::Reach)kanalReturn();
@@ -92,7 +95,7 @@ void resolve(){
  foe-=damage;win=foe<=0;delay=win?88:50;stun=0;
  interrupted=guarded=false;
  guardWindow=false;guardReady=false;
- if(win){foe=0;note=room==escape::Raven?"The headcrab loses its grip.":blade?"The blades fly apart!":patrol?"The officer drops his baton!":"The scanner shorts out!";FX(hitfx);}
+ if(win){foe=0;note=room==escape::Highway?"It tunnels back into the sand!":room==escape::Raven?"The headcrab loses its grip.":blade?"The blades fly apart!":patrol?"The officer drops his baton!":"The scanner shorts out!";FX(hitfx);}
  else if(!enemy_intent::power(enemyMove)){
   note=enemy_intent::forecast(enemyMove);
  }else if(hits>=matchup::file(enemyKind).stability){
@@ -101,7 +104,7 @@ void resolve(){
  }else{
   stun=enemy_intent::power(enemyMove);
   guardReady=keypad::l_held();guardWindow=true;
-  note=room==escape::Raven?enemy_intent::forecast(enemyMove):blade?"The blades close in!":patrol?"The baton crackles!":"The lens flares!";
+  note=arsenal()?enemy_intent::forecast(enemyMove):blade?"The blades close in!":patrol?"The baton crackles!":"The lens flares!";
  }
  ++turn;mode=RESULT;
 }
@@ -111,11 +114,11 @@ void enemyContact(){
  stun=enemy_intent::incoming(enemyMove,hits,guarded);
  target-=stun;
  if(guarded){
-  note=room==escape::Raven?"You catch it on the crowbar!":patrol?"You parry the blow!":blade?"You deflect the blades!":"You shield your eyes!";
+  note=room==escape::Highway?"You turn aside the claws!":room==escape::Raven?"You catch it on the crowbar!":patrol?"You parry the blow!":blade?"You deflect the blades!":"You shield your eyes!";
   FX(barclang);
  }else{
   note=enemy_intent::impact(enemyMove);
-  if(room==escape::Raven)FX(growl);else if(patrol)FX(zap);else if(blade)FX(cutter);else FX(shutter);
+  if(room==escape::Raven||room==escape::Highway)FX(growl);else if(patrol)FX(zap);else if(blade)FX(cutter);else FX(shutter);
  }
 }
 void strikeNow(){
@@ -123,7 +126,7 @@ void strikeNow(){
  hitValue=hits==1?primaryDamage(shooting):sound_battle::strike(hits);
  damage+=hitValue;
  if(shooting){
-  if(room==escape::Raven&&raven::armedShot()){raven::spend();FX(buckshot);}
+  if(arsenal()&&raven::armedShot()){raven::spend();FX(buckshot);}
   else{--ammo;FX(sidearm);}
  }
  else if(hits==1)FX(barclang);
@@ -134,12 +137,13 @@ void strikeNow(){
  }
 }
 void combat(){
+ if(room==escape::Highway&&coast::flying){coast::airCombat();return;}
  if(hunterFight){gunCombat();return;}
  if(mode==INTERLUDE){
   ++encounter;
   if(encounter==26){if(patrol)FX(rattle);else FX(cursorfx);}
   if(encounter==52){if(patrol)FX(wash);else FX(tickfx);}
-  if(encounter==68){if(room==escape::Raven)FX(growl);else if(patrol)FX(zap);else FX(shutter);}
+  if(encounter==68){if(room==escape::Raven||room==escape::Highway)FX(growl);else if(patrol)FX(zap);else FX(shutter);}
   if(encounter==78){
    if(patrol){cleared=true;carrying=0;guardY=(pip==Pt{11,7}?5:7);retreat=16;}
    else{releaseAir(false);cooldown=420;}
@@ -163,9 +167,9 @@ void combat(){
    if(win||ran){leaveFight();return;}
    enemyMove=enemy_intent::next(enemyKind,enemyMove,guarded||interrupted);
    readHead=writeHead;mode=FIGHT;note=enemy_intent::forecast(enemyMove);
-   if(room==escape::Raven&&!raven::shells()&&raven::armedShot())raven::swap();
-   if(room==escape::Raven&&!ammo&&!raven::armedShot()&&raven::shells())raven::swap();
-   if(!ammo&&!(room==escape::Raven&&raven::shells()))selected=0;
+   if(arsenal()&&!raven::shells()&&raven::armedShot())raven::swap();
+   if(arsenal()&&!ammo&&!raven::armedShot()&&raven::shells())raven::swap();
+   if(!ammo&&!(arsenal()&&raven::shells()))selected=0;
   }return;
  }
  if(mode==RHYTHM){
@@ -181,8 +185,8 @@ void combat(){
   }
   return;
  }
- if(room==escape::Raven&&keypad::r_pressed()&&selected==1&&ammo&&raven::shells()){raven::swap();FX(clickfx);}
- int commands=hasPistol&&(ammo||(room==escape::Raven&&raven::shells()))?3:2;
+ if(arsenal()&&keypad::r_pressed()&&selected==1&&ammo&&raven::shells()){raven::swap();FX(clickfx);}
+ int commands=hasPistol&&(ammo||(arsenal()&&raven::shells()))?3:2;
  if(keypad::left_pressed()||keypad::up_pressed()){selected=(selected+commands-1)%commands;ping(1650);}
  if(keypad::right_pressed()||keypad::down_pressed()){selected=(selected+1)%commands;ping(1650);}
  if(keypad::b_pressed())selected=commands-1;
@@ -191,7 +195,7 @@ void combat(){
   hits=damage=stun=0;early=false;
   if(selected==commands-1){
    ran=true;delay=38;mode=RESULT;FX(closefx);
-   note=room==escape::Raven?"You slip past the reaching hands.":patrol?"You duck under the baton and run!":"You slip out of its sights.";return;
+   note=room==escape::Highway?"You outrun the shifting sand.":room==escape::Raven?"You slip past the reaching hands.":patrol?"You duck under the baton and run!":"You slip out of its sights.";return;
   }
   shooting=selected==1;
   mode=RHYTHM;beatDue=sound_battle::after(pressedAt);strikeNow();
