@@ -6,7 +6,8 @@ the campaign rooms in the selector, last to first when pressing L.
 LIFT, TRACKS, RAIL = 9, 14, 15
 REACH, RIVER, HAZARD = 21, 22, 23
 MESA = HAZARD + 1
-ARENA, PRACTICE = MESA + 1, MESA + 2
+RAVEN = MESA + 1
+ARENA, PRACTICE = RAVEN + 1, RAVEN + 2
 
 
 def title_path(scene, gap=12):

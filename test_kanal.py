@@ -188,7 +188,7 @@ def campaign():
     check(MESA,FIELD)
     assert point('pip')==(7,8) and val('found')==8191
     run(section.split('!eDoor')[1])
-    check(MESA,7,265)
+    check(RAVEN,FIELD,265)
 def alternate():
     boot(17)
     # Walking and dashing cannot cross a live tongue. A barrel can be

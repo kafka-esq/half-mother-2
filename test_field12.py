@@ -94,16 +94,30 @@ assert val('tea')==1 and val('hp')==48
 assert not flag('hasSave')
 print("PASS all diagonal poses, slide, dash brake, crowd corners, L, newspaper, pocket, roof damage and healing")
 
-# Let two discoveries complete one another in either order. Use the same
-# controller as a player and go around the moving luggage carts.
+# Check the newspaper and luggage in both orders, past the moving crowd.
+# Walk for a fixed number of game updates so a faster draw of clipped NPCs
+# cannot move the player one tile too far. Bound the wait in display frames.
+def walk_route(route):
+    for ticks, buttons in route:
+        goal=val('frameNo')+ticks
+        for _ in range(ticks*5+8):
+            if val('frameNo')>=goal: break
+            frame(buttons)
+        assert val('frameNo')==goal, (buttons, ticks, point('pip'))
+
+
 for first,second,index,answer,seen in (
-    ('380:r 235:d 4:dA 143','68:u 115:l 195:d 4:dA 162',279,286,1),
-    ('274:r 185:d 4:dA 153','146:u 112:r 219:d 4:dA 162',280,285,2)):
+    ([(184,'r'),(108,'d')],[(34,'u'),(58,'l'),(83,'d')],279,286,1),
+    ([(131,'r'),(89,'d')],[(69,'u'),(56,'r'),(105,'d')],280,285,2)):
     emu.L.retro_reset()
-    play('85 4:R 15 4:R 15 4:A 40 '+advance(3)+first)
-    assert mode()==TALK and val('idx')==index and val('threadSeen')==seen
-    play(advance(1)+second)
-    assert mode()==TALK and val('idx')==answer and val('threadSeen')==3
-    play('4:A 14 4:S 14 4:s 35')
-    assert val('threadSeen')==0 and not flag('hasSave')
+    play('85 4:R 15 4:R 15 4:A 40 '+advance(3))
+    walk_route(first)
+    walk_route([(2,'dA'),(57,'')])
+    assert mode()==TALK and val('idx')==index and val('threadSeen')==seen,(point('pip'),val('idx'),index)
+    play(advance(1))
+    walk_route(second)
+    walk_route([(2,'dA'),(57,'')])
+    assert mode()==TALK and val('idx')==answer and val('threadSeen')==3,(point('pip'),val('idx'),answer)
+    walk_route([(2,'A'),(8,''),(2,'S'),(8,''),(2,'s'),(16,'')])
+    assert val('threadSeen')==0 and not flag('hasSave'),(point('pip'),mode(),val('idx'),val('threadSeen'))
 print("PASS newspaper or luggage first, linked reply, reset and save isolation")

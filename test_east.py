@@ -49,7 +49,7 @@ expected={
     'eDog251':(3,TALK,251),'eFetch':(3,TALK,254),'eCatch':(3,FIELD,254),
     'eDogCatch':(3,FIELD,254),'eBall':(3,FIELD,254),'ePraise':(3,TALK,269),
     'eBack':(3,FIELD,259),'eFall264':(4,TALK,264),'eCabinet':(4,FIELD,264),
-    'eWay':(4,FIELD,264),'eDoor':(5,FIELD,264),'eFinish':(5,7,265)
+    'eWay':(4,FIELD,264),'eDoor':(5,FIELD,264),'eFinish':(5,FIELD,265)
 }
 for token in route.split():
     if token.startswith('+'):continue
@@ -57,7 +57,7 @@ for token in route.split():
         play(token)
         continue
     label=token[1:]
-    assert val('room')==MESA and flag('rehearsal') and not flag('hasSave')
+    assert val('room')==(RAVEN if label=='eFinish' else MESA) and flag('rehearsal') and not flag('hasSave')
     assert val('hp')==48 and val('ammo')==3 and flag('suited')
     if label in expected:
         state=east('site')&255,mode(),val('idx')
@@ -77,6 +77,6 @@ for token in route.split():
     if label=='ePraise':assert east('returns')==2
     if label=='eCabinet':assert held() and load_coord(1)>95
     if label=='eWay':assert east('dogKey')==24 and val('found')&512
-    if label=='eFinish':assert val('found')==8191
+    if label=='eFinish':assert val('found')==0
 assert not expected
 print('PASS airlock, optional memories, full speed lift, steps, catch, miss, recovery, gate and ladder')

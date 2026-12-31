@@ -15,6 +15,14 @@ FAST void clipped(const Actor& obj){
  int x=obj.x,y=obj.y,w=obj.w,h=obj.h;
  const u8* data=obj.image;
  if(x>=0&&y>=0&&x+w<=240&&y+h<=160){draw(x,y,data,w,h);return;}
+ // The train enters and exits through the frame. Keep its long,
+ // aligned rows on the halfword path, including both cropped ends.
+ if(data==kkTrain&&x>=0&&x+w<=240){
+  if(y<0){data+=(-y)*w;h+=y;y=0;}
+  if(y+h>160)h=160-y;
+  if(h>0)draw(x,y,data,w,h);
+  return;
+ }
  for(int j=0;j<h;j++)if(unsigned(y+j)<160){
   for(int i=0;i<w;i++){int c=data[j*w+i];if(c&&unsigned(x+i)<240)pixel(x+i,y+j,c);}
  }

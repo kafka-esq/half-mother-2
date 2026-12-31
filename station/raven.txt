@@ -1,0 +1,36 @@
+The mill|The blade is too big for the saw. The saw is much too small for the man.
+Father Grigori|Brother! If you are quite finished with the door...
+Father Grigori|Do mind the current in the next yard. I have already been to three funerals this week.
+The fence|Little blue sparks are jumping from one link to the next.
+Switch|The handle won't turn. A chain runs back to the red padlock by the steam pipe.
+Switch|The lights go out. One last spark travels all the way down the street.
+Father Grigori|Ah! There you are. I have been saving something for you.
+Father Grigori|Catch!
+Father Grigori|Good hands! Now, aim for the head.
+Father Grigori|Ha! A little to your left. No, my left.
+A shotgun|Three shells in the magazine. A fourth one tucked in the sling.
+Father Grigori|Come, brother. The old lift will take you across.
+Father Grigori|Mind you, it has been known to bring things back.
+Father Grigori|I am Father Grigori. You have already met my congregation.
+Father Grigori|Stay close. I know a path through the graves.
+Father Grigori|You know, the man who mended this gate used to oil it every Sunday.
+Father Grigori|I can never remember whether it is Sunday.
+Father Grigori|Through the mines, then. You will come out by the tracks.
+Father Grigori|Me? I will stay a little longer. Someone has to see to the gate.
+Mine cart|The brake is on. There is room behind the cart to give it a very good shove.
+Tracks|The air smells of salt. Somewhere beyond the freight cars, a radio calls your name.
+A blue lunch pail|A cheese sandwich, cut into four equal parts. An apple, cut into three.
+A blue lunch pail|There are three little teeth marks in the fourth piece of sandwich.
+Thermos|Someone has left a flask of hot tea. The cup is still warm.
+A red lock|A dented lock in a nest of rusty chain. The red fuel tank has a matching dent.
+A headstone|Every name has a date. Someone has been penciling in birthdays, too.
+Father Grigori|Yes, brother. I used to do weddings.
+Father Grigori|I still do, if you know of anyone.
+Kitchen table|Three places are set. A fourth plate is upside down on the stove.
+Kitchen table|Under the plate, a piece of toast shaped exactly like a bear.
+A shotgun|It made quite a noise. There isn't a scratch on it.
+The cable|The cable strains against its brake. The handle is on the near side.
+Father Grigori|I would come over and help, but I am afraid I would only end up back here.
+The gate|In a little tin wired to the latch, half a can of oil.
+The gate|The hinge makes no sound at all.
+A recipe|Supper for four. Underneath, in the same hand, supper for one.

@@ -6,7 +6,10 @@ namespace matchup {
 struct Profile {int hp,reachPenalty,armour,stability;};
 constexpr Profile file(enemy_intent::Kind k){
  using enemy_intent::Kind;
- return k==Kind::Officer?Profile{34,2,8,4}:
+ return k==Kind::Zombie?Profile{26,-2,5,2}:
+        k==Kind::Runner?Profile{31,2,0,3}:
+        k==Kind::Carrier?Profile{54,0,10,4}:
+        k==Kind::Officer?Profile{34,2,8,4}:
         k==Kind::Manhack?Profile{36,0,16,2}:Profile{24,3,0,4};
 }
 constexpr int primary(Profile f,bool gun){return gun?24-f.armour:11-f.reachPenalty;}

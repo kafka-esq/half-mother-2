@@ -332,7 +332,7 @@ bool tick(){
   break;
  case Climb:
   if(time%8==2)FX(stepfx);
-  if(time==55){mode=ENDING;music::stop();FX(chime);}
+  if(time==55){enter(Raven);FX(chime);}
   break;
  default:break;
  }

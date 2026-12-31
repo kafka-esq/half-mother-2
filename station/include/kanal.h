@@ -1,7 +1,7 @@
 #pragma once
 // Route Kanal and the river. Scene-local events never advance while text,
 // menus or the battle system own the controls.
-bool inKanal(){return room>=Rail&&room<=Mesa;}
+bool inKanal(){return room>=Rail&&room<=Raven;}
 enum KanalAction{KFree,KCharge,KThrow,KFire,KTurn,KBoat,KThreat,KPick};
 KanalAction eventK;
 int eventTime,railTime,stepK,kanalIdle,carried,liveMouth,drumId;
@@ -20,6 +20,7 @@ void kBegin(int a,int b){
 #include "chart.h"
 #include "hazard.h"
 #include "east.h"
+#include "raven.h"
 int turnsK;
 void startKanal(int from){
  turnsK=0;
@@ -38,6 +39,7 @@ void startKanal(int from){
  if(room==River)startRiver();
  if(room==Hazard)startHazard();
  if(room==Mesa)startEast();
+ if(room==Raven)raven::start();
  if(room==Drain)for(int i=0;i<3;i++){
   fed[i]=got(Mouth0<<i);shot[i]=got(Round0<<i);
   if(fed[i]&&!shot[i])drums[i]={-5,-5};
@@ -58,6 +60,7 @@ void kanalReturn(){
 const char* kanalHelp(){
  if(room==Reach)return reachHelp();
  if(room==River)return riverHelp();
+ if(room==Raven)return raven::help();
  if(room==Mesa)return eastHelp();
  if(room==Hazard)return hazHelp();
  if(room==Rail)return "Wait for green, then cross the rails.\n@ Attack   { Brace before impact";
@@ -166,6 +169,7 @@ void operate(){
  ++turnsK;kCue(KTurn);FX(rattle);
 }
 bool kanalTick(){
+ if(room==Raven)return raven::tick();
  if(readingChart())return true;
  if(room==Reach&&reachTick())return true;
  if(room==River&&riverTick())return true;

@@ -136,8 +136,9 @@ void gordonCard(){
   text(79,129,braced?"Boost":"HEV",braced?99:65);
   if(plated)text(94,144,"+4",50);
  }else if(hasPistol){
-  text(76,129,"Ammo",64);num(104,129,ammo,40);
+  text(76,129,room==Raven&&raven::armedShot()?"Shells":"Ammo",64);num(104,129,room==Raven&&raven::armedShot()?raven::shells():ammo,40);
  }
+ if(room==Raven&&mode==FIGHT&&selected==1&&ammo&&raven::shells()&&!falling)text(93,144,"} Swap",65);
  if(!hunterFight&&falling){
   // Keep the number legible. Tiny chevrons indicate that damage is still rolling.
   if(braking)text(93,144,"Slow",50);
@@ -271,6 +272,7 @@ void monitor(){
 void battleScreen(){
  if(mode==INTERLUDE){surprise();return;}
  if(hunterFight)hunterArt();
+ else if(room==Raven)raven::battle();
  else{
   interference();
   screen+=14*120;
@@ -278,7 +280,7 @@ void battleScreen(){
   screen-=14*120;
  }
  panel(5,2,230,19,92);
- text(13,8,hunterFight?"Hunter-Chopper":blade?"Manhack":patrol?"Metrocop":"City Scanner",94);
+ text(13,8,hunterFight?"Hunter-Chopper":room==Raven?raven::enemyName():blade?"Manhack":patrol?"Metrocop":"City Scanner",94);
  int left=mode==RHYTHM?clampI(foe-damage,base):foe;
  monitor();
  rect(131,9,76,5,112);
@@ -305,19 +307,19 @@ void battleScreen(){
   return;
  }
  if(mode==FIGHT){
-  bool gun=hasPistol&&ammo;
-  orderRow("Crowbar",gun?"Pistol":"Escape",gun?"Escape":nullptr);
-  auto profile=matchup::file(enemyKind);
+  bool gun=hasPistol&&(ammo||(room==Raven&&raven::shells()));
+  orderRow("Crowbar",gun?(room==Raven&&raven::armedShot()?"Shotgun":"Pistol"):"Escape",gun?"Escape":nullptr);
+
   if(selected==(gun?2:1))text(131,130,"Leave safely",86);
   else{
-   text(131,130,selected?(blade?"Deflected":patrol?"Piercing":"Lens shot"):(blade?"Jam blades":patrol?"Blunt":"Short reach"),62);
-   num(213,130,matchup::primary(profile,selected),94);
+   text(131,130,room==Raven?raven::attackName():selected?(blade?"Deflected":patrol?"Piercing":"Lens shot"):(blade?"Jam blades":patrol?"Blunt":"Short reach"),62);
+   num(213,130,primaryDamage(selected),94);
   }
   int risk=enemy_intent::power(enemyMove);
   if(risk){
-   text(131,143,blade?(risk==8?"Dive":"Flyby"):patrol?(risk==6?"Sweep":"Baton"):"Flash",94);
+   text(131,143,room==Raven?raven::riskName():blade?(risk==8?"Dive":"Flyby"):patrol?(risk==6?"Sweep":"Baton"):"Flash",94);
    num(167,143,risk,126);text(183,143,"{ Guard",86);
-  }else text(131,143,enemyMove==enemy_intent::Move::Caught?"Surprise attack!":blade?"Blades snagged":patrol?"Recharging":"Focusing",86);
+  }else text(131,143,enemyMove==enemy_intent::Move::Caught?"Surprise attack!":room==Raven?"Catching breath":blade?"Blades snagged":patrol?"Recharging":"Focusing",86);
   return;
  }
  if(mode==RHYTHM){
@@ -328,7 +330,7 @@ void battleScreen(){
   if(hits>1){
    num(192,130,hits,86);text(205,130,"hits",86);
    text(131,143,hits==16?"Perfect!":finishedBlow()?"Finishing blow!":hits>=matchup::file(enemyKind).stability?"Off balance!":"In step!",hits==16?62:86);
-  }else text(131,143,shooting?"Pistol":"Crowbar",86);
+  }else text(131,143,shooting?(room==Raven&&raven::armedShot()?"Shotgun":"Pistol"):"Crowbar",86);
   return;
  }
  panel(5,102,229,20,92);

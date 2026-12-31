@@ -2,6 +2,14 @@
 
 Each link downloads a continuous mGBA recording with game audio, using a 4× integer enlargement of the 240 × 160 display. On a GitHub file page, use **Download raw file** if there is no player.
 
+## 0.13
+
+| Video | Time | What to watch for |
+| --- | --- | --- |
+| [Ravenholm](0.13/Half-Mother-2-0.13-4x.mp4?raw=1) | 2:18 | Kitchen table at 0:03, saw blade at 0:09, fuel tank at 0:23, rooftop toss at 0:39, shotgun at 0:48, lift at 1:03, Grigori’s covering fire at 1:22, mine cart at 2:03 and the tracks at 2:14. |
+
+For either outcome of the rooftop throw, see the [Ravenholm guide](../docs/ravenholm.md). The recording ends at dawn on the railway.
+
 ## 0.12
 
 | Video | Time | What to watch for |

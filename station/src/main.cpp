@@ -106,7 +106,7 @@ extern int cooldown;
 static_assert(sizeof(lines)/sizeof(lines[0])==272+sizeof(detailTitles)/sizeof(*detailTitles));
 int idx,last;
 bool revealed;
-const char* labels[]={"TRAIN","ARRIVALS","BACK ROOM","CHECKPOINT","PLAZA","COURTYARD","APARTMENT","ROOFTOPS","WAREHOUSE","LIFT","PASSAGE","KLEINER LAB","TRANSMITTER","SUBSTATION","RAIL SIDING","ROUTE KANAL","BOXCAR","DRAIN","SAFE HOUSE","PUMP ROOM","AIRBOAT","SPILLWAY","RIVER RUN","WATER HAZARD","BLACK MESA EAST","AMBUSH","PRACTICE"};
+const char* labels[]={"TRAIN","ARRIVALS","BACK ROOM","CHECKPOINT","PLAZA","COURTYARD","APARTMENT","ROOFTOPS","WAREHOUSE","LIFT","PASSAGE","KLEINER LAB","TRANSMITTER","SUBSTATION","RAIL SIDING","ROUTE KANAL","BOXCAR","DRAIN","SAFE HOUSE","PUMP ROOM","AIRBOAT","SPILLWAY","RIVER RUN","WATER HAZARD","BLACK MESA EAST","RAVENHOLM","AMBUSH","PRACTICE"};
 const char* speaker(int i){
  if(i>=272)return detailTitles[i-272];
  if(i>=223){
@@ -175,22 +175,22 @@ int heldDir();
 void enter(int n){
  int from=mode==TITLE?-1:room;
  glance=0;threadSeen=0;diagonalPose=-1;diagonalTravel=0;pocketOpen=false;teaMessage=0;
- arrivalKey=n>=Rail&&n<=Mesa?heldDir():-1;
+ arrivalKey=n>=Rail&&n<=Raven?heldDir():-1;
  chart=false;
  if(mode==TITLE)found=rehearsal?0:save.met;
- if(n<=Rail||(n==Hazard&&from==River)||(n==Mesa&&from==Hazard))found=0;
+ if(n<=Rail||(n==Hazard&&from==River)||(n==Mesa&&from==Hazard)||(n==Raven&&from==Mesa))found=0;
  if(n==room&&mode!=TITLE){
   found=checkFound;
   if(mode==MENU){hp=checkHealth;tea=checkTea;}
  }
  // The room-entry inventory belongs to the checkpoint. Death and Reset
  // restore spent rounds, while the next room inherits the actual remainder.
- if(n<=Rail||n>Mesa)ammo=0;
+ if(n<=Rail||n>Raven)ammo=0;
  else if(mode==TITLE)ammo=rehearsal?3:clampI(save.cleared-1,12);
  else if(n==room)ammo=checkAmmo;
  checkAmmo=ammo;
  if(n==0){BED(rails);}else if(n==Roof){BED(pursuit);}else if(n==1||n==4){SCORE(arrival);}else{BED(air);}
- returnLight=clockTime=0;flightTime=0;room=n;armed=n>=Rail;hasPistol=n>Rail&&n<=Mesa;listening=false;pip={2,6};face=2;carrying=0;cleared=false;climbing=privacy=retreat=escort=whiteout=0;guardY=6;
+ returnLight=clockTime=0;flightTime=0;room=n;armed=n>=Rail;hasPistol=n>Rail&&n<=Raven;listening=false;pip={2,6};face=2;carrying=0;cleared=false;climbing=privacy=retreat=escort=whiteout=0;guardY=6;
  cells[0]={5,7};cells[1]={10,3};cells[2]=n==2?Pt{8,4}:Pt{-16,-16};revealed=called=motionFrame=false;
  if(n>=Yard)pip=n==Lift?Pt{6,6}:Pt{1,n==Loft?5:6};
  player.reset(pip,face);boxStep.reset({},0);contact=activeBox=queuedDir=-1;pending=gait=0;
@@ -208,7 +208,7 @@ void enter(int n){
 void advance(){
  if(idx<last){pageAge=0;++idx;if(idx==62){escort=1;FX(radio);}else if(idx==14){privacy=31;FX(unmask);}else ping(1740,1);return;}
  mode=FIELD;contact=-1;
- if(idx>=272)return;
+ if(idx>=272){if(room==Raven)raven::advance();return;}
  if(room==Lab)return;
  if(redRoom()){advanceRed();return;}
  if(inKanal()){advanceKanal();return;}
@@ -556,12 +556,13 @@ void tick(){
  }
 }
 void world(){
+ if(room==Raven){raven::world();return;}
  const auto feet=player.foot();int x=feet.x-8,y=feet.y-16;
  int pose=heroPose();
  if(room<2){
   stage(x,y,pose);return;
  }
- const u8* bg[]={carriage,terminal0,terminal1,terminal2,square,courtyard,flat,rooftops,warehouse,liftCab,passageRed,labRed,teleportRoom,substationRed,trackRed,kkYard,kkCar,kkDrain,kkShelter,kkSluice,kkDock,kkReach,kkRiver,kkLoft10,kkAirlock11,testFloor,testFloor};
+ const u8* bg[]={carriage,terminal0,terminal1,terminal2,square,courtyard,flat,rooftops,warehouse,liftCab,passageRed,labRed,teleportRoom,substationRed,trackRed,kkYard,kkCar,kkDrain,kkShelter,kkSluice,kkDock,kkReach,kkRiver,kkLoft10,kkAirlock11,kkLane13,testFloor,testFloor};
  static_assert(sizeof(bg)/sizeof(*bg)==Count);
  camX=camY=numPeople=0;
  if(room==Reach)reachBase();else if(room==River)riverBase();else if(room==Hazard)hazBase();else if(room==Mesa)eastBase();else backdrop(bg[room]);
@@ -669,14 +670,14 @@ void render(){
     text(15,146,"{ } Explore",85);text(119,146,music::playing()?"% Stop":"% Suit cue",85);
    }
   }else{
-   if(room==Mesa){
-    backdrop(kkBeyond11);
+   if(room==Raven){
+    backdrop(kkDawn13);
     for(int i=0;i<17;i++){
      int x=(i*41+frameNo/6)%240,y=(i*17+frameNo/4)%114;
      pixel(x,y,frameNo/25%3==i%3?93:51);
     }
     panel(8,116,224,40,110);
-    text(20,124,"06 / WE DON'T GO TO RAVENHOLM",62);
+    text(20,124,"07  /  HIGHWAY 17",62);
     text(20,139,"End of demo         ^ Title",94);
     return;
    }
@@ -694,20 +695,20 @@ void render(){
  if(mode==FIELD||mode==TALK||mode==MENU){
   world();
   if(chart){paintChart();return;}
-  if(mode==FIELD&&!climbing&&!glance){fieldHints();ambientSpeech();}
+  if(mode==FIELD&&room!=Raven&&!climbing&&!glance){fieldHints();ambientSpeech();}
   chargeMeter();focusBrackets();
   if(mode==TALK){
    if(whiteout||(room==Lift&&ride<27))return;
    const char* speech=lines[idx];
-   int portrait=idx>=272?-1:idx>=223?eastPortrait():idx>=132?-1:idx>=83?redPortrait():(idx>=28&&idx<=31)||(idx>=73&&idx<=75)?4:idx==3||idx==4||idx==5||idx==9?0:idx==10?1:idx==11||idx==12||idx==13||(idx>=60&&idx<=62)||idx==66||(idx>=18&&idx<=21)?2:idx==14||idx==15||idx==16||idx==17||idx==22||idx==24||idx==27||(idx>=47&&idx<59&&idx!=50&&idx!=52&&idx!=56)?3:-1;
+   int portrait=idx>=272?(room==Raven&&raven::speaking()?9:-1):idx>=223?eastPortrait():idx>=132?-1:idx>=83?redPortrait():(idx>=28&&idx<=31)||(idx>=73&&idx<=75)?4:idx==3||idx==4||idx==5||idx==9?0:idx==10?1:idx==11||idx==12||idx==13||(idx>=60&&idx<=62)||idx==66||(idx>=18&&idx<=21)?2:idx==14||idx==15||idx==16||idx==17||idx==22||idx==24||idx==27||(idx>=47&&idx<59&&idx!=50&&idx!=52&&idx!=56)?3:-1;
    int height=34,pageSize=0;
    for(auto ptr=speech; *ptr; ++ptr){++pageSize;if(*ptr=='\n')height+=11;}
    if(portrait>=0&&height<54)height=54;
-   int top=((room==Reach||room==River||room==Hazard||room==Mesa)&&feetForText()>96)?3:(redRoom()||inKanal())?157-height:(room==3||(room>=Yard&&pip.y>=6)||((room==0||room==1)&&pip.y>=6&&idx>=3&&idx!=6&&idx!=7&&idx!=8))?3:157-height;
+   int top=room==Raven&&raven::site==raven::Roofs?157-height:((room==Reach||room==River||room==Hazard||room==Mesa||room==Raven)&&feetForText()>96)?3:(redRoom()||inKanal())?157-height:(room==3||(room>=Yard&&pip.y>=6)||((room==0||room==1)&&pip.y>=6&&idx>=3&&idx!=6&&idx!=7&&idx!=8))?3:157-height;
    panel(4,top,232,height,94);
    int left=portrait<0?13:62;
    if(portrait>=0){
-    const u8* art[]={port0,port1,port2,port3,rescuePortrait,kleinerPortrait,kkEliPortrait11,kkMossPortrait11,kkDogPortrait11};
+    const u8* art[]={port0,port1,port2,port3,rescuePortrait,kleinerPortrait,kkEliPortrait11,kkMossPortrait11,kkDogPortrait11,kkPriestPortrait13};
     draw(10,top+(height-44)/2,art[portrait]+1936*(frameNo%189<4?2:pageAge<pageSize/2+5&&pageAge%8<4?1:0),44,44);
     rect(57,top+6,1,height-12,49);
    }

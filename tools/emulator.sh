@@ -18,3 +18,6 @@ python3 test_river.py
 python3 test_hazard.py
 python3 test_east.py
 python3 test_east.py misses
+
+python3 test_raven.py
+python3 test_raven.py miss

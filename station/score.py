@@ -41,7 +41,7 @@ def score(name,vol):
  # All cues draw on the same small set of patches. mmutil shares identical samples.
  speed=3
  rowtime=2.5*speed/bpm
- rows={'fetch':256,'arrival':256,'pursuit':256,'impeller':256,'downstream':256,'squall':256,'suit':94}[name]
+ rows={'vespers':256,'fetch':256,'arrival':256,'pursuit':256,'impeller':256,'downstream':256,'squall':256,'suit':94}[name]
  # 168 whole cycles, with two other oscillators exactly one cycle detuned.
  f=440*2**((48-69)/12)
  length=round(R*168/f)
@@ -267,3 +267,28 @@ for name,a0,a1 in [('wag',215,545),('whine',436,160),('siphon',109,718),('eject'
   y+=(s(z+1.5*s(z*.49))+.45*noise(x,1700)+.21*s(2*z))*np.exp((-11 if name=='eject' else -3)*x)
   if name=='eject':y+=noise(x,850)*1.25*np.exp(-x*12)
  save(name,.47)
+
+# Two bells answer across the cut, sometimes a bar late. Leave space
+# after the dissonance for doors, distant voices and the cable drums.
+start(1440,80)
+for i,root in enumerate([38,38,34,33,38,41,34,33]):
+ t=i*3
+ tone(t,root,2.95,.084,0)
+ tone(t+.1875,root+7,2.55,.051,0)
+ if i in [0,2,4,6]:tone(t+.75,root+12,1.7,.06,0)
+ for delay,m,g in [[(0,69,.116),(1.5,65,.060)],[],[(.375,64,.061)],[(2.25,61,.036)],
+                   [(0,69,.092),(1.5,65,.074)],[(.75,72,.053)],[(1.125,70,.065),(1.5,69,.045)],[]][i]:
+  tone(t+delay,m,.96,g,1)
+save('vespers',.48)
+
+# One shell, followed by the fore-end and a quieter return spring.
+start(42)
+x=tm(n/R)
+y+=np.tanh(1.4*noise(x,3280)+.85*s(tau*(66*x-1.8*np.exp(-39*x))))*np.exp(-x*12)
+for at in [.23,.31,.365]:
+ v=tm(.112);mix(at,(noise(v,3600)+.41*s(tau*1027*v))*np.exp(-v*40)*.48)
+save('buckshot',.82)
+start(37)
+x=tm(n/R);z=tau*(103*x+3*s(5*x)+.22*s(29*x))
+y+=np.tanh(.7*s(z)+s(2*z)+.35*noise(x,820))*np.sin(np.pi*x/x[-1])**2
+save('growl',.41)
