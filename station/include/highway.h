@@ -557,10 +557,10 @@ void wake(int k){
  }
 }
 void antScreen(){
- wake(0);
+ interference();
  int f=resultAge(),u=84,v=33,pose=(frameNo/14)&1;
  if(mode==RHYTHM&&hitAge<12){pose=4;u+=hitAge%4<2?-2:2;v-=2;}
- if(mode==RESULT&&!ran&&!win&&stun){
+ if(mode==RESULT&&!ran&&!win&&(stun||reversed)){
   int d=f-impactAge();
   if(d<0){pose=2;v-=(14+d)*(0-d)/6;}
   else if(d<11){pose=guarded?4:3;v+=guarded?-2:4;}

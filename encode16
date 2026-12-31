@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Continuous intro and five gameplay takes, all from the emulated cartridge.
+set -euo pipefail
+cd "$(dirname "$0")"
+: "${MGBA_CORE:?Set MGBA_CORE to the mGBA libretro shared library}"
+dest="${1:-/tmp}"
+mkdir -p "$dest"
+dest="$(cd "$dest" && pwd)/Half-Mother-2-0.16"
+root="${CAPTURE_DIR:-$(mktemp -d)}"
+mkdir -p "$root"
+root=$(cd "$root" && pwd)
+: >"$root/clips"
+rate=$(python3 capture_rate.py)
+film() {
+    local id=$1 start=$2
+    shift 2
+    local dir="$root/$id"
+    CAPTURE_DIR="$dir" python3 record.py +film "$@"
+    ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgb24 -s 240x160 -framerate 16777216/280896 -i "$dir/movie.rgb" \
+        -f s16le -ar "$rate" -ac 2 -i "$dir/film.pcm" -ss "$start" -vf 'scale=iw*4:ih*4:flags=neighbor' \
+        -vcodec libx264 -threads 4 -preset veryfast -crf 14 -pix_fmt yuv420p -ar 48000 -c:a aac -b:a 128k -movflags +faststart "$dir/out.mp4"
+    echo "file '$dir/out.mp4'" >>"$root/clips"
+}
+film intro 1.00 80 4:A 74 '!eye-dawn' 134 '!eye' 278 '!face' 320 '!lab' 445 '!negative' 170 '!city' 237 '!final' 272 '!ash' 182 '!window' 68 '!light' 132 '!car' 78 4:A 26 '!walk' 402:r 78 '!end' 4:A 98 '!broadcast' 4:A 177 '!voice' 4:A 92 '!safety' 4:A 94 '!hall' 96:r 30 '!clock'
+cp "$root/intro/out.mp4" "$dest-Intro-4x.mp4"
+: >"$root/clips"
+CAPTURE_DIR="$root/probe" python3 test_reversal16.py > "$root/press.log"
+read -ra keys <<<"$(grep '^counter ' "$root/press.log"|cut -d' ' -f2-)"
+film counter 2.03 "${keys[@]}" 48
+CAPTURE_DIR="$root/hits" python3 test_cascade15.py chain > "$root/chain.log"
+read -ra keys <<<"$(grep '^chain ' "$root/chain.log"|cut -d' ' -f2-)"
+film cascade 3.29 "${keys[@]}" 10
+film checkpoint 2.87 80 4:R 15 4:R 15 4:R 15 4:R 15 4:A 109 '!order' 4:A 26 41:r 20 4:A 6 '!pickup' 110 '!carry' 4:A 16 28:A '!aim' 9 '!throw' 11 '!flight' 45 '!landed' 22:r 24 4:A 87 4:A 17 3:r 20 56:A '!bullseye' 16 '!release' 82 '!cop' 4:A 170 '!return'
+film boards 6.40 80 4:d 16 4:A 139 4:A 132 4:A 55 '!available' 30:b 10:bl 44:b '!left' 10:br 44:b '!right' 10:bl 34:b 48 '!lift' 28:r 28:l 28:r '!carry' 21:Ar '!aim' 32 '!landed' 48 38:r 54 '!cross'
+CAPTURE_DIR="$root/coast" python3 take16.py >"$root/coast.log"
+read -ra keys <<<"$(grep '^keys ' "$root/coast.log"|cut -d' ' -f2-)"
+seek=$(awk '/^start /{printf "%.5f", $2*280896/16777216}' "$root/coast.log")
+film shell "$seek" "${keys[@]}"
+ffmpeg -loglevel error -y -f concat -safe 0 -i "$root/clips" -c copy -movflags +faststart "$dest-Gameplay-4x.mp4"
+echo "$dest-Intro-4x.mp4" "$dest-Gameplay-4x.mp4"

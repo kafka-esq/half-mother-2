@@ -1,5 +1,28 @@
 #pragma once
 #include "workshop.h"
+// Marks attach to the object silhouette. Keep the centre free for the
+// moving prop. A cool pair of jaws means available, amber means selected.
+namespace workshop {
+void pickupMark(int x,int y,int radius,int lock=0){
+ x-=camX;y-=camY;
+ if(x<0||x>=240||y<4||y>155)return;
+ int ink=lock?62:37;
+ int arm=lock?4:2;
+ int gap=radius+(lock?clampI(4-lock,3):1);
+ for(int dir:{-1,1}){
+  int a=x+dir*gap;
+  for(int i=-arm;i<=arm;i++){
+   int n=distanceI(i);
+   int u=a+dir*(n>1?1:0);
+   pixel(u-dir,y+i,40);
+   pixel(u+dir,y+i,40);
+   pixel(u,y+i,ink);
+  }
+  pixel(a,y,119);
+  if(lock)for(int k:{-1,1})rect(a+(dir<0?-1:-2),y+arm*k,4,1,ink);
+ }
+}
+}
 // The existing checkpoint word belongs to this chapter once the skiff
 // reaches the east bank. Save only settled milestones, never flight state.
 namespace east {
@@ -551,6 +574,10 @@ void overlay(){
  }
  if(mode!=FIELD||act!=FreePlay)return;
  if(gun.aim.active()){landingMark(aimPoint,gun.aim);return;}
+ if(equipped()&&!gun.held&&!gun.pulling&&canAim(160)&&(gun.body.asleep||fetching())){
+  auto& b=gun.body;
+  workshop::pickupMark(b.left(),b.foot()-b.elevation()-(fetching()?8:obstacleLive()?16:11),fetching()?7:11);
+ }
  if(site==Scrap&&!got(Steps)&&got(Broken)&&gun.held&&distanceI(gun.body.left()-152)<=26&&distanceI(gun.body.foot()-112)<=18){
   tipK("{ Stack",5);return;
  }

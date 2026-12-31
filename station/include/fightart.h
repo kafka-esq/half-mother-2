@@ -1,76 +1,4 @@
-// Small repeat plates for the two industrial opponents. Two 64x32 designs
-// baked into long scanlines so the game can still scroll in one DMA per row.
-namespace signalPlate {
-constexpr int sample(int x,int y,bool blade){
- if(blade){
-  // Alternating teeth, lit at the cutting edge and dull at the root.
-  int edge=y<16?y:31-y;
-  int d=(x+64-2*edge)&63;
-  if(d<2&&edge>10)return 108;
-  if(d<4&&edge>6)return 106;
-  if(d<8)return 105;
-  if(d<16)return 104;
-  if(d<25&&edge<10)return 81;
-  if(d>=51&&d<54&&edge<6)return 104;
-  return 80;
- }
- // Linked lozenges in cold blue. A short glint runs across one bevel.
- int k=y<16?y:31-y;
- int v=x<32?x:63-x;
- int d=v-2*k;
- if(d==0||d==1)return k>=10?83:82;
- if(d>=-5&&d<=-1)return 81;
- if(d>1&&d<=8)return k<5?82:81;
- if(d>=16&&d<19&&k<=3)return 81;
- return 80;
-}
-struct Field {
- alignas(4) u8 cells[64][304]{};
- constexpr Field(){
-  for(int y=0;y<64;y++)for(int x=0;x<304;x++)
-   cells[y][x]=sample(x%64,y%32,y>=32);
- }
-};
-constexpr Field field{};
-}
-// Two independent, wrapping maps. Each byte holds one contribution to an indexed colour.
-FAST void interference(){
- screen=(volatile u16*)(0x6000000+page*0xa000);
- int t=frameNo;
- // The command strip and header will paint these rows themselves.
- if(mode==INTERLUDE)rect(0,0,240,21,80);
- if(mode==FIGHT)rect(0,123,240,37,80);
- else rect(0,102,240,58,80);
- if(patrol||blade){
-  auto dma=(volatile unsigned*)0x40000d4;
-  for(int y=21;y<102;y++){
-   int wave=(sineLut[(y*(blade?7:4)+t*2)&255]-127)>>(blade?3:4);
-   int v=blade?y+t/5:y-t/5;
-   int row=(v&31)+(blade?32:0);
-   int off=(wave+(blade?((v&32)?t:-t):t/2))&62;
-   const u8* strip=signalPlate::field.cells[row];
-   dma[0]=(unsigned)(strip+off);dma[1]=(unsigned)(screen+y*120);
-   dma[2]=0x80000000+120;
-   asm volatile("nop; nop; nop":::"memory");
-  }
-  return;
- }
- auto pal=(volatile u16*)0x5000000+128;
- for(int i=0;i<48;i++)pal[i]=lensPalette[48*((t/3)&31)+i];
- for(int y=21;y<102;y++){
-  int shift=(int(sineLut[(3*y+2*t)&255])-127)*(turn%3==2?18:8)/128;
-  int bend=(int(sineLut[(2*y-t)&255])-127)/13;
-  int x1=(8+shift+256)&254;
-  int x2=(t/2+256+bend)&254;
-  const unsigned* first=(const unsigned*)(optics+(x1&2)*32768+(((y+12+bend)&127)*512)+(x1&252));
-  const unsigned* second=(const unsigned*)(graticule+(x2&2)*32768+(((y-t/3)&127)*512)+(x2&252));
-  auto dest=(volatile unsigned*)(screen+y*120);
-  for(int i=0;i<60;i+=4){
-   dest[i]=first[i]+second[i];dest[i+1]=first[i+1]+second[i+1];
-   dest[i+2]=first[i+2]+second[i+2];dest[i+3]=first[i+3]+second[i+3];
-  }
- }
-}
+#include "phase16.h"
 // A miss or ordinary hit never swaps in a dead enemy. Keep a common
 // impact clock for the two actors, then send only a defeated foe away.
 int resultAge(){return mode==RESULT?(win?88:ran?38:50)-delay:0;}
@@ -108,10 +36,10 @@ constexpr Spark spark{};
 // Continue the orange forearm to the bottom of the scene even on high
 // swings. The original hand cel covers the joint at the cuff.
 struct Sleeve {
- alignas(4) u8 ink[40*28]{};
+ alignas(4) u8 ink[40*36]{};
  constexpr Sleeve(){
-  for(int y=0;y<28;y++)for(int i=0;i<22;i++){
-   int x=2+(y>>1)+i;
+  for(int y=0;y<36;y++)for(int i=0;i<22;i++){
+   int x=2+(y*4/9)+i;
    int edge=y-i/3;
    int c=i==0||i==21?112:i<=2?113:i>=18?97:
          edge==7?98:edge==8?112:edge==9?61:i<7?61:i<12?60:i<16?59:98;
@@ -136,14 +64,20 @@ void connect(int t){
  bool big=cascadeMoment();
  int side=hits&1?1:-1;
  int x=120+side*(hits%3==2?4:12),y=hits%3==2?39:50;
- if(t<17){
-  // The hooked tip crosses the contact on the first cel, then carries
-  // down through the target. The grip withdraws toward the right corner.
-  int pose=t<4?1:t<9?2:t<13?3:0;
-  int u=shooting?168+clampI(9-t,9)*2:t<4?x+2:t<9?x+6+(t-4)*4:158+(t-9)*4;
-  int v=shooting?48:t<4?y-18+t*2:t<9?y-16+(t-4)*2:48;
-  if(v<48)draw((u&~1)+24,v+39,sleeve.ink,40,49-v);
-  draw(u&~1,v,(shooting?kkShot:kkSwat)+1920*pose,48,40);
+ if(t<(shooting?16:23)){
+  // Follow through with the same hand. As the elbow drops, the cuff
+  // stays joined to the forearm down to the rail on every pose.
+  int pose=t<4?1:t<9?2:t<14?3:0;
+  int u=shooting?168+clampI(9-t,9)*2:x+2+(t<4?0:(t-3)*3);
+  int v=shooting?48+(t>10?(t-10)*3:0):y-18+t*2+(t>14?(t-14)*3:0);
+  u&=~1;
+  if(shotgunBlast){
+   int back=clampI(10-t,8);
+   draw(156+back*2,45+clampI(t-10,5)*3,buck16+3072*pose,64,48);
+  }else{
+   if(v<54)draw(u+24,v+39,sleeve.ink,40,54-v);
+   draw(u,v,(shooting?kkShot:kkSwat)+1920*pose,48,40);
+  }
   if(shooting&&t<4){
    for(int i=0;i<6;i++)rect(x+5+8*i,y+(i*3>>1),8,2,63);
    if(shotgunBlast)for(int j:{-1,1})for(int i=0;i<5;i++)
@@ -151,8 +85,9 @@ void connect(int t){
   }
   if(shooting&&t>=4&&t<14){
    int dt=t-4;
-   rect(203+dt*3,52-dt*(11-dt)/2,5,3,112);
-   rect(204+dt*3,53-dt*(11-dt)/2,3,1,62);
+   rect(203+dt*3,52-dt*(11-dt)/2,shotgunBlast?8:5,4,112);
+   rect(204+dt*3,53-dt*(11-dt)/2,shotgunBlast?6:3,2,62);
+   if(shotgunBlast)rect(206+dt*3,53-dt*(11-dt)/2,4,2,125);
   }
  }
  if(t<8)draw(x-18,y-16,spark.cells[t<3||big],36,34);
@@ -188,10 +123,17 @@ void impactFx(){
  if(mode!=RESULT||ran)return;
  int age=resultAge();
  if(hits>1)fight_type::pop(174+age/2,45,damage,age,1);
+ if(bankHeal)fight_type::pop(49,71,bankHeal,age,3);
  if(sipping&&healed)fight_type::pop(49,71,healed,age,3);
  if(!win){
   int t=age-impactAge();
-  if(stun&&t>=0){
+  if(reversed&&t>=0&&t<17){
+   for(int i=0;i<8;++i){
+    int size=(17-t)/5+1;
+    glint(120+(2*i-7)*(4+t/3),68-t*2-((i*3+t)%5),size,i&1?85:62);
+   }
+  }
+  if((stun||reversed)&&t>=0){
    fight_type::pop(55,69,stun,t,guarded?0:2);
    if(guarded&&t<12){
     for(int k=-1;k<=1;k++)glint(91+27*k,74-k*k*5-t/2,1+(12-t)/3,86);
@@ -233,7 +175,7 @@ void scanner(){
   else if(age<18&&hits){
    pose=age<7?0:2;
    dx=(18-age)/3*(age%6<3?1:-1);dy=-clampI(age/4,3);
-  }else if(stun>0&&!win){
+  }else if((stun>0||reversed)&&!win){
    pose=age<23?2:age<34?3:age<38?4:age<46?5:0;
    dy=age>=38&&age<46?3:0;
   }else if(interrupted||enemyMove==enemy_intent::Move::Caught)pose=5;
@@ -248,11 +190,12 @@ void scanner(){
 void batonEnemy(){
  int age=resultAge();
  using enemy_intent::Move;
- int key=(frameNo/7)%5==0?0:1;
+ int u=battleAge%140;
+ int key=u<24||u>122?0:1;
  if(mode==RHYTHM||ran)key=2;
  else if(!win){
   if(enemyMove==Move::Recharge||enemyMove==Move::Caught||interrupted)key=0;
-  else if(mode==RESULT&&stun){
+  else if(mode==RESULT&&(stun||reversed)){
    int t=age-impactAge();
    key=t<-9?1:t<0?2:t<(guarded?5:11)?3:0;
   }else if(enemyMove==Move::Sweep)key=1;
@@ -261,7 +204,7 @@ void batonEnemy(){
   int x=76+(mode==RESULT&&!ran&&hits&&age<12?(age%6<3?3:-3):0);
   if(mode==RESULT&&guarded&&age>=impactAge())x-=clampI(impactAge()+9-age,8);
   x+=contact_art::entrance()+contact_art::kick();
-  int advance=mode==RESULT&&!win&&!ran&&stun?clampI(7-distanceI(age-impactAge()),7):0;
+  int advance=mode==RESULT&&!win&&!ran&&(stun||reversed)?clampI(7-distanceI(age-impactAge()),7):0;
   int lift=mode==RHYTHM?clampI(6-hitAge,4):0;
   fighterShadow(x+44,79+advance/2,21+advance);
   draw(x&~1,18+advance/2-lift,patrolBattle+5632*key,88,64);

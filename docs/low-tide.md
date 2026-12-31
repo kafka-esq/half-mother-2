@@ -4,7 +4,7 @@ This build covers the first three beaches of Sandtraps. At the title press **Dow
 
 ## First crossing
 
-The small blue-grey islands are safe. Walk to the edge of the rock on the right. Press **B** to draw in a hatch cover. Gordon plants his feet so you can turn with the D-pad. Face the gap, tap **A**, and walk onto the wood. Pull again from there.
+The small blue-grey islands are safe. Walk to the edge of the rock on the right. Tap **B** to pull the marked hatch cover. To choose the other one, hold **B**, point with the D-pad and release **B**. You can cancel the choice with **L**. The [pickup guide](grab16.md) explains the brackets. Gordon plants his feet so you can turn with the D-pad. Face the gap, tap **A**, and walk onto the wood. Pull again from there.
 
 Hold **A** to move the landing mark farther out. Release at the desired distance. Let go of the direction before moving off a ledge if the sand begins to ripple. **B** or **L** returns the cover instead of throwing it. A red cross means the cover will stay in your hands. A gold mark means the bell will ring.
 

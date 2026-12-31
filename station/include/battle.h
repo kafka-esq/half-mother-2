@@ -9,6 +9,13 @@ volatile bool listening;
 // L is sampled like A. Even a tap between two slow frames counts. The
 // window opens when the chain ends and closes on the enemy's contact cel.
 volatile bool guardWindow,guardReady;
+// A late *edge* earns the reversal. A held guard is still the safe bet.
+// Timestamp in display refreshes so a busy animation cannot shorten the catch.
+volatile unsigned guardStamp,displayTick;
+volatile bool freshGuard;
+bool reversed,banked;
+int bankHeal,choiceAge;
+volatile bool bankEdge;
 int readHead;
 int foe,base,target,turn,hits,damage,stun,beatDue,hitAge,hitValue,hitTick,encounter,returnLight,ammo;
 bool patrol,blade,win,ran,shooting,early,hasPistol;
@@ -19,6 +26,7 @@ bool critical,focusReady,bracing,sipping,shotgunBlast;
 int healed,battleAge;
 bool cascadeMoment(){return (critical&&hits==1)||hits==sound_battle::limit;}
 void clearAction(){
+ reversed=banked=false;bankHeal=0;freshGuard=false;bankEdge=false;
  critical=bracing=sipping=shotgunBlast=shooting=early=false;
  healed=hits=damage=stun=hitAge=hitValue=0;
 }
@@ -46,15 +54,21 @@ void monitorBeat(){
  listenTick=now;
 }
 void sampleBeat(){
- static bool held;
- bool a=!(IO(0x130)&1);
+ static bool held,heldL,heldB;
+ displayTick=displayTick+1;bool l=!(IO(0x130)&512);
+ bool a=!(IO(0x130)&1),b=!(IO(0x130)&2);
  if(listening){
   int stamp=((mmGetPosition()*64+mmGetPositionRow())*3+mmGetPositionTick())%768;
   pulseTick=stamp;
-  if(guardWindow&&!(IO(0x130)&512))guardReady=true;
+  if(guardWindow&&l){
+   // A fresh, single commitment. Repeated early presses cannot fish for a parry.
+   if(!heldL&&!guardReady){freshGuard=true;guardStamp=displayTick;}
+   guardReady=true;
+  }
+  if(b&&!heldB)bankEdge=true;
   if(a&&!held){int w=writeHead;edgeTicks[w]=stamp;writeHead=(w+1)&7;}
  }
- held=a;
+ held=a;heldL=l;heldB=b;
 }
 #include "hunt.h"
 void hazardReturn();
@@ -62,7 +76,7 @@ void trialReturn();
 void kanalReturn();
 void fight(bool cop,bool saw=false,bool surpriseAttack=false){
  listening=false;guardWindow=false;guardReady=false;
- clearAction();battleAge=0;focusReady=false;
+ clearAction();battleAge=choiceAge=0;focusReady=false;
  hunterFight=false;patrol=cop;blade=saw;ran=win=shooting=false;
  using enemy_intent::Kind;
  enemyKind=saw?Kind::Manhack:cop?Kind::Officer:Kind::Scanner;
@@ -115,7 +129,7 @@ void resolve(){
   note="Combo! The attack is interrupted.";FX(ding);
  }else{
   stun=enemy_intent::power(enemyMove);
-  guardReady=bracing||keypad::l_held();guardWindow=true;
+  freshGuard=false;guardReady=bracing||keypad::l_held();guardWindow=true;
   note=arsenal()?enemy_intent::forecast(enemyMove):blade?"The blades close in!":patrol?"The baton crackles!":"The lens flares!";
  }
  if(sipping)note="The tea is still warm.";
@@ -125,9 +139,13 @@ void resolve(){
 void enemyContact(){
  guardWindow=false;
  guarded=guardReady;
- stun=enemy_intent::incoming(enemyMove,hits,guarded);
+ reversed=guarded&&!bracing&&freshGuard&&displayTick-guardStamp<=11;
+ stun=reversed?0:enemy_intent::incoming(enemyMove,hits,guarded);
  target-=stun;
- if(bracing){
+ if(reversed){
+  focusReady=true;
+  note="Reversal!";FX(barclang);FX(ding);
+ }else if(bracing){
   focusReady=true;
   note="The crowbar hums in your hands.";
   FX(barclang);FX(ding);
@@ -144,7 +162,7 @@ void strikeNow(){
  hitValue=hits==1?primaryDamage(shooting):sound_battle::strike(hits);
  if(critical&&hits==1)hitValue*=2;
  damage+=hitValue;
- if(cascadeMoment()){FX(crack);FX(hitfx);}
+ if(cascadeMoment()){FX(crack);}
  if(shooting){
   if(arsenal()&&raven::armedShot()){raven::spend();FX(buckshot);}
   else{--ammo;FX(sidearm);}
@@ -158,6 +176,8 @@ void strikeNow(){
 }
 void combat(){
  ++battleAge;
+ if(mode==FIGHT)++choiceAge;
+
  if(room==escape::Highway&&coast::flying){coast::airCombat();return;}
  if(hunterFight){gunCombat();return;}
  if(mode==INTERLUDE){
@@ -182,12 +202,14 @@ void combat(){
   if(hp<=0){mode=DOWN;listening=false;guardWindow=false;ping(720,7);return;}
  }
  if(mode==RESULT){
+  if(guardWindow&&delay==56-impactAge()&&!guardReady)
+   bn::sound_items::clickfx.play(bn::fixed(0.68),bn::fixed(1.55),0);
   if(guardWindow&&delay==51-impactAge())enemyContact();
   if(win&&delay==65){if(room==escape::Raven)FX(rattle);else if(patrol)FX(tin);else FX(shortout);}
   if(--delay<=0){
    if(win||ran){leaveFight();return;}
    enemyMove=enemy_intent::next(enemyKind,enemyMove,guarded||interrupted);
-   readHead=writeHead;mode=FIGHT;note=enemy_intent::forecast(enemyMove);
+   readHead=writeHead;mode=FIGHT;choiceAge=0;note=enemy_intent::forecast(enemyMove);
    if(arsenal()&&!raven::shells()&&raven::armedShot())raven::swap();
    if(arsenal()&&!ammo&&!raven::armedShot()&&raven::shells())raven::swap();
    if(selected>=2||(selected==1&&!gunAvailable()))selected=0;
@@ -197,6 +219,20 @@ void combat(){
  if(mode==RHYTHM){
   hitAge=sound_battle::wrap(pulseTick-hitTick)*5/4;
   if(shooting||hits==sound_battle::limit){if(hitAge>=(hits==sound_battle::limit?30:16))resolve();return;}
+  // Close the chain voluntarily. Two live hits can be converted into
+  // a little recovery. A kill may be sealed immediately without waiting.
+  bool close=bankEdge;
+  bankEdge=false;
+  if(close&&((hits>=2&&target<48)||damage>=foe)){
+   banked=true;
+   if(damage<foe){
+    bankHeal=hits*2<48-target?hits*2:48-target;
+    target+=bankHeal;
+    if(target>=hp){hp=target;reelPhase=0;}
+    FX(coil);
+   }
+   resolve();return;
+  }
   int t=pulseTick;bool pressed=readHead!=writeHead;
   if(pressed){t=edgeTicks[readHead];readHead=(readHead+1)&7;}
   using namespace sound_battle;
@@ -208,10 +244,12 @@ void combat(){
   return;
  }
  if(arsenal()&&keypad::r_pressed()&&selected==1&&ammo&&raven::shells()){raven::swap();FX(clickfx);}
+ int beforeChoice=selected;
  constexpr int commands=5;
  if(keypad::left_pressed()||keypad::up_pressed()){selected=(selected+commands-1)%commands;ping(1650);}
  if(keypad::right_pressed()||keypad::down_pressed()){selected=(selected+1)%commands;ping(1650);}
  if(keypad::b_pressed())selected=commands-1;
+ if(selected!=beforeChoice)choiceAge=0;
  if(readHead!=writeHead){
   int pressedAt=edgeTicks[readHead];readHead=writeHead;
   if((selected==1&&!gunAvailable())||(selected==3&&(!tea||target>=48))){FX(clickfx);return;}

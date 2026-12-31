@@ -80,6 +80,40 @@ void skyTrails(int t){
   }
  }
 }
+// A sliver of morning light. The last blink happens on the whistle.
+// Static layers have hard pixel edges. Scrolling is integer parallax.
+void firstLight(int t){
+ int glow=clampI((t-943)/6,16)-clampI((t-1123)/1,16);
+ if(!glow)return;
+ auto pal=(volatile u16*)0x5000000+160;
+ constexpr int ink[]={
+  0, 3+4*32+8*1024, 6+6*32+11*1024, 9+8*32+13*1024, 14+10*32+14*1024,
+  19+13*32+15*1024, 24+16*32+15*1024, 28+19*32+15*1024,
+  31+23*32+15*1024, 31+27*32+19*1024, 31+30*32+24*1024
+ };
+ for(int i=1;i<=10;i++)pal[i]=blendF(0,ink[i],glow);
+ int open=clampI((t-996)/3,24)-clampI(t-1103,24);
+ if(open>0){
+  // Three carriage windows. The city is still moving when we wake.
+  const u8* row=window16+(t-999)*196*48+(24-open)*196;
+  auto dma=(volatile unsigned*)0x40000d4;
+  for(int y=61-open;y<61+open;y++,row+=196){
+   dma[0]=(unsigned)row;dma[1]=(unsigned)(screen+y*120+11);
+   dma[2]=0x80000000+98;
+   asm volatile("nop; nop; nop":::"memory");
+  }
+ }
+ // Drifting soot, occasionally catching the light.
+ for(int i=0;i<33;i++){
+  int f=t-943,a=(f+i*31)%97;
+  if(a<6||a>89)continue;
+  int u=(i*71+245-f/2+(sineLut[(f+i*17)&255]>>5))%240;
+  int v=9+((i*41+f/(i%3+2))%103);
+  int n=a>34&&a<49?7:2+(i%4);
+  if(open&&v>61-open&&v<61+open)continue;
+  pixel(u,v,160+n);if(i%7==0)pixel(u+1,v,162);
+ }
+}
 void project(){
  int t=reel,b=sceneAt(t);
  bool lab=t>=344&&t<584,city=t>=664&&t<766;
@@ -114,6 +148,7 @@ void project(){
   }
   if(city)rect(0,120,240,40,0);
  }
+ if(t>943)firstLight(t);
  if(b==0){text(80,67,"H A L F - L I F E   2",86);text(174,146,"^ Skip",84);}
  const char* s=captions[b];
  int y=127;

@@ -2,6 +2,31 @@
 
 These mGBA recordings include game audio and use 4× integer scaling from 240 × 160. On a GitHub file page, use **Download raw file** if there is no player.
 
+## 0.16
+
+[Opening through the arrival broadcast](0.16/Half-Mother-2-0.16-Intro-4x.mp4?raw=1) · 0:59 · One continuous recording with sound.
+
+| Time | Scene |
+| --- | --- |
+| 0:00 | Eye close-up and the opening monologue |
+| 0:12 | Chamber overlay |
+| 0:20 | Negative image, then the city projection |
+| 0:34 | Ash and the first view through the carriage windows |
+| 0:39 | The train |
+| 0:49 | The public address in the arrivals hall |
+
+[Combat, throwing and gravity gun](0.16/Half-Mother-2-0.16-Gameplay-4x.mp4?raw=1) · 1:01 · Five takes with normal controller input.
+
+| Time | Scene |
+| --- | --- |
+| 0:00 | Baton reversal, a charged reply and an early finish |
+| 0:11 | Brace followed by a complete 16-hit chain |
+| 0:27 | Changing throw strength at the checkpoint |
+| 0:43 | Choosing a board and crossing the gap |
+| 0:52 | A shotgun round at the wreck and a new foothold |
+
+Run `bash encode16 /tmp/recordings` from the project directory with the mGBA core set to reproduce both captures. The capture script reads each input sequence from the project tests or its own controller script. It uses the same 240 × 160 frame and stereo output that the core supplies during play.
+
 ## 0.15
 
 [Low Tide and the station update](0.15/Half-Mother-2-0.15-4x.mp4?raw=1) · 1:37 · Four clips recorded with controller input.

@@ -169,7 +169,7 @@ bool atBoards(){return room==Tracks&&!splintered&&pip.y==4&&(pip.x==11||pip.x==1
 #include "ambient.h"
 #include "kanal.h"
 static_assert(sizeof(labels)/sizeof(*labels)==Count);
-void begin(int a,int b){pageAge=0;idx=a;last=b;mode=TALK;if(a==56)FX(pounding);else if(a==11||a==60||a==18||a==23)FX(radio);else FX(usefx);}
+void begin(int a,int b){pageAge=0;idx=a;last=b;mode=TALK;if(a==6&&room==1)return;if(a==56)FX(pounding);else if(a==11||a==60||a==18||a==23)FX(radio);else FX(usefx);}
 int arrivalKey=-1;
 int heldDir();
 void enter(int n){
@@ -208,7 +208,7 @@ void enter(int n){
  startRed();if(inKanal())startKanal(from);resetHints(n);resetAmbient(n);
 }
 void advance(){
- if(idx<last){pageAge=0;++idx;if(idx==62){escort=1;FX(radio);}else if(idx==14){privacy=31;FX(unmask);}else ping(1740,1);return;}
+ if(idx<last){pageAge=0;++idx;if(idx==62){escort=1;FX(radio);}else if(idx==14){privacy=31;FX(unmask);}else if(room!=1||idx<6||idx>8)ping(1740,1);return;}
  mode=FIELD;contact=-1;
  if(idx>=272){if(room==Raven)raven::advance();else if(room==Highway)coast::advance();else if(room==LowTide)tide::advance();return;}
  if(room==Lab)return;
@@ -751,6 +751,7 @@ void render(){
    // immediately. Mouth shapes fall still once the line has been said.
    int ink=idx>=272?clampI(2+pageAge*2,pageSize):
      pageAge<6?((pageAge+1)*pageSize+5)/6:pageSize;
+   if(room==1&&idx>=6&&idx<=8)ink=clampI(2+2*pageAge,pageSize);
    text(left,top+20,speech,8,1,ink);
    if(ink==pageSize){
     if(idx==3||idx==83)text(218,top+height-13,"@",62);
@@ -769,20 +770,22 @@ void render(){
  if(mode==DOWN){backdrop(pulse0);panel(22,50,196,60);text(32,64,"YOUR SHIFT ISN'T OVER.",13);text(32,87,"@ Retry checkpoint");return;}
  battleScreen();
 }
+#include "pa16.h"
 int main(){
  core::init();mmSetVBlankHandler(sampleBeat); sram::read(save);hasSave=save.magic==0x115701&&save.room>=0&&(save.room<Arena||save.room==LowTide)&&save.hp>0&&save.hp<=48;
 
  for(int i=0;i<int(sizeof(colors)/2);i++)((volatile u16*)0x5000000)[i]=colors[i];
  for(int n=0x20;n<=0x2e;n+=2)IO(n)=(n==0x20||n==0x26)?256:0;
  while(true){
-  tick();if(!chart)stationTime();
+  tick();if(!chart)stationTime();pa16::update();
   if(room>=Yard)districtTime();
   if(room==Arena)trialTime();
   if(mode!=FIELD)dash.reset();
   else if(room==Lab)tractorTime();
   render();
   // Exactly two display refreshes per field update, even when the room is empty.
-  core::set_skip_frames(mode==FIELD||mode==TALK||mode==MENU||mode==INTRO?1:0);
+  bool combatCard=(mode==FIGHT||mode==RHYTHM||mode==RESULT)&&!hunterFight&&!(room==Highway&&coast::flying);
+  core::set_skip_frames(mode==FIELD||mode==TALK||mode==MENU||mode==INTRO||combatCard?1:0);
   core::update();IO(0)=0x404+16*page;
   // Single eased camera exposure, no repeated full-screen strobes.
   int surge=returnLight?returnLight:mode==INTERLUDE&&encounter>=68?clampI((encounter-67)*3,16):climbing?clampI(climbing-36,16):redRoom()&&mode==FIELD?redGlow():0;

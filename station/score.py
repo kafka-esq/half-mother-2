@@ -321,3 +321,61 @@ for label,length in [('ignite',28),('searush',89),('trucker',72),('guidance',27)
   y+=np.tanh(2*s(tau*(58*x+.7*s(21*x)))+noise(x,1600))*np.exp(-11*x)
   y+=.23*s(2117*x)*np.exp(-6*x)
  save(label,dict(ignite=.30,searush=.24,trucker=.48,guidance=.54,piston=.51)[label])
+
+# 0.16. Public-address foley. Each mouth sound has a moving vowel,
+# a different consonant attack and a short wall reflection. The little
+# speaker loses the fundamental before the harmonics. Nothing is looped.
+def pa_bank():
+ # Keep all earlier banks byte-stable, including the noise sequence.
+ generator=np.random.default_rng(1607)
+ def air(x,lo,hi):
+  return sosfilt(butter(2,[lo,hi],btype='bandpass',fs=R,output='sos'),generator.normal(size=len(x)))
+ def emit(label,waveform,gain):
+  # The speaker cone compresses the low mids. Decaying reflections
+  # are part of each waveform, so the room costs no extra mixer voices.
+  cone=sosfilt(butter(2,[180,3230],btype='bandpass',fs=R,output='sos'),waveform)
+  direct=np.tanh(1.32*cone/max(.0001,abs(cone).max()))
+  for seconds,level in [(.018,.16),(.037,-.103)]:
+   k=round(seconds*R)
+   direct[k:]+=cone[:-k]*level/max(.0001,abs(cone).max())
+  mix(0,direct)
+  save('zpa'+label,gain,.023)
+ # Soft relay and breath of a microphone opening.
+ start(7)
+ x=tm(n/R)
+ hiss=.07*air(x,540,2540)*np.exp(-x*26)
+ tap=(.5*air(x,400,2730)+.3*s(tau*498*x))*np.exp(-x*159)
+ emit('key',hiss+tap+np.roll(tap,round(R*.013))*.47,.19)
+ # label, glottal rate, mouth position at onset and release,
+ # number of refreshes, length of initial breath, pressure and lift.
+ for name,pitch,onset,release,frames,consonant,pressure,lift in [
+  ('wu',191,(305,880,2070),(480,1540,2490),8,.014,.12, .048),
+  ('um',183,(555,1260,2430),(280,895,2100),8,.009,.08,-.098),
+  ('eh',204,(390,1670,2360),(585,1860,2590),7,.011,.21, .021),
+  ('ah',188,(465,1160,2450),(750,1240,2400),7,.013,.43,-.032),
+  ('sho',201,(455,1820,2480),(420,910,2250),8,.025,.68,-.055),
+  ('ih',208,(320,1390,2300),(312,2140,2620),6,.009,.19, .077),
+  ('or',182,(645,1090,2110),(460,1170,1680),8,.013,.31,-.086),
+  ('en',173,(496,1760,2440),(288,1410,2290),9,.010,.13,-.109)
+ ]:
+  start(frames)
+  x=tm(n/R)
+  breath=air(x,1350,3360)
+  d=x[-1]-.025-consonant
+  ramp=np.clip((x-consonant)/d,0,1)
+  morph=ramp*ramp*(3-2*ramp)
+  rate=pitch*(1.0+lift*ramp+.054*s(ramp*np.pi)-.046*np.exp(-ramp*18))
+  phase=tau*np.cumsum(rate)/R
+  vowel=np.zeros_like(x)
+  for harmonic in range(1,19):
+   f=harmonic*rate
+   shape=.032/harmonic
+   for a,b,width,g in zip(onset,release,[105,152,215],[.89,.43,.18]):
+    centre=a+(b-a)*morph
+    shape=shape+g*np.exp(-.5*((f-centre)/width)**2)
+   vowel+=shape*s(phase*harmonic+.03*harmonic*harmonic)/(1+.07*harmonic)
+  amp=np.minimum(1,ramp*7)*np.minimum(1,(1-ramp)*3.2)*(.93+.07*s(21*x))
+  syllable=amp*(vowel+.026*breath)
+  syllable+=.43*pressure*breath*np.exp(-((x-consonant*.68)/(.007+consonant*.32))**2)
+  emit(name,syllable,.49)
+pa_bank()

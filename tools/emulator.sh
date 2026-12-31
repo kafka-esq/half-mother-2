@@ -28,3 +28,7 @@ python3 test_cascade15.py
 python3 test_tide15.py
 python3 test_tide15.py detour
 python3 test_cadence15.py
+python3 test_grab16.py
+python3 test_pa16.py
+python3 test_reversal16.py
+python3 test_cadence16.py

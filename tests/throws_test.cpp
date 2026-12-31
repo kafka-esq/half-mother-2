@@ -85,4 +85,32 @@ void physics(){
  }
  std::cout<<"PASS four-way traces, tap and cap, mass limits and "<<count<<" first contacts\n";
 }
-int main(){range();grids();physics();}
+void cursorSweep(){
+ for(int face=0;face<4;face++){
+  Aim aim; Cursor reticle;
+  Tile origin{120,90},old=field::step(origin,face,16);
+  for(int t=1;t<=31;++t){
+   aim.hold();
+   Tile sweep=track(origin,face,aim.reach(16,80),80);
+   Tile pin=field::step(origin,face,16*aim.reach(1,5));
+   auto shown=reticle.advance(sweep,face,t);
+   assert(shown==sweep);
+   assert(field::absI(pin.x-shown.x)+field::absI(pin.y-shown.y)<=8);
+   int delta=field::absI(shown.x-old.x)+field::absI(shown.y-old.y);
+   if(t>4&&t<=24)assert(delta>=3&&delta<=4);
+   else assert(!delta);
+   old=shown;
+  }
+  Tile dest=field::step(origin,face^1,80);
+  int remaining=160;
+  for(int t=32;t<=36;++t){
+   auto shown=reticle.advance(dest,face^1,t);
+   int gap=field::absI(dest.x-shown.x)+field::absI(dest.y-shown.y);
+   assert(gap<remaining);remaining=gap;
+  }
+  assert(!remaining);
+  assert(reticle.advance(origin,face,45)==origin);
+ }
+ std::cout<<"PASS reticle precision, 3-4 px steps, settled cap, four-way turns, interrupted aim\n";
+}
+int main(){range();grids();physics();cursorSweep();}

@@ -8,6 +8,10 @@ static_assert(sizeof(lines)/sizeof(*lines)==line0+14);
 enum Load { Free, Pulling, Holding, Throwing, Returning };
 int site,age,load,slot,travel,phase,flight,warning,blips,hitBell,flash,paused,errors,toast;
 int fresh,needed,lit;
+// Keep the selected board on the ground until B comes up. This is a
+// separate state from load so collision, shadow and footing never detach.
+int lockAge,choice,lookBefore;
+Pt floatAt;
 Pt boards[2],bells[2],exitTile,supply,goal,scare,origin,arm,alarm;
 bool looted,quiet;
 precision::Aim aim;
@@ -28,7 +32,7 @@ bool footing(Pt p){return in(p)&&(!sand(p)||where(p)>=0||(quiet&&alarm==p));}
 void tell(int a,int b=-1){kBegin(line0+a,line0+(b<0?a:b));}
 void arrive(){
  site=clampI(found&3,2);
- load=Free;fresh=0;age=phase=warning=lit=needed=blips=flash=toast=travel=errors=0;
+ load=Free;lockAge=0;fresh=0;age=phase=warning=lit=needed=blips=flash=toast=travel=errors=0;
  motionFrame=quiet=looted=false;
  glance=0;aim.clear();coast::flying=false;
  int n=0;
@@ -58,27 +62,49 @@ void returnFromFight(){
 }
 const char* help(){
  if(load==Holding)return "Turn with the D-pad. Hold @ to aim.\nRelease on sand. Gold means a bell.\n~ Put it back. You can always recall\nthe board behind you.";
- if(site==2&&!clear())return "Hit both red bells in either order.\n~ Pull a board    @ Lay or hold to aim\nStand on one. Call the other forward.\nThe tide gate is on the right.";
- if(site&&!clear())return "Strike the red bell with a board.\n~ Pull     Hold @ for longer throws\nWalk on the boards and the grey rock.\nLet go if you hear sand move.";
- return "Cross to the green sign on the right.\n~ Pull a board    @ Lay it in front\nCall it again once you've crossed.\nLet go if the sand starts to move.";
+ if(site==2&&!clear())return "Hit both red bells in either order.\nHold ~ to choose. @ Lay or aim.\nStand on one. Call the other forward.\nThe tide gate is on the right.";
+ if(site&&!clear())return "Strike the red bell with a board.\nHold ~ to choose. Hold @ to throw.\nWalk on the boards and the grey rock.\nLet go if you hear sand move.";
+ return "Cross to the green sign on the right.\nHold ~ and steer. { cancels.\nTap @ to lay. Hold @ for distance.\nLet go if the sand starts to move.";
 }
 Pt grip(){
  Pt f=player.foot(),d=field::direction[face];
- return {f.x+d.x*22+(face==1?8:0),f.y+d.y*13};
+ return {workshop::bound(f.x+d.x*22+(face==1?8:0),8,232),f.y+d.y*13};
 }
 int floatH(){return 10+(age%36<18)+(age%36>6&&age%36<13);}
-void pull(){
- // Prefer the far hatch. A placed bridge in front stays under the next
- // step, and the current footing is never a legal target for a pull.
- int best=-1;
- for(int i=0;i<2;i++){
-  Pt p=boards[i];if(p==pip)continue;
-  int score=distanceI(p.x-pip.x)+distanceI(p.y-pip.y);
-  if(score>best){slot=i;best=score;}
- }
- if(best<0)return;
- aim.clear();origin=precision::foot(boards[slot]);arm=grip();
- load=Pulling;phase=0;flight=7+clampI(best,6);FX(siphon);
+int quickBoard(){
+ // Preserve the next step by preferring the distant board. Selection
+ // can override this rule, but never the exclusion of the current floor.
+ if(boards[0]==pip)return 1;
+ if(boards[1]==pip)return 0;
+ auto range=[](Pt b){return distanceI(b.x-pip.x)+distanceI(b.y-pip.y);};
+ return int(range(boards[1])>range(boards[0]));
+}
+void selectBoard(int dir){
+ if(dir<0||boards[0]==pip||boards[1]==pip)return;
+ // Absolute screen directions work even when both boards are behind us.
+ Pt along=field::direction[dir];
+ int separation=(boards[1].x-boards[0].x)*along.x+(boards[1].y-boards[0].y)*along.y;
+ if(!separation)return;
+ int next=separation>0;
+ if(next!=choice){choice=next;lockAge=1;FX(cursorfx);}
+}
+void cancelLock(){
+ if(lockAge){lockAge=0;face=lookBefore;paused=heldDir();}
+}
+void pull(int selected){
+ if(boards[selected]==pip)return;
+ slot=selected;lockAge=0;
+ Pt p=boards[slot];
+ int range=distanceI(p.x-pip.x)+distanceI(p.y-pip.y);
+ aim.clear();origin=precision::foot(p);arm=floatAt=grip();
+ load=Pulling;phase=0;flight=7+clampI(range,12);FX(siphon);
+}
+void moveGrip(){
+ Pt want=grip();
+ // Chase the muzzle over several ticks instead of flashing from one
+ // side of Gordon to the other. Toss always starts at the visible grip.
+ approach(floatAt.x,want.x,8);
+ approach(floatAt.y,want.y,6);
 }
 bool valid(Pt p){
  return in(p)&&sand(p)&&where(p)<0&&!(quiet&&alarm==p);
@@ -93,7 +119,7 @@ Pt targetTile(){
 void toss(bool cancel){
  Pt end=cancel?boards[slot]:targetTile();
  if(!cancel&&!valid(end)){FX(tickfx);aim.clear();toast=19;return;}
- Pt from=grip(),to=precision::foot(end);
+ Pt from=floatAt,to=precision::foot(end);
  hatch.place(from.x,from.y,floatH());
  int dist=distanceI(end.x-pip.x)+distanceI(end.y-pip.y);
  flight=6+clampI(dist*2,9);
@@ -135,7 +161,7 @@ void stir(Pt next){
  }else coast::fightBug();
 }
 bool tick(){
- if(keypad::start_pressed()){aim.clear();mode=MENU;FX(acceptfx);return true;}
+ if(keypad::start_pressed()){cancelLock();aim.clear();mode=MENU;FX(acceptfx);return true;}
  if(keypad::select_pressed())glance=glance?0:65;else if(glance)--glance;
  ++age;motionFrame=false;
  if(age%249==143)FX(searush);
@@ -144,6 +170,17 @@ bool tick(){
  if(blips&&!--blips)FX(gate);
  int d=heldDir();
  if(d!=paused)paused=-1;
+ if(lockAge){
+  glance=0;
+  if(keypad::l_pressed()||keypad::a_pressed()){cancelLock();FX(clickfx);return true;}
+  if(!keypad::b_held()){
+   paused=d;pull(choice);return true;
+  }
+  if(lockAge<30)++lockAge;
+  selectBoard(d);
+  if(lockAge>=4)face=field::look(pip,boards[choice]);
+  return true;
+ }
  if(load==Pulling){
   if(++phase==flight){phase=0;load=Holding;FX(coil);}
   return true;
@@ -156,17 +193,21 @@ bool tick(){
   if(keypad::l_pressed()||keypad::b_pressed()){toss(true);return true;}
   // Consume the previously drawn target on release, even on a turn.
   if(aim.active()&&!keypad::a_held()){toss(false);paused=d;return true;}
-  if(d>=0)face=d;
+  if(d>=0&&(d!=paused||keypad::a_held()))face=d;
+  moveGrip();
   if(keypad::a_held())aim.hold();
   return true;
  }
  if(!player.active()){
-  if(keypad::b_pressed()){warning=0;pull();return true;}
+  if(keypad::b_pressed()){
+   warning=glance=0;lockAge=1;lookBefore=face;choice=quickBoard();
+   selectBoard(d);return true;
+  }
   if(keypad::a_pressed()){
    warning=0;
    if(pip==exitTile&&!clear())tell(lit||needed==1?6:7);
    else if(site==2&&fresh==0){fresh=1;tell(4);}
-   else pull();
+   else pull(quickBoard());
    return true;
   }
   if(d<0||d==paused){warning=0;return true;}
@@ -181,11 +222,13 @@ bool tick(){
  return true;
 }
 void cargo(){
- Pt p=grip();int h=floatH(),cel=0;
+ Pt p=floatAt;int h=floatH(),cel=0;
  if(load==Pulling){
-  int k=kinetics::eased(8*phase/flight);
-  p={origin.x+((arm.x-origin.x)*k)/16,origin.y+((arm.y-origin.y)*k)/16};
-  h=h*k/16+(k*(16-k))/9;cel=phase/3%4;
+  // 8-bit smoothstep retains every intermediate tick, even on a long pull.
+  int q=phase*256/flight;
+  int k=(q*q*(768-2*q)+32768)>>16;
+  p={(origin.x*(256-k)+arm.x*k+128)>>8,(origin.y*(256-k)+arm.y*k+128)>>8};
+  h=((h*k+128)>>8)+(k*(256-k))/2048;cel=phase/3%4;
  }else if(load!=Holding){
   p={hatch.left(),hatch.foot()};h=hatch.elevation();
   cel=(phase*4/flight)&3;
@@ -252,20 +295,21 @@ void world(){
  Pt f=player.foot();int pose=motionFrame?1+((travel/8)&3):0;
  int key=load==Throwing?(phase<4?2:3):int(load==Pulling||load==Holding);
  put(f.x-10,f.y,20,28,(!pose&&age%159<4)?hevBlink+560*face:hevSteps+560*(9*face+pose));
- if(load!=Free)put(f.x-22+(face==1?8:0),f.y+(face==1?3:0),44,30,kkHands11+1320*(4*face+key),face==1?-4:1);
+ if(load!=Free||lockAge)put(f.x-22+(face==1?8:0),f.y+(face==1?3:0),44,30,kkHands11+1320*(4*face+key),face==1?-4:1);
  if(load!=Free) cargo();
  finishWorld();
  if(mode!=FIELD||glance)return;
+ if(load==Free&&!player.active()&&!warning){
+  Pt at=precision::foot(boards[lockAge?choice:quickBoard()]);
+  workshop::pickupMark(at.x,at.y-7,8,lockAge);
+ }
  if(load==Holding){
   Pt t=targetTile(),p=precision::foot(t);p.y-=4;
-  if(valid(t))landingMark(p,aim,bell(t)>=0);
-  else for(int i=-3;i<=3;i++){
-   for(int s:{-1,1}){pixel(p.x+i,p.y+s*i+1,40);pixel(p.x+i,p.y+s*i,125);}
-  }
+  landingTile(p,aim,pip,face,4,bell(t)>=0,!valid(t));
  }
  if(quiet&&toast&&load==Free){panel(36,4,168,21,92);text(47,11,"The shell holds your weight.",94);}
- if(load==Free&&age>230&&age%430<71&&!site&&pip.x<=3){
-  panel(41,5,158,21,93);text(51,12,"~ Pull    @ Lay a board",94);
+ if(load==Free&&!lockAge&&age>230&&age%430<71&&!site&&pip.x<=3){
+  panel(28,5,184,21,93);text(37,12,"Hold ~ to choose. @ to lay.",94);
  }
 }
 void ending(){

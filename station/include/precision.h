@@ -18,6 +18,37 @@ struct Aim {
  }
 };
 
+// The pin marks the destination. Its surround follows charge at pixel
+// resolution, independent of tile quantization. Stops cap it at the actual
+// wall or target. Neither the pin nor the flight is derived from a filter.
+inline Tile track(Tile origin,int heading,int pixels,int limit){
+ return field::step(origin,heading,pixels>limit?limit:pixels);
+}
+struct Cursor {
+ Tile pen{},old{},previous{};
+ unsigned last=0;
+ int turn=0,heading=-1;
+ Tile advance(Tile destination,int direction,unsigned frame){
+  if(heading==-1||frame-last>1){
+   pen=destination;turn=0;
+  }else if(heading!=direction){
+   old=pen;turn=4;
+  }else if(!turn&&(field::absI(destination.x-previous.x)>15||
+                  field::absI(destination.y-previous.y)>15)){
+   old=pen;turn=3;
+  }
+  heading=direction;last=frame;previous=destination;
+  if(turn){
+   // Ease through a direction change. Never spend a frame pointing
+   // at a false lock. The precise pin is drawn separately.
+   constexpr int ease[]={16,15,11,6,2};
+   int k=ease[turn--];
+   pen={ (old.x*(16-k)+destination.x*k+8)>>4,
+         (old.y*(16-k)+destination.y*k+8)>>4 };
+  }else pen=destination;
+  return pen;
+ }
+};
 enum Contact { Blocked, Ground, Bin, Officer };
 struct Target {Tile at; Contact hit;};
 template<class Check>

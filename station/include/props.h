@@ -2,24 +2,54 @@
 #include "kinetics.h"
 #include "precision.h"
 precision::Aim fieldAim;
-// A small broken ellipse in the floor plane. Draw after the sprites so
-// the bin and the officer cannot hide the entire point of contact.
-void landingMark(Pt point,const precision::Aim& aim,bool special=false){
+// The centre pin answers "where if I release now?" in world space.
+// The outside ticks slide along the unrounded path between grid points.
+precision::Cursor reticle;
+void aimInk(Pt point,Pt sweep,const precision::Aim& aim,bool special,bool blocked){
+ Pt pen=reticle.advance(sweep,face,frameNo);
  int x=point.x-camX,y=point.y-camY-2;
- int ink=special?62:aim.full()?119:86;
- // When turning near a camera edge, point toward the offscreen contact.
+ int u=pen.x-camX,v=pen.y-camY-2;
+ int ink=blocked?125:special?62:aim.full()?119:86;
  if(x<3||x>236){
   int edge=x<3?2:237,d=x<3?1:-1;
   for(int i=-2;i<=2;i++)pixel(edge+d*distanceI(i),y+i,ink);
   return;
  }
- for(int sign:{-1,1}){
-  int u=x+sign*5,v=y+sign*3;
-  rect(u-1,y,3,3,40);rect(u-1,y-1,3,3,ink);
-  rect(x-2,v+1,5,1,40);rect(x-2,v,5,1,ink);
-  pixel(x+sign*4,y-2,ink);pixel(x+sign*4,y+2,ink);
+ // Keep a moving rim dimmed until it reaches a changed heading.
+ bool turning=distanceI(u-x)+distanceI(v-y)>8;
+ int rim=turning?85:ink,rx=aim.full()?5:6;
+ for(int side:{-1,1}){
+  int a=u+side*rx,b=v+side*3;
+  rect(a,v-1,1,4,40);
+  rect(a,v-1,1,3,rim);
+  rect(u-2,b+1,5,1,40);rect(u-2,b,5,1,rim);
+  for(int d:{-1,1}){
+   pixel(a-side,v+2*d+1,40);
+   pixel(a-side,v+2*d,rim);
+  }
  }
- pixel(x,y+1,40);pixel(x,y,aim.full()?62:119);
+ if(blocked){
+  for(int j=-2;j<=2;j++)for(int d:{-1,1})pixel(x+j,y+j*d+1,40);
+  for(int j=-2;j<=2;j++)for(int d:{-1,1})pixel(x+j,y+j*d,125);
+ }else{
+  // A single contact spark avoids a second, blocky moving marker.
+  pixel(x,y+1,40);pixel(x,y,special||aim.full()?62:119);
+  if(special){
+   pixel(x-1,y,62);pixel(x+1,y,62);
+  }
+ }
+}
+void landingMark(Pt point,const precision::Aim& aim,bool special=false,bool blocked=false){
+ aimInk(point,point,aim,special,blocked);
+}
+void landingTile(Pt point,const precision::Aim& aim,Pt origin,int heading,int high,bool special,bool blocked){
+ // A hatch marker sits four pixels up from the sole. Keep its
+ // sweep on the beach even when a full throw would hit the boundary.
+ int wall=heading==2?14-origin.x:heading==3?origin.x:heading==1?origin.y-4:8-origin.y;
+ Pt anchor=precision::foot(origin);anchor.y-=4;
+ int limit=(wall>0?wall:1)*16;
+ auto sweep=precision::track(anchor,heading,aim.reach(16,high*16),limit);
+ aimInk(point,sweep,aim,special,blocked);
 }
 // Only loose, resting objects claim a ground tile. During a throw, the
 // intended landing is reserved by the action until the last small bounce.
@@ -47,8 +77,8 @@ void initProps(){
 bool tinReserved(Pt p){
  return (room==Lab&&p.y==7&&p.x>=6&&p.x<=12)||p==binTile;
 }
-precision::Target canTarget(){
- return precision::trace(pip,face,fieldAim.reach(1,5),[](Pt p){
+precision::Target canTarget(int range=0){
+ return precision::trace(pip,face,range?range:fieldAim.reach(1,5),[](Pt p){
   if(p==binTile)return precision::Bin;
   if(room==3&&p==Pt{11,guardY})return precision::Officer;
   return obstacle(p)||tinReserved(p)?precision::Blocked:precision::Ground;
@@ -56,12 +86,13 @@ precision::Target canTarget(){
 }
 void tossCan(TossKind kind,Pt dest){
  const auto foot=player.foot();
- constexpr int handX[]={0,6,6,-6},handY[]={8,12,10,10};
+ constexpr int handX[]={0,6,7,-7},handY[]={7,11,9,9};
  // The full side throw has a release pin 18 pixels from the
  // planted sole. Retain the short hand-off for adjacent targets.
  windback=room==3&&face==2&&dest.x-pip.x>=2&&kind!=Lower?6:0;
- if(windback)tin.place(foot.x+18,foot.y,7);
- else tin.place(foot.x+handX[face],foot.y,handY[face]-7);
+ if(windback)tin.place(foot.x+18,foot.y,10);
+ else if(room==3&&face==2)tin.place(foot.x+11,foot.y,4);
+ else tin.place(foot.x+handX[face],foot.y,handY[face]-6);
  tinAction=kind;tinTime=0;carrying=0;canTile=dest;
  int steps=distanceI(dest.x-pip.x)+distanceI(dest.y-pip.y);
  int time=kind==Lower?4:kind==FreeThrow?6+steps:10;
@@ -139,7 +170,7 @@ void renderTin(int,int){
  if(windback)return;
  if(tinAction!=Still&&tinAction!=ReachTin){
   int x=tin.left(),y=tin.foot(),z=tin.elevation();
-  int spin=tinAction==Lower?0:(tinTime/2+(tinAction==Ricochet?2:0))%6;
+  int spin=tinAction==Lower||tin.impacts?0:(tinTime/2+(tinAction==Ricochet?2:0))%6;
   put(x-6,y,12,4,smallContact,-256);
   put(x-8,y-z,16,16,tinSpin+256*spin,z+60);
  }

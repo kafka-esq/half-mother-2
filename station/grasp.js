@@ -5,81 +5,59 @@
  const m={...hair,c:85,b:83,h:97,W:119,G:117,S:115,D:114,
           Q:106,R:58,O:59,P:109,F:119,Y:62}
  const draw=(x,y,art,flip=false)=>stamp(x,y,art,m,flip)
- // Top ring, pull tab, slanted cream stripe, recessed aluminium base.
- // The label follows the cylinder. The specular strip stays toward the
- // light, so the far half of the turn has its own six-o'clock highlights.
- const upright=`
- .######.
- #WGDSGG#
- #SGGGSS#
- #OPRRRQ#
- #OPRRRQ#
- #ORRFFQ#
- #RFFFRQ#
- #FFRRRQ#
- #ORRRQQ#
- #RRRQQQ#
- #SGGGSS#
- .######.`
+ // Every upright rendering uses the same enamel sprite. The compact grip
+ // covers only the near face. Free spins use six separately inked angles
+ // around (8,10), leaving one row for the contact shadow.
+ const can=require('./art15/station')[0].frames[4].px.slice(12,22).map(row=>row.slice(9,15))
+ function upright(x,y){can.forEach((row,j)=>row.forEach((v,i)=>{if(v)p(x+i,y+j,v)}))}
+ const metal={'#':40,w:119,q:65,y:116,B:117,S:68,p:70,u:71,v:115,P:110,L:109,H:108,R:107,M:106}
  const spins=[]
- for(let [x,y,art] of [[4,2,upright],[1,2,`
- ........###...
- ......##PGW#..
- ....##OPRSGG#.
- ..##PORFRRSD#.
- .#WOPRRFRQSD#.
- #GWORRRFFRQGS#
- #SGQRRRRFRQG#.
- .#GGRRRRFF##..
- .#SSQQRR##....
- ..#SGQ##......
- ...###........`],[1,2,`
- ...###........
- ..#WWG##......
- .#GGROOP##....
- .#SGROOFOR##..
- #DSRRRFFRRRG#.
- #SGQRRFRRRSGW#
- .#QQRFFRRSGGS#
- ..##RFRRQGGD#.
- ....##QQQSSD#.
- ......##QS##..
- ........##....`],[4,2,`
- .######.
- #WGGGSS#
- #PRRRRQ#
- #ORRRRQ#
- #ORRRFF#
- #ORFFFR#
- #RFFRRQ#
- #RRRRQQ#
- #RRRQQQ#
- #SGGGSS#
- #SGGDSG#
- .######.`],[1,2,`
- ........###...
- ......##RWG#..
- ....##OFRSGG#.
- ..##PORFFRSG#.
- .#WORRRFRRQS#.
- #GGRRRRFFRQSG#
- #DSQRRRRFRQG#.
- .#SGQRRRRQ##..
- .#SDQQRR##....
- ..#GSQ##......
- ...###........`],[1,2,`
- ...###........
- ..#GGW##......
- .#DGROOP##....
- .#DSROFFRR##..
- #SSRORFRRRRG#.
- #GGQRFFRRRSGG#
- .#GQQFRRRRSGS#
- ..##QFRRQQGG#.
- ....##QQQSSG#.
- ......##QS##..
- ........##....`]]){
-  start(16,16,0);draw(x,y,art);spins.push(a)
+ start(16,16,0);upright(5,5);spins.push(a)
+ for(const art of [`
+ ......###.
+ ....##Byy#
+ ..##PHRyy#
+ .#wpLRMvv#
+ #BppHHMM#.
+ #yuLLM##..
+ #vHR##....
+ .###......`,`
+ .###......
+ #Byy##....
+ #wqvPL##..
+ #yPHuHMR#.
+ .#LpuLRMB#
+ ..##HHRvy#
+ ....##MvB#
+ ......###.`,`
+ ...####...
+ ..#yBBv#..
+ ..#PpMM#..
+ ..#LRHM#..
+ ..#wPHR#..
+ ..#puyM#..
+ ..#LHHM#..
+ ..#HSqS#..
+ ..#Byvy#..
+ ...####...`,`
+ ......###.
+ ....##yyv#
+ ..##PpRvB#
+ .#ByHupMM#
+ #yPLHLRR#.
+ #wPHMM##..
+ #yMR##....
+ .###......`,`
+ .###......
+ #yBB##....
+ #ByRLH##..
+ #vPLLHMp#.
+ .#HuuRMwB#
+ ..##pHHvy#
+ ....##SBy#
+ ......###.`]){
+   const rows=art.trim().split(/\s+/)
+   start(16,16,0);stamp(3,10-rows.length/2,art,metal);spins.push(a)
  }
  emit('tinSpin',Buffer.concat(spins))
  const jacketFront=`
@@ -150,11 +128,11 @@
    draw(2,shoulder,jacketFront)
    faceAt(f,2,headY,low===2)
    let y=low===2?16:low===1?15:13+bob
-   draw(6,y,upright)
+   upright(7,y+1)
    draw(3,y+2,frontGrip)
   }else if(f===1){
    let y=low===2?13:low===1?11:9+bob
-   draw(12,y,upright)
+   upright(13,y+1)
    draw(2,shoulder,jacketBack)
    faceAt(f,low?1:2,headY,false)
    draw(11,y+6,backGrip)
@@ -162,7 +140,7 @@
    let y=low===2?16:low===1?14:11+bob
    draw(flip?1:2,shoulder,jacketProfile,flip)
    faceAt(f,2+(flip?-1:1)*(low===2?2:run||low?1:0),headY,low===2)
-   draw(flip?0:12,y,upright)
+   upright(flip?0:14,y+1)
    draw(flip?0:18,y+4,'.# f# f# s# .#',flip)
    draw(flip?2:4,y+4,profileGrip,flip)
   }

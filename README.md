@@ -1,12 +1,14 @@
 # Half-Mother 2
 
-A Game Boy Advance RPG built with Butano. Version **0.15** runs from the train to the lighthouse at the end of [Low Tide](docs/low-tide.md), the opening stretch of Sandtraps. This is an unofficial fan project.
+A Game Boy Advance RPG built with Butano. Version **0.16** runs from the train to the lighthouse at the end of [Low Tide](docs/low-tide.md), the opening stretch of Sandtraps. This is an unofficial fan project.
 
-**Try the new section** by pressing **Down, then A** at the title. **B** pulls a hatch cover. Turn with the D-pad. Tap **A** to lay it nearby, or hold and release to throw it farther.
+**See the opening.** Press **A** at the title and let it play. At the end of the train, listen to the three broadcast pages. **R twice, then A** goes straight to the announcement.
 
-**Try the combat** by tapping **L twice, then A**. Wind up with B as you approach the guard. When he raises his baton, pick Brace, then Crowbar on the next turn. Keep tapping A with the percussion after the first hit.
+**Try a counter.** Press **L twice, then A** at the title. Charge with B on the approach to the guard. Choose Crowbar. As the chevrons close around L, tap it once when they turn gold. An early guard takes one damage. A reversal takes none and doubles the next crowbar opener. Brace is the safe way to get a charge. It costs a turn and one HP on contact.
 
-[Build notes and QA](docs/revision-15.md) · [Art integration](docs/art15.md) · [Throw controls](docs/throws.md) · [4× gameplay recording](videos/0.15/Half-Mother-2-0.15-4x.mp4?raw=1)
+**Choose a prop.** Press **Down, then A** at the title. Tap B for the marked board, or hold B and steer the brackets. Release to pull. Face the gap and tap A to lay the board nearby. Hold A and release for more distance.
+
+[Combat and playtest notes](docs/revision-16.md) · [Target selection](docs/grab16.md) · [Throw controls](docs/throws.md) · [Public address](docs/pa16.md) · [Recordings](videos/README.md)
 
 **Try Highway 17.** Press **B** at the title to clear any selection, tap **L three times**, then press **A**. Check in at Leon’s radio, then head right to the buggy. After the drop, stand beside it and press **B** to flip it. Press **A** to get in. [Highway 17 guide](docs/highway-17.md)
 
@@ -36,7 +38,9 @@ Open the compiled ROM in mGBA with integer scaling. The native picture is 240 ×
 | A in an armed encounter | Choose a command. Tap with the drums for up to 16 crowbar hits. |
 | R with Crowbar selected | Hold to hear the pulse, including during the combo |
 | L after taking damage | Hold to slow the HP count. A finishing blow stops it. |
-| L before enemy contact | Guard for one point of damage. A Manhack can also be jammed by a two-hit crowbar attack. |
+| L before enemy contact | Hold to take one damage. A fresh tap as the marks close can reverse the attack. |
+| B during a crowbar combo | When hurt, after two hits or more, end the chain to recover up to two HP per hit. B can also seal a winning blow. |
+| Hold B at Low Tide | Choose an eligible board with the D-pad. Release B to pull. Cancel with L or A. |
 | Select on the spillway or river | Pause and read the chart |
 | D-pad on the river | Steer. Hold A to boost. |
 | B on the river | Park or land at a striped berth. A at the boarding point gets you back on. |
@@ -56,7 +60,7 @@ The station scanner can be dodged by moving. If it locks on, its close-up plays 
 
 ### Jump to a test room
 
-Press B to return to the default title selection before counting taps. Press A to enter. Test progress stays separate from the story save. These shortcuts apply to build 0.15.
+Press B to return to the default title selection before counting taps. Press A to enter. Test progress stays separate from the story save. These shortcuts apply to build 0.16.
 
 | Room | Title shortcut |
 | --- | --- |
@@ -110,7 +114,7 @@ export MGBA_CORE=/absolute/path/to/mgba_libretro.so
 bash tools/emulator.sh
 python3 test_story15.py
 node tests/sheets15.js /tmp/poses
-bash encode15 Half-Mother-2-0.15-4x.mp4
+bash encode16 /tmp/recordings
 bash encode14
 bash encode13 Half-Mother-2-0.13-4x.mp4
 bash encode12 Half-Mother-2-0.12-4x.mp4
@@ -120,7 +124,7 @@ bash encode09 Spillway-0.9-4x.mp4
 bash encode09 River-Run-0.9-4x.mp4 river
 ```
 
-The new recording script reads the audio rate reported by the loaded core. It records arrivals, the checkpoint, a charged fight and a quiet crossing. The first Highway 17 test follows the recording route. The `extra` run tries detours and alternative approaches to the gunships and railway. Run `bash encode14` for the Highway 17 recording. It uses FFmpeg with libx264, scripted button presses in mGBA and 4× nearest-neighbour scaling. Allow temporary space for uncompressed audio and video. Older numbered capture scripts target earlier ROMs. Keep the [video index](videos/README.md) current when publishing a new build.
+The new recording script reads the audio rate reported by the loaded core. It records a continuous opening through the station and a separate reel of combat, can handling and target selection. The first Highway 17 test follows the recording route. The `extra` run tries detours and alternative approaches to the gunships and railway. Run `bash encode14` for the Highway 17 recording. It uses FFmpeg with libx264, scripted button presses in mGBA and 4× nearest-neighbour scaling. Allow temporary space for uncompressed audio and video. Older numbered capture scripts target earlier ROMs. Keep the [video index](videos/README.md) current when publishing a new build.
 
 ## Source guide
 
@@ -128,7 +132,7 @@ The new recording script reads the audio rate reported by the loaded core. It re
 
 - `station/include/highway.h` handles the coast, buggy, crane, gunship encounters and checkpoints. `seaside14.js` draws the docks, road, cottage and outpost. `highway14.js` draws the cellar. `trestle14.js` supplies the bridge and rails. `roadcast14.js` draws the buggy and coastal cast.
 
-- `station/include/raven.h` handles the Ravenholm route, enemy movement, Grigori and the new battles. `village13.js` and `church13.js` draw the streets and mine. `ravencast13.js` supplies the field and battle poses. `raven13.js` draws the moving props. `take13.py` supplies the buttons for the recording.
+- `station/include/raven.h` handles the Ravenholm route, enemy movement, Grigori and the battles. `village13.js` and `church13.js` draw the streets and mine. `ravencast13.js` supplies the field and battle poses. `raven13.js` draws the moving props. `take13.py` supplies the buttons for the recording.
 
 - `station/hero12.js`, `places12.js` and `folio12.js` draw the hero, scenery and title. `station/include/stroll.h` handles free movement. `field_book.h` draws the field menu.
 
@@ -137,7 +141,7 @@ The new recording script reads the audio rate reported by the loaded core. It re
 - `matchup.h` holds damage profiles. `hunt.h` and `hunter_art.h` handle the helicopter battle and its animation.
 
 - `station/src/main.cpp` handles the room state, dialogue, controls and transitions.
-- `station/include/battle.h`, `battle_ui.h`, `sound_battle.h` and `fightart.h` own combat. `kanal.h` stages the chapter.
+- `station/include/battle.h`, `battle_ui.h`, `sound_battle.h`, `fightart.h`, `stage16.h` and `phase16.h` own combat. `kanal.h` stages the chapter.
 - `intent.h` handles forecasts, damage and recovery. `lookout.h` and `spillway.h` handle the patrol, cover and radio quest. `river_layout.h` supplies the same banks to collision, map rendering and the art generator. `river.h` controls the boat and landings.
 - `station/include/motion.h` and `station_layout.h` define the shared movement rules, routes and occupancy. `air.h` handles scanner flight, descent and exposure.
 - `station/atelier.js` builds the indexed art. The portrait, eye and call screen use separate generators. `station/base.h` contains the base palette, legacy glyphs and some unused prototype assets.

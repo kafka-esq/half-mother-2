@@ -470,6 +470,10 @@ void world(){
  }
  finishWorld();
  if(aiming)landingMark(point,gun.aim,stopsShot(point.x,point.y));
+ else if(mode==FIELD&&!glance&&act==Walk&&loose()&&!holding()&&gun.body.asleep){
+  auto& b=gun.body;
+  workshop::pickupMark(b.left(),b.foot()-b.elevation()-(site==Lane?12:14),site==Lane?12:10);
+ }
  if(hit)east::debris(hitX-camX,hitY,17-hit,20);
  hints();
 }
@@ -485,20 +489,10 @@ const char* riskName(){
 }
 void battle(){
  int t=frameNo,k=enemies[cur].type;
- screen=(volatile u16*)(0x6000000+page*0xa000);
- rect(0,0,240,21,80);rect(0,102,240,58,80);
- auto dma=(volatile unsigned*)0x40000d4;
- for(int j=21;j<102;j++){
-  int bend=(sineLut[(j*3+t*2)&255]-128)/(k==1?6:11);
-  int row=(j+t/6+(sineLut[(j*5-t*2)&255]-128)/21)&63;
-  int shift=(bend+(k==1?t:-(t/3)))&62;
-  dma[0]=(unsigned)(kkKnot13+k*304*64+304*row+shift);
-  dma[1]=(unsigned)(screen+j*120);dma[2]=0x80000000+120;
-  asm volatile("nop; nop; nop":::"memory");
- }
+ interference();
  int age=resultAge(),u=80,v=26,pose=(t/18)&1;
  if(mode==RHYTHM&&hitAge<12){pose=4;u+=hitAge%4<2?-2:2;v-=2;}
- if(mode==RESULT&&!ran&&!win&&stun){
+ if(mode==RESULT&&!ran&&!win&&(stun||reversed)){
   int f=age-impactAge();
   if(f<0)pose=2;
   else if(f<11){pose=guarded?4:3;v+=guarded?-2:3;}

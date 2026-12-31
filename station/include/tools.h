@@ -216,14 +216,22 @@ void toolPrompt(){
  if(fieldAim.active()){
   if(carrying==1){
    auto goal=canTarget();
-   if(goal.hit!=precision::Blocked)
-    landingMark(precision::foot(goal.at),fieldAim,goal.hit!=precision::Ground);
-   else{
+   if(goal.hit!=precision::Blocked){
+    auto far=canTarget(5);
+    int limit=16*(distanceI(far.at.x-pip.x)+distanceI(far.at.y-pip.y));
+    auto sweep=precision::track(precision::foot(pip),face,fieldAim.reach(16,80),limit);
+    aimInk(precision::foot(goal.at),sweep,fieldAim,goal.hit!=precision::Ground,false);
+   }else{
     auto at=player.foot();auto d=field::direction[face];
-    int x=at.x+d.x*10-camX,y=at.y+d.y*9-3-camY;
-    for(int j=-2;j<=2;++j){pixel(x+j,y+j,125);pixel(x+j,y-j,125);}
+    landingMark({at.x+d.x*10,at.y+d.y*9-1},fieldAim,false,true);
    }
-  }else landingMark({16*weightTarget()+8,128},fieldAim);
+  }else{
+   bool hand=tool==Hauling;
+   int d=hand&&haulDir==3?-1:1;
+   int n=(pip.x*16+8)+d*(hand?fieldAim.reach(16,32):fieldAim.reach(48,96));
+   int u=n<104?104:n>200?200:n;
+   aimInk({16*weightTarget()+8,128},{u,128},fieldAim,false,false);
+  }
   return;
  }
  const char* hint=nullptr;

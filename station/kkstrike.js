@@ -350,4 +350,80 @@
   shot.push(a)
  }
  emit('kkShot',Buffer.concat(shot))
+ // Longer barrel, tubular magazine and ribbed fore-end. The four angles
+ // use their own pixel runs, keeping the front bead attached to the barrel.
+ const pump=[]
+ const leftHand=`
+ ....######......
+ ..##gaggds##....
+ .#sdskdsdsgd#...
+ #ddsgdkkddssd#..
+ #ksddsksgddks#..
+ #kddsgksdskkd#..
+ .#kkddkdddksd#..
+ ..#ggskkkkkkk#..
+ ..#ssgddggdk#...
+ ..#ddkkddkk#....
+ .##sddkdkdd#....
+ #dsddkkkkkk#....
+ #kddkkddkk#.....
+ ##kkddkddk#.....
+ #dkkkkkkk#......`
+ const pumpArm=`
+ ....######....
+ ...#sggssd#...
+ ..#ddkkkksd#..
+ .#dk#YYOO#dk#.
+ #kk#YYOOoor##.
+ #k#YYOOoorq#..
+ #k#YOOooorr#..
+ #k#YOOoorrq#..
+ #k#OOooorrq#..
+ #k#OOoorrqq#..
+ #k#Ooorrqqq#..
+ #k#ooorrqqq#..`
+ const flare=`
+ .......Y.......Y......
+ .......YY.....Y.......
+ ..O.....FY...YY.......
+ ...YY...YFF.YF........
+ .....YY.YFFFFY...Y....
+ ......YYFFFFFYYOY.....
+ ...YFFFFFFFFFFFYY.....
+ OYYYYFFFFFFFFFFFFYY...
+ .....YFFFFFFFFFYY.....
+ ...YY..YFFFFYY........
+ ..O....FFY.FY..Y......
+ ......YY...FY.........
+ ......Y.....Y.........`
+ for(let i=0;i<4;i++){
+  start(64,48,0)
+  if(i===1)art(0,1,flare)
+  const muzzle=[3,12,10,6][i],high=[9,6,2,7][i]
+  const trace=[
+   [0,1,3,4,6,7,9,10,12,13,15,16,18,20,22,24,26,28,30,32,34,36,38],
+   [0,1,2,4,5,7,8,10,11,13,14,16,18,19,21,23,25,27,29,31,33,35],
+   [0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40],
+   [0,1,3,4,6,7,9,10,12,13,15,17,19,21,23,25,27,29,31,33,35,37,39]
+  ][i]
+  for(let j=0;j<trace.length;j++){
+   const x=muzzle+j*2,y=high+trace[j]
+   let colors=j<9?'#agddk#dsdkk#':j<14?'#sgdk#ddkkssdk#':'#gsskddkkkkkkk#'
+   if(j===0)colors='###kk###'
+   if(j===1)colors='#Wggdkk#'
+   if(j===2)colors='#gdkk#ksdk#'
+   if(j===3||j===7)colors='#sdkdkkdskkk#'
+   if(j===15||j===16)colors='#ggdkkOrrkkkk#'
+   if(j===19)colors='#ddkkdssgddkk#'
+   art(x,y,'##');art(x,y+colors.length,'##')
+   for(let n=0;n<colors.length;n++)r(x,y+n,2,1,ink[colors[n]])
+   if(j===2)art(x,y-3,'.## #P# #r# ###')
+   if(j===13)art(x-1,y-2,'#### #dsk# #kdkk#')
+  }
+  let gx=[14,21,16,14][i],gy=[26,23,23,24][i]
+  art(gx,gy,leftHand);art(gx-3,gy+8,pumpArm);art(gx-4,gy+18,'..#OOoorrqq# ..#Ooorrqqq# .#OOoorrqqq# .#Ooorrqqq# #OOoorrqqq# #Ooorrqqq# #Ooorrqqq#')
+  art(42,34,grip);art(38,31,palm);art(45,40,cuff)
+  pump.push(a)
+ }
+ emit('buck16',Buffer.concat(pump))
 })()

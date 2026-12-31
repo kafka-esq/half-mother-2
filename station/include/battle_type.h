@@ -59,9 +59,10 @@ void burstWord(int t){
  for(int i=0;i<8;i++){
   int f=t-i/2;
   if(f<0||f>=23)continue;
-  int y=16+(i-3)*(i-4)/4;
+  int y=0+(i-3)*(i-4)/4;
   if(f<9)y+=bounce[f];
-  if(f>18)y+=(f-18)*(f-18)/2;
+  if(f>18)y-=(f-18)*2;
+  y=clampI(y+3,11);
   draw(52+18*i,y,banner.cells[glyph[i]],20,20);
  }
 }
