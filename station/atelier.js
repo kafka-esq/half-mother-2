@@ -396,4 +396,12 @@ for(const scene of ["block","roof","rescuer","lift","lab","dash","pry","tractor"
 eval(fs.readFileSync('places12.js','utf8'))
 eval(fs.readFileSync('folio12.js','utf8'))
 for(const name of ['ravencast13','village13','church13','raven13','seaside14','trestle14','roadcast14','highway14'])eval(fs.readFileSync(name+'.js','utf8'))
+// Legacy tool, boat and crate poses sample the old cut lines. Finish those
+// composites before installing the field and battle sheets at their ROM slots.
+require('./art15')(src,emit)
+require('./art15/acting')(emit)
+require('./art15/hall')(src,emit)
+emit('kkLookout15',require('./lookout15')())
+emit('kkTide15',require('./shoals15')())
+require('./tideprops15')(emit)
 fs.writeFileSync('include/art.h',src)

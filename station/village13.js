@@ -218,6 +218,18 @@
   }
  }
  function lamp(x,z){
+  // Cut the fog into two planes of light below the hood. Preserve the
+  // masonry courses and silhouette of the bent branches behind it.
+  const outer={80:88,81:3,48:64,49:64,50:89,114:89,27:89,88:56,113:64,3:64,64:65}
+  const inner={80:56,81:64,48:56,49:65,50:66,114:65,27:65,88:65,113:64,3:65,64:66}
+  for(let j=z-5;j<86;j++){
+   let gap=j-z,spread=gap<2?6+gap:gap<11?9:6+Math.floor((gap-10)/2)
+   for(let i=x-spread;i<=x+spread&&i<w;i++){
+    let k=i+j*w,table=Math.abs(i-x)<spread*0.54?inner:outer
+    a[k]=table[a[k]]??a[k]
+   }
+  }
+  for(let [u,v] of [[-6,12],[8,16],[-11,31],[10,34],[-5,32],[3,18]])p(x+u,z+v,67)
   cols(x-1,z+5,84-z-5,night,114,night)
   q(x-2,75,5,10,night);r(x-2,76,5,1,89)
   stamp(x-5,z-3,`
@@ -371,6 +383,24 @@
    }
   }
   for(let x of [3,62,157,179,190,214,247,269,334,384,460])foliage(x,86,15)
+  // Thin standing water picks up the two window grids. Leave the road
+  // open between them so the edges of rolling objects remain legible.
+  for(let x of [162,349,408]){
+   for(let j=0;j<17;j++){
+    let u=(j<8?j+2:16-j),left=x-u+((j*7)%5)
+    r(left,90+j,2*u+3,1,64)
+    if(j<12&&j!==5&&j!==6){
+     r(left+1,90+j,u,1,j%4?43:44)
+     r(left+u+3,90+j,Math.max(1,u-1),1,j%3?65:44)
+    }
+   }
+  }
+  for(let [x,y] of [[96,115],[180,114],[209,98],[370,134],[427,119]]){
+   for(let i=0;i<3;i++){
+    let u=x+i*5,v=y+i%2*2
+    r(u,v,4,1,41);p(u+1,v-1,i?57:65);p(u+2,v-1,43);p(u+3,v-2,65)
+   }
+  }
   emit('kkLane13')
  }
  function stack(x,y,cap){
@@ -530,6 +560,15 @@
   for(let i of [429,441,453])b(i,45,10,7,81,night)
   pipe(408,23,62);pipe(474,23,62)
   lamp(311,42);glow(311,103,20)
+  // Reflection under the missing piece of main. The exposed flange
+  // still faces the source, with a cold break in the lit pavement.
+  for(let j=0;j<19;j++){
+   let n=[6,8,10,8,10,12,13,17,17,16,20,21,18,12,14,8,11,7,3][j]
+   r(70-n,87+j,n*2,1,49)
+   if(j%3!==2)r(66-n,87+j,n+5,1,51)
+   if(j%5===1)r(60+(j%7),87+j,8,1,115)
+  }
+  for(let y of [85,87,90])p(68,y,116)
   for(let x of [0,12,82,117,153,221,232,278,320,391,407,465])foliage(x,86,15)
   emit('kkFence13')
  }
@@ -714,6 +753,13 @@
   for(let x of [23,107,138,241,337,378,451]){
    rows(x,147,6,80,115,114,81,80)
    cols(x+1,149,6,80,115,114,80)
+  }
+  // Broken slates on the eaves, with a few colder chips on their lip.
+  for(let [x,y] of [[44,99],[128,126],[215,99],[261,135],[355,108],[410,117],[439,135]]){
+   let c=x>170&&x<270?56:81
+   l(x,y,x+5,y+5,c);l(x+5,y+5,x+9,y+5,c)
+   l(x+5,y+5,x+4,y+8,c);r(x+6,y+6,5,1,65)
+   p(x+3,y+4,90)
   }
   emit('kkRoofs13')
  }

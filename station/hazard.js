@@ -121,6 +121,7 @@
   if(Math.abs(x-2280)<n(112)+5&&y<360)c=n(4)?69:70
   r(x,y,t,1,c);if(n(3)==0)r(x+t+2,y,2,1,c)
  }
+ require('./kanal15')('Evening',{a,w,h,p,r,l,o,b,q,cable,stamp},quays)
  for(let i=0;i<430;i++){
   let x=n(w),y=n(2)?91+n(95):366+n(60)
   for(let j=0;j<n(4)+1;j++){let xx=x+n(21),yy=y+n(13);o(xx,yy,4,2,49);o(xx,yy-1,3,2,52);p(xx-1,yy-2,53);r(xx+2,yy,2,1,51)}
@@ -173,6 +174,7 @@
    for(let j=0;j<3;j++)for(let t of [1,-1])for(let k=0;k<4;k++)l(557+j*14+k,230,567+j*14+k,240,49),l(557+j*14+k,250,567+j*14+k,240,49)
   }
  }
+ require('./kanal15')('Estuary',{a,w,h,p,r,l,o,b,q,cable,stamp},quays)
  emit('kkEstuary')
  let arr=[]
  for(let i=0;i<4;i++){

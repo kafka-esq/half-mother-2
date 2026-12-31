@@ -21,7 +21,10 @@ struct Body {
  // integrated freely. Targets test for contact after n steps.
  void launch(int X,int Y,int Z,int n){
   vx=(unit*X-x)/n;vy=(unit*Y-y)/n;
-  vz=(unit*Z-z)/n+(n+1)*unit/2;
+  // Round a downward impulse toward the floor. Truncation toward zero
+  // left a fractional height on tick n, carrying the load one step too far.
+  int dz=unit*Z-z;
+  vz=(dz<0?dz-n+1:dz)/n+(n+1)*unit/2;
   asleep=false;
  }
  bool step(int restitution){

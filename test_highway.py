@@ -133,4 +133,7 @@ pages(41)
 until(lambda:mode()==7);wait(113);snap('end')
 if os.environ.get('WRITE_TAKE') and not extra:
     Path('take14.py').write_text('"""Recorded, uninterrupted mGBA controller input at native refresh."""\nprint("""'+' '.join(script)+'""")\n')
+old=val('found')&(7<<24)
+tap()
+assert mode()==TALK and val('room')==29 and val('idx')==376 and val('found')==old, info()
 print('Highway 17 passed',case)

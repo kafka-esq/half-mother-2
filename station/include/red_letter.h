@@ -14,7 +14,7 @@ void cueStart(Cue c){
 }
 void startRed(){
  cueStart(Quiet);redStep=0;
- suited=room>=Chamber&&room<=Highway;
+ suited=(room>=Chamber&&room<=Highway)||room==LowTide;
  if(room==Passage)begin(83,84);
  if(room==Research)begin(86,93);
  if(room==Chamber)begin(104,106);
@@ -197,12 +197,12 @@ void redArt(){
    for(int y=0;y<44;y++)for(int x=0;x<width;x++)pixel(170+x,20+y,vendingRed[y*28+28*x/width]);
   }
   int reach=cue==Opening?clampI(t,10)-clampI(t-25,10):0;
-  put(202-reach,80,28,28,rescueWalk+784*(reach?19:9));
+  put(202-reach,80,28,28,visitor15+784*(reach?19:9));
  }else if(room==Research){
   draw(48,0,suited?cabinetEmpty:redStep||t>=12?cabinetOpen:cabinetClosed,48,64);
   put(26,80,28,28,mate+784*blink);
   put(106,80,28,28,kleinerWalk+784*(mode==TALK&&idx==86?3:1));
-  put(138,80,28,28,rescueWalk+784*9);
+  put(138,80,28,28,visitor15+784*9);
   if(cue==Pounce&&t>=13){
    int n=clampI(t-13,19),m=clampI(t-38,24);
    int x=72-32*n/19+65*m/24,y=46+11*n/19-n*(19-n)/5-m*(24-m)/6-20*m/24;
@@ -227,7 +227,7 @@ void redArt(){
   }
   if(cue==SendAlyx||redStep>=3)draw(208,30,labSwitchOn,16,24);
   if(redStep==2)redStar(219,38,clockTime);
-  if(redStep<3)put(106,77-clampI(t/6,9),28,28,rescueWalk+784*14);
+  if(redStep<3)put(106,77-clampI(t/6,9),28,28,visitor15+784*14);
   put(26,80,28,28,mate+784*blink);
   put(58,80,28,28,kleinerWalk);
   if((cue==Snag&&t>=22)||redStep==4){

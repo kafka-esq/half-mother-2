@@ -82,7 +82,6 @@
   start(16,16,0);draw(x,y,art);spins.push(a)
  }
  emit('tinSpin',Buffer.concat(spins))
- const shoes=Buffer.from(src.match(/stepsArt\[\]=\{([^}]+)/)[1].trim().split(',').map(Number))
  const jacketFront=`
  ....###..###....
  ...#bcc##ccb#...
@@ -136,8 +135,12 @@
  #bbba#..
  #aaa#...
  .###....`
+ // Preserve the four grip positions. The grip and the rim still pass in
+ // front of the coat, and the far hand still passes behind the head.
+ const {drawHead,paint}=require('./art15/hero')
+ const headInk={p,stamp:(x,y,rows,m,rev)=>stamp(x,y,rows.join(' '),m,rev)}
  function faceAt(f,x,y,bent){
-  garb12.face(f,x,y,false,bent)
+  drawHead(headInk,f,x,y,f===3,false,bent)
  }
  function loaded(f,bob,run,low){
   const flip=f===3,profile=f>=2
@@ -169,9 +172,10 @@
   for(let k=0;k<9;k++){
    start(20,28,0)
    let i=k?1+(k-1)%4:0,bob=i===1||i===3?0:1
-   const feet=f>=2?21:22,pos=(9*f+k)*560
-   shoes.copy(a,20*feet,pos+feet*20,pos+560)
-   if(f>=2&&i===1&&k<5)r(f===3?14:0,21,6,1,0)
+   // Sample the isolated boots. Cutting the finished walk at the waist
+   // would leave fragments of the swinging hands next to the grip.
+   const legs=paint(0,f,k,true)
+   for(let y=20;y<26;y++)a.set(legs[y],(y+1)*20)
    loaded(f,bob,k>=5,0)
    walking.push(a)
   }

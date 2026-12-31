@@ -178,6 +178,29 @@
    for(let X of [x+3,x+14]){cols(X,12,15,112,65,64,41,40,112);rows(X-1,10,8,112,90,41,112)}
    cols(x+20,28,60,112,115,114,113,112);for(let y of [33,71])rows(x+19,y,7,112,115,112)
   }
+  // Light under the lift. A second street runs away from the viewer,
+  // small enough to keep a clear break in the traversable platforms.
+  for(const [x,y] of [[186,137],[215,113],[268,118],[286,138],[334,126]]){
+   for(let j=0;j<2;j++){
+    let u=x+j*7,v=y+j%2
+    if(a[u+v*w]!==112&&a[u+v*w]!==80)continue
+    rows(u,v,3,56,105,108,57)
+    p(u+1,v+2,110)
+   }
+  }
+  for(const [x,y] of [[158,109],[177,122],[314,108],[333,115]]){
+   pen(81,x,y,x+5,y+7,x+24,y+12,x+38,y+10)
+   r(x+8,y+8,2,5,80);r(x+24,y+12,2,3,80)
+  }
+  for(const [x,y] of [[40,49],[110,74],[424,49]]){
+   for(let j=0;j<19;j++){
+    const n=j<8?j+4:21-j
+    for(let i=-n;i<=n;i++){
+     const k=x+i+(y+j)*w
+     if(a[k]===26)a[k]=Math.abs(i)<n/2?42:56
+    }
+   }
+  }
   emit('kkCrossing13')
  }
  crossing()
@@ -295,6 +318,25 @@
      if(roll(2))r(x+5+roll(W-10),y+5,2,1,C==50?49:114)
     }
     x+=W+roll(3)
+   }
+  }
+  // Broken shafts of moonlight reach the flags between the cypresses.
+  // Keep the grass at normal value so the path still has a clear lip.
+  for(let y=90;y<145;y++){
+   const drift=Math.floor((y-87)*.68)
+   for(const [from,n] of [[72,13],[93,10],[281,35],[320,8],[390,16],[417,13]]){
+    for(let x=from-drift;x<from+n-drift;x++){
+     const k=x+y*w
+     const c=({114:89,89:115,115:116,50:51,51:52})[a[k]]
+     if(c)a[k]=c
+    }
+   }
+  }
+  for(const x of [225,242,256]){
+   for(let j=0;j<9;j++){
+    let u=x-j%3,y=88+j
+    r(u-Math.floor(j/2),y,4+j,1,65)
+    if(j<7)r(u-1,y,4+j%3,1,j%3===2?44:43)
    }
   }
   // Candles and a sprig of flowers mark the only pair of tended graves.
@@ -478,6 +520,17 @@
    rows(0,y,480,113,115,114,113)
    for(let x=22;x<480;x+=78){
     r(x,y,2,3,113);r(x+2,y+1,9,1,90)
+   }
+  }
+  for(const x of [51,352]){
+   // Copper reflections on the continuous rails, even as a cart passes.
+   for(const y of [115,130]){
+    r(x-20,y,39,1,66);r(x-10,y,21,1,44);r(x-5,y,8,1,45)
+    r(x-3,y,4,1,70)
+   }
+   for(let i=0;i<13;i++){
+    let u=x-14+(i*17)%31,v=96+(i*11)%10
+    r(u,v,1+i%4,1,65);if(i%3===0)p(u,v,67)
    }
   }
   const levels={40:[113,49,50],41:[49,50,51],64:[50,51,52],65:[51,52,53],89:[51,52,53],113:[48,49,49],114:[50,51,51],115:[84,85,86]}

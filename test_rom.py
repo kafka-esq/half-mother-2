@@ -229,7 +229,7 @@ elif case=='practice':
     reset='4:S 10 4:s 24 '
     play(reset+'110:r 16 3:d 16 54:b 28:bl 28:b')
     assert flag('tool')==2 and val('magnetHeight')==10 and val('magnetX')==128 and val('pip')==6
-    play('4:bA 52')
+    play('56:bA 52')
     assert flag('tool')==0 and val('magnetX')==192 and val('pip')==6
     play('60:b 20')
     assert val('magnetX')==128 and val('magnetHeight')==0 and val('pip')==6
@@ -263,20 +263,20 @@ elif case=='heavy':
     assert val('stride')==1 and val('pip')==10
     play('27 4:L 24')
     assert flag('tool')==0 and val('magnetX')==176
-    play('4:L 22 3:l 39 4:A 32')
+    play('4:L 22 3:l 39 56:A 32')
     assert val('magnetX')==176 and val('pip')==9 and not val('carrying')
     play('65:b 8:bl')
     assert flag('tool')==2 and val('stride')==2
-    play('25:b 4:bA 45')
+    play('25:b 56:bA 45')
     assert val('magnetX')==192 and flag('tool')==0
 elif case=='can':
     play('80 '+'4:R 15 '*4+'4:A 32 4:A 20 41:r 20 4:A 6')
     assert flag('tinAction')==1 and not val('carrying')
-    play('26 4:A 16 4:A 58')
+    play('26 4:A 16 28:A 58')
     assert mode()==1 and val('canTile')==8 and not val('carrying')
     play('22:r 24 4:A 33 4:A 18 4:L 25')
     assert val('canTile')==8 and mode()==1 and not val('carrying')
-    play('4:A 32 4:A 18 3:r 20 4:A 75')
+    play('4:A 32 4:A 18 3:r 20 56:A 75')
     assert val('idx')==21
     play('4:A 45')
     automatic_encounter(True)
@@ -289,7 +289,7 @@ elif case.startswith('trial'):
         play('30')
         assert mode()==4 and flag('patrol') and val('foe')==22 and val('base')==34
         play('4:b 10')
-        assert mode()==FIGHT and val('selected')==1 and not flag('hasPistol')
+        assert mode()==FIGHT and val('selected')==4 and not flag('hasPistol')  # B selects Escape.
         play('4:A 10')
         assert mode()==RESULT and flag('ran')
         wait_state(FIELD,225)

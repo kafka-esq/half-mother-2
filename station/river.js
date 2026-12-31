@@ -126,6 +126,7 @@
    if(pick(6)===0)r(mid+d+4,j,2+pick(9),1,pick(3)?86:87)
   }
  }
+ require('./kanal15')('Channel',{a,w,h,p,r,l,o,b,q,cable,stamp},banks)
  for(let y of [0,440]){
   r(0,y,1536,64,114)
   for(let j=0;j<62;j+=8){
@@ -212,6 +213,7 @@
    r(h-3,t-1,3,1,53);if(j==4){r(h-1,t-2,3,2,110);p(h,t-3,111)}
   }
  }
+ require('./kanal15')('River',{a,w,h,p,r,l,o,b,q,cable,stamp},banks)
  emit('kkRiver')
  const strips=[]
  for(let j=0;j<2;j++){

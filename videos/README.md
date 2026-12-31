@@ -1,6 +1,19 @@
 # Gameplay recordings
 
-Each link downloads a continuous mGBA recording with game audio, using a 4× integer enlargement of the 240 × 160 display. On a GitHub file page, use **Download raw file** if there is no player.
+These mGBA recordings include game audio and use 4× integer scaling from 240 × 160. On a GitHub file page, use **Download raw file** if there is no player.
+
+## 0.15
+
+[Low Tide and the station update](0.15/Half-Mother-2-0.15-4x.mp4?raw=1) · 1:37 · Four clips recorded with controller input.
+
+| Time | Scene |
+| --- | --- |
+| 0:00 | Arrivals, the clock hall and the ticket queue |
+| 0:10 | The can, a short throw and a charged throw at the officer |
+| 0:25 | Practice fight, Brace, CASCADE! and a sixteen-hit finish |
+| 0:44 | Low Tide, all three beaches and the lighthouse ending |
+
+The last clip shows the [puzzle solutions](../docs/low-tide.md). For a first playthrough, pause before the shore.
 
 ## 0.13
 

@@ -662,6 +662,7 @@
    ...gggggg.... `,metal)
   r(117,47,15,1,65)
   emit('labRed')
+  require('./district15')({plate,emit,p,r,b,q,l,stamp,rows,cols,pen,cable,read:(x,y)=>a[y*w+x]})
   plate('kkLab11')
   // Sunset reflections stop at the glass. Preserve the readable family
   // photo, news clipping, portrait gaze and the walk-up inspection cells.

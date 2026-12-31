@@ -25,15 +25,41 @@ void sendWeight(int tile,int ticks){
  if(ticks>=6)FX(wash);else FX(clickfx);
 }
 bool atWeight(){return room==Lab&&pip.y==7&&field::absI(pip.x-magnetX/16)==1;}
+int weightTarget(){
+ return precision::ironTile(fieldAim,pip.x,tool==Hauling&&haulDir==3?-1:1,tool==Hauling);
+}
+void releaseWeight(){
+ int dest=weightTarget();
+ sendWeight(dest,tool==Hauling?7:12);
+ carrying=0;fieldAim.clear();dash.reset();
+}
 bool fieldTool(int &dir,int &action){
+ if(fieldAim.active()){
+  if(action==4||action==3){
+   fieldAim.clear();
+   if(action==3&&tool==Pulling){
+    tool=Free;magnetHeight=0;FX(stepfx);return true;
+   }
+  }else if(!keypad::a_held()){
+   if(carrying==1)releaseCan();else releaseWeight();
+   return true;
+  }else if(tool==Pulling&&!keypad::b_held()){
+   fieldAim.clear(); // Releasing B first lowers the iron.
+  }else{
+   if(carrying==1&&dir>=0)face=dir;
+   fieldAim.hold();return true;
+  }
+ }
  if(tool==Hauling){
   if(action==4)return false;
   face=haulDir;
   int dx=haulDir==2?1:-1;
-  if(action==1||action==3){
-   int tile=pip.x+dx;
-   if(action==1&&tile+dx>=6&&tile+dx<=12)tile+=dx;
-   sendWeight(tile,action==1?7:3);carrying=0;dash.reset();return true;
+  if(action==1){
+   fieldAim.hold();if(!keypad::a_held())releaseWeight();
+   return true;
+  }
+  if(action==3){
+   sendWeight(pip.x+dx,3);carrying=0;dash.reset();return true;
   }
   action=0;
   if((dir!=2&&dir!=3)||haulRise<6)return true;
@@ -76,7 +102,7 @@ bool fieldTool(int &dir,int &action){
    magnetX=(magnetX+8)&~15;magnetHeight=0;tool=Free;FX(stepfx);return true;
   }
   if(action==1&&aligned()){
-   action=0;sendWeight(12,12);return true;
+   fieldAim.hold();return true;
   }
   action=0;
   if(!aligned()||(dir!=2&&dir!=3)||pip.x+(dir==2?1:-1)<6||pip.x+(dir==2?1:-1)>10)return true;
@@ -107,6 +133,17 @@ void fieldArt(int x,int y,int pose){
  }else if(tool==Hauling||(tool==Throwing&&manualRelease)){
   int u=tool==Hauling?haulRise/2:clampI(magnet.age/2,3);
   put(cx-10,cy,20,28,crateGrip+560*(4*face+u));
+ }else if(room==3&&face==2&&tinAction==ReachTin){
+  constexpr int cel[]={1,2,2,3,4,4,5,5,6,7};
+  put(cx-12,cy+1,36,32,throwEast15+1152*cel[clampI(tinTime,9)],-1);
+ }else if(room==3&&face==2&&windback){
+  constexpr int cel[]={12,12,11,10,10,9};
+  put(cx-12,cy+1,36,32,throwEast15+1152*cel[windback-1],-1);
+ }else if(room==3&&face==2&&tinAction!=Still&&tinAction!=Lower&&tinAction!=Ricochet&&canTile.x-pip.x>=2){
+  int cel=tinTime<2?13:tinTime<4?14:tinTime<6?15:tinTime<9?16:17;
+  put(cx-12,cy+1,36,32,throwEast15+1152*cel,-1);
+ }else if(room==3&&face==2&&carrying==1&&!pose){
+  put(cx-12,cy+1,36,32,throwEast15+1152*(fieldAim.active()?8:7),-1);
  }else if(tinAction==ReachTin){
   int phase=tinTime<3?0:tinTime<6?1:2;
   put(cx-10,cy,20,28,tinLift+560*(3*face+phase));
@@ -176,13 +213,26 @@ void labTools(){
 }
 void toolPrompt(){
  if(mode!=FIELD||room==Tracks)return;
+ if(fieldAim.active()){
+  if(carrying==1){
+   auto goal=canTarget();
+   if(goal.hit!=precision::Blocked)
+    landingMark(precision::foot(goal.at),fieldAim,goal.hit!=precision::Ground);
+   else{
+    auto at=player.foot();auto d=field::direction[face];
+    int x=at.x+d.x*10-camX,y=at.y+d.y*9-3-camY;
+    for(int j=-2;j<=2;++j){pixel(x+j,y+j,125);pixel(x+j,y-j,125);}
+   }
+  }else landingMark({16*weightTarget()+8,128},fieldAim);
+  return;
+ }
  const char* hint=nullptr;
- if(tool==Hauling)hint="{ Set down    @ Short toss";
+ if(tool==Hauling)hint="{ Set down    Hold @ to toss";
  else if(tool==Throwing)return;
  else if(tool==Free&&!carrying&&atWeight())hint="{ Lift by hand";
- else if(tool==Pulling)hint=aligned()?"Move    @ Launch    Release ~ to drop":"~ Pulling";
+ else if(tool==Pulling)hint=aligned()?"Hold @ to aim    Release ~ to drop":"~ Pulling";
  else if(pryZone()||tool==Winding)hint=loadTime>=12?"Release ~ next to the case":"Hold ~ to wind up";
  else if(magnetZone(pip))hint="Hold ~ to pull    Walk to carry";
- else if(room==Lab)hint=carrying?"{ Put down    @ Use":"~ Dash    { Hold    @ Use    ^ Help";
+ else if(room==Lab)hint=carrying?"{ Put down    Hold @ to aim":"~ Dash    { Hold    @ Use    ^ Help";
  if(hint){if(room!=Lab)panel(30,3,180,18);text(room==Lab?12:40,room==Lab?149:8,hint,8);}
 }

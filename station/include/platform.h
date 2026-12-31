@@ -11,20 +11,37 @@ void put(int x,int y,int w,int h,const u8* img,int z=0){
  while(j&&people[j-1].depth>depth){people[j]=people[j-1];--j;}
  people[j]={x,y-h,depth,w,h,img};
 }
+// Clip once per actor. Use one VRAM transfer per pair, including at
+// odd X positions. Never round moving actors to even X for speed.
 FAST void clipped(const Actor& obj){
  int x=obj.x,y=obj.y,w=obj.w,h=obj.h;
  const u8* data=obj.image;
- if(x>=0&&y>=0&&x+w<=240&&y+h<=160){draw(x,y,data,w,h);return;}
- // The train enters and exits through the frame. Keep its long,
- // aligned rows on the halfword path, including both cropped ends.
- if(data==kkTrain&&x>=0&&x+w<=240){
-  if(y<0){data+=(-y)*w;h+=y;y=0;}
-  if(y+h>160)h=160-y;
-  if(h>0)draw(x,y,data,w,h);
+ if(y<0){data-=y*w;h+=y;y=0;}
+ if(y+h>160)h=160-y;
+ int span=w;
+ if(x<0){data-=x;span+=x;x=0;}
+ if(x+span>240)span=240-x;
+ if(span<=0||h<=0)return;
+ if(span==w&&!(x&1)&&!(w&1)&&!((unsigned)data&1)){
+  draw(x,y,data,w,h);
   return;
  }
- for(int j=0;j<h;j++)if(unsigned(y+j)<160){
-  for(int i=0;i<w;i++){int c=data[j*w+i];if(c&&unsigned(x+i)<240)pixel(x+i,y+j,c);}
+ volatile u16* line=screen+y*120+(x>>1);
+ int lead=x&1,n=span-lead;
+ for(int row=0;row<h;++row,line+=120,data+=w){
+  const u8* src=data+lead;
+  volatile u16* dst=line+lead;
+  if(lead&&*data)*line=(*line&255)|(*data<<8);
+  for(int i=0;i<(n>>1);++i){
+   int lo=src[2*i],hi=src[2*i+1];
+   if(lo|hi){
+    unsigned pair=lo|(hi<<8);
+    if(!lo)pair|=dst[i]&255;
+    if(!hi)pair|=dst[i]&65280;
+    dst[i]=pair;
+   }
+  }
+  if((n&1)&&src[n-1])dst[n>>1]=(dst[n>>1]&65280)|src[n-1];
  }
 }
 FAST void landscape(const u8* bg,int stridePx){
@@ -37,7 +54,7 @@ FAST void landscape(const u8* bg,int stridePx){
  }
 }
 #include "air.h"
-const u8* passenger(int kind,int pose){return commuters+784*(20*kind+pose);}
+const u8* passenger(int kind,int pose){return kind==4?duty15+784*pose:commuters+784*(20*kind+pose);}
 int nearWorker(Pt pos){
  if(room!=1)return -1;
  int closest=15,selectedId=-1;
@@ -63,22 +80,27 @@ void stationTime(){
 }
 // Darken the actual surface in its local ramp. A soft outside step and
 // short core preserve the seams of the floor and the colour of the water.
-void shadePixel(int x,int y,int level){
+FAST void shadePixel(int x,int y,int level){
  if(unsigned(x)>=240||unsigned(y)>=160)return;
- int c=(screen[120*y+x/2]>>(8*(x&1)))&255;
- if(c>=40&&c<128)pixel(x,y,(c&~7)+clampI((c&7)-level,7));
- else if(c<40)pixel(x,y,49);
+ auto dst=screen+120*y+(x>>1);
+ unsigned pair=*dst,shift=(x&1)*8;
+ int c=pair>>shift&255;
+ if(c>=128)return;
+ int low=(c&7)-level;
+ int ink=c<40?49:(c&~7)+(low<0?0:low);
+ *dst=(pair&~(255u<<shift))|(ink<<shift);
 }
-void footShade(int x,int y){
+FAST void footShade(int x,int y){
  constexpr int width[]={4,7,8,7,4};
  for(int j=0;j<5;j++)for(int i=-width[j];i<width[j];i++)
   shadePixel(x+i+1,y-4+j,int(j>=1&&j<=3&&i>=-5&&i<4)+1);
 }
-void finishWorld(){
+FAST void finishWorld(){
  // Ground paint is complete before any opaque body, gear or upright prop.
  for(int i=0;i<numPeople;i++){
   auto u=people[i];int foot=u.y+u.h;
-  if((u.h==28&&u.w!=24&&u.depth==foot)||(u.h==24&&u.w==16)||u.image==kkVort||u.image==kkVort+1024||u.image==kkVort+2048)footShade(u.x+u.w/2,foot);
+  if(u.w==36&&u.h==32&&room==3)footShade(u.x+12,foot-1);
+  else if((u.h==28&&u.w!=24&&u.depth==foot)||(u.h==24&&u.w==16)||u.image==kkVort||u.image==kkVort+1024||u.image==kkVort+2048)footShade(u.x+u.w/2,foot);
   else if(u.w==16&&u.h==18&&u.depth==foot){
    for(int j=0;j<4;++j)for(int k=j==3?1:0;k<17;++k)
     shadePixel(u.x+k-1,foot-3+j,j<3?2:1);
@@ -88,6 +110,20 @@ void finishWorld(){
  }
  for(int i=0;i<numPeople;i++)clipped(people[i]);
 }
+FAST void windowShade(){
+  for(int i=0;i<numPeople;i++){
+   auto u=people[i];if(u.h!=28)continue;
+   int X=u.x+u.w/2,Y=u.y+u.h;
+   if(Y<0||Y>=163||u.depth!=Y)continue;
+   int ray=((X+camX)+61*(Y+camY-80)/100+16)%48;
+   if(ray>6&&ray<41){
+    // The window casts a short tapered shadow. Preserve tile seams.
+    constexpr int span[]={3,5,6,5,4,2};
+    for(int j=0;j<6;j++)for(int k=-span[j];k<span[j];k++)
+     shadePixel(X-2*j+k,Y-2+j,j<4?2:1);
+   }
+  }
+}
 void stage(int x,int y,int pose){
  camX=clampI(x-112,room?480:192)&~1;
  camY=room?clampI(y-96,96):0;
@@ -95,10 +131,16 @@ void stage(int x,int y,int pose){
  numPeople=0;
  int t=clockTime,blink=t%157;
  int mood=blink<5?2:blink>113?1:0;
- int man=mode==TALK&&(idx==3||idx==4||idx==9)?3:mood;
- int womanPose=mode==TALK&&idx==10?3:t%193<6?2:t%193<53?1:0;
- put(74,96,28,28,porter+784*man);
- put(138,128,28,28,scarf+784*womanPose);
+ // A check of the time and a letter carefully put away. Let the
+ // traveller finish a thought before she addresses Gordon.
+ int watch=(t+24)%273,letter=(t+113)%321;
+ constexpr int glanceDown[]={2,3,4,5,5,5,6,6,7,7,5,4,3,2};
+ int man=watch<98?glanceDown[watch/7]:watch>=153&&watch<158?1:0;
+ int womanPose=letter<35?2+letter/7:letter<92?6:letter<133?7:letter<152?8:letter<159?9:letter<211?10:letter<218?9:letter<225?2:letter>=279&&letter<284?1:0;
+ if(mode==TALK&&(idx==3||idx==4||idx==9))man=idx==9?7:pageAge<5?8:pageAge<10?9:pageAge<23?10:pageAge<28?9:pageAge<33?8:0;
+ if(mode==TALK&&idx==10)womanPose=pageAge<6?8:pageAge<12?9:10;
+ put(74,96,28,28,watch15+784*man);
+ put(138,128,28,28,letter15+784*womanPose);
  if(room==0){
   put(76,53,24,28,sleeper+672*(t%240<9?2:t%180>110?1:0));
   put(280,52,28,28,passenger(1,14),-1);put(346,96,28,28,passenger(3,9));
@@ -133,28 +175,26 @@ void stage(int x,int y,int pose){
    if(flightTime&&birdX==X){
     int k=flightTime<84?flightTime:165-flightTime;
     put(X+2*k,Y-k*2,16,12,takeoff+192*((k/5)%3),250);
-   }else put(X,Y,16,12,bird+192*((t+X)%112<21?1:(t+X)%112>83?2:0));
+   }else{
+    int j=(t+X)%147;int k=j<23||(j>=39&&j<48)?1:j>=107&&j<132?3:j>=85&&j<94?2:0;
+    put(X+2,Y,12,4,smallContact,-256);
+    put(X-4,Y+2,24,24,hallBird15+576*k,-2);
+   }
   }
   // Counter attendant and trolley bay.
   put(330,78,28,28,passenger(2,14));
-  if(mode==TALK&&idx>=6&&idx<=8&&frameNo%21<8)rect(198-camX,43-camY,4,2,49);
+  // The clock sticks twice on the same second. The window pendants
+  // stay still. Sun paints the floor rather than following the camera.
+  if(t%132==2||t%132==4){
+   for(int j=0;j<7;j++)pixel(119-j-camX,22+j-camY,40);
+  }
+  for(int u:{78,161,315,371,450,548})if((t+u)%169<23){
+   pixel(u-camX,19-camY,63);pixel(u+1-camX,19-camY,62);
+  }
  }
  if(room==1)drawAir();
  fieldArt(x,y,pose);
- if(room){
-  for(int i=0;i<numPeople;i++){
-   auto u=people[i];if(u.h!=28)continue;
-   int X=u.x+u.w/2,Y=u.y+u.h;
-   if(Y<0||Y>=163||u.depth!=Y)continue;
-   int ray=((X+camX)*2+3*(Y+camY))%320;
-   if(ray>46&&ray<172){
-    // The window casts a short tapered shadow. Preserve tile seams.
-    constexpr int span[]={3,5,6,5,4,2};
-    for(int j=0;j<6;j++)for(int k=-span[j];k<span[j];k++)
-     shadePixel(X-2*j+k,Y-2+j,j<4?2:1);
-   }
-  }
- }
+ if(room)windowShade();
  finishWorld();
  if(mode==FIELD){
   int dx=room?700:416,dy=103-camY;

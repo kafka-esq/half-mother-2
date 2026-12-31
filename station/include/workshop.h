@@ -1,6 +1,6 @@
 #pragma once
 #include "kinetics.h"
-#include "motion.h"
+#include "precision.h"
 // The beam occupies a shallow cone. A moving ball gets a wider capture
 // area than a stationary load. No analogue aiming or velocity threshold.
 namespace workshop {
@@ -13,19 +13,22 @@ constexpr bool inReach(Tile feet,int face,Tile prop,int reach){
  int forward=x*dir.x+y*dir.y,side=dist(x*dir.y-y*dir.x);
  return dist(x)+dist(y)<=31 || (forward>=0&&forward<=reach&&side<=22+forward/2);
 }
+struct Arc {int x,y,ticks;};
 struct Magnet {
  kinetics::Body body;
  bool pulling=false,held=false;
  int frames=0,spin=0;
+ precision::Aim aim;
  void reset(int x,int y){*this={};body.place(x,y,0);}
  void take(){pulling=true;frames=0;body.asleep=true;}
  void release(int x,int y,int z,int time){
-  pulling=held=false;
+  aim.clear();pulling=held=false;
   body.age=body.impacts=0;body.launch(x,y,z,time);
  }
+ void launch(Arc arc){release(arc.x,arc.y,0,arc.ticks);}
  void tether(Tile feet,int face,int minX,int maxX,bool sphere,int t){
   auto d=field::direction[face];
-  int x=bound(feet.x+31*d.x,minX,maxX),y=bound(feet.y+22*d.y,75,145);
+  int x=bound(feet.x+31*d.x,minX,maxX),y=bound(feet.y+22*d.y,78,143);
   // A slight lift on the way in, then damped motion. Track the *current*
   // hand even when the holder is walking or turns in the same frame.
   int h=(sphere?7:4)+(face==0?10:face==1?0:3)+((t/10)&1);
@@ -54,6 +57,17 @@ struct Magnet {
   bool side=wall(body.x,body.vx,minX,maxX);
   bool end=wall(body.y,body.vy,78,143);
   return (impact&&body.impacts==1)||side||end;
+ }
+ // Same integrator, bounds and scripted contacts as real play. Piercing
+ // hits do not interrupt the flight. This copy never triggers effects.
+ template<class Solid>
+ Tile firstContact(Arc arc,int minX,int maxX,bool ball,Solid solid)const{
+  Magnet probe=*this;
+  probe.launch(arc);
+  for(int i=0;i<arc.ticks;++i){
+   if(probe.fly(minX,maxX,ball)||solid(probe.body.left(),probe.body.foot()))break;
+  }
+  return {probe.body.left(),probe.body.foot()};
  }
 };
 }

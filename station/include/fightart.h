@@ -37,7 +37,10 @@ constexpr Field field{};
 FAST void interference(){
  screen=(volatile u16*)(0x6000000+page*0xa000);
  int t=frameNo;
- rect(0,0,240,21,80);rect(0,102,240,58,80);
+ // The command strip and header will paint these rows themselves.
+ if(mode==INTERLUDE)rect(0,0,240,21,80);
+ if(mode==FIGHT)rect(0,123,240,37,80);
+ else rect(0,102,240,58,80);
  if(patrol||blade){
   auto dma=(volatile unsigned*)0x40000d4;
   for(int y=21;y<102;y++){
@@ -82,74 +85,152 @@ void fighterShadow(int x,int y,int width){
   rect(x-w,y+r,w*2,1,112);
  }
 }
+#include "battle_type.h"
+namespace contact_art {
+// The warm core breaks into eight tapered rays. Cache both sizes so even
+// the heaviest strike only needs one transparent blit at the contact.
+struct Spark {
+ alignas(4) u8 cells[2][36*34]{};
+ constexpr Spark(){
+  for(int k=0;k<2;k++)for(int y=-16;y<=16;y++)for(int x=-17;x<=17;x++){
+   int u=x<0?-x:x,v=y<0?-y:y;
+   int ray=u+v*5;
+   if(v+u*5<ray)ray=v+u*5;
+   int diag=u+v+4*(u>v?u-v:v-u);
+   if(diag<ray)ray=diag;
+   int d=ray+u+v-10*k;
+   int c=d<6?119:d<13?63:d<19?62:d<22?60:0;
+   cells[k][(16+y)*36+x+18]=c;
+  }
+ }
+};
+constexpr Spark spark{};
+// Continue the orange forearm to the bottom of the scene even on high
+// swings. The original hand cel covers the joint at the cuff.
+struct Sleeve {
+ alignas(4) u8 ink[40*28]{};
+ constexpr Sleeve(){
+  for(int y=0;y<28;y++)for(int i=0;i<22;i++){
+   int x=2+(y>>1)+i;
+   int edge=y-i/3;
+   int c=i==0||i==21?112:i<=2?113:i>=18?97:
+         edge==7?98:edge==8?112:edge==9?61:i<7?61:i<12?60:i<16?59:98;
+   ink[40*y+x]=c;
+  }
+ }
+};
+constexpr Sleeve sleeve{};
+int kick(){
+ static constexpr int offset[]={8,8,6,4,-4,-4,-2,2,2,0};
+ if(mode!=RHYTHM||unsigned(hitAge)>=10)return 0;
+ int recoil=offset[hitAge];
+ if(cascadeMoment())recoil+=recoil/2;
+ return hits&1?-recoil:recoil;
+}
+int entrance(){
+ if(mode!=FIGHT||battleAge>=13)return 0;
+ int d=12-battleAge;
+ return (d*d/4)&~1;
+}
+void connect(int t){
+ bool big=cascadeMoment();
+ int side=hits&1?1:-1;
+ int x=120+side*(hits%3==2?4:12),y=hits%3==2?39:50;
+ if(t<17){
+  // The hooked tip crosses the contact on the first cel, then carries
+  // down through the target. The grip withdraws toward the right corner.
+  int pose=t<4?1:t<9?2:t<13?3:0;
+  int u=shooting?168+clampI(9-t,9)*2:t<4?x+2:t<9?x+6+(t-4)*4:158+(t-9)*4;
+  int v=shooting?48:t<4?y-18+t*2:t<9?y-16+(t-4)*2:48;
+  if(v<48)draw((u&~1)+24,v+39,sleeve.ink,40,49-v);
+  draw(u&~1,v,(shooting?kkShot:kkSwat)+1920*pose,48,40);
+  if(shooting&&t<4){
+   for(int i=0;i<6;i++)rect(x+5+8*i,y+(i*3>>1),8,2,63);
+   if(shotgunBlast)for(int j:{-1,1})for(int i=0;i<5;i++)
+    rect(x+6+9*i,y+j*(13-i*3)+i,7,1,62);
+  }
+  if(shooting&&t>=4&&t<14){
+   int dt=t-4;
+   rect(203+dt*3,52-dt*(11-dt)/2,5,3,112);
+   rect(204+dt*3,53-dt*(11-dt)/2,3,1,62);
+  }
+ }
+ if(t<8)draw(x-18,y-16,spark.cells[t<3||big],36,34);
+ if(t<16){
+  for(int i=0;i<8;i++){
+   int theta=(i*32+hits*7)&255;
+   int r=(big?9:6)+t*(2+(i&1));
+   int u=x+((sineLut[theta]-127)*r>>7);
+   int v=y+((sineLut[(theta+64)&255]-127)*r>>8);
+   if(t<8)glint(u,v,(big?3:2)-t/4,i&1?62:119);
+   else rect(u,v,t<12?3:1,1,i&1?61:95);
+  }
+ }
+ if(big){
+  fight_type::burstWord(t);
+  if(t>=3&&t<21){
+   glint(44-t/2,30-t/3,1+(t/3)%4,62);
+   glint(194+t/2,18+t/3,4-(t/3)%4,63);
+  }
+ }
+ fight_type::pop(65-t/2,59,hitValue,t,big?1:0);
+ if(hits>=2&&!big&&t<21){
+  // A note only appears after a successful follow-up.
+  int nx=156+t,ny=46-t;
+  int c=hits%2?62:86;
+  rect(nx-1,ny,7,4,112);rect(nx+3,ny-8,3,11,112);
+  rect(nx,ny,5,3,c);rect(nx+4,ny-7,1,8,c);rect(nx+5,ny-6,3,2,c);
+ }
+}
+}
 void impactFx(){
- int age=resultAge();
- if(mode==RHYTHM&&hitAge<19){
-  int t=hitAge,side=hits&1?1:-1;
-  int x=120+side*(shooting?19:27),y=hits%3==2?56:42;
-  if(t<11){
-   glint(x,y,6-t/2,shooting?119:62);
-   for(int k=0;k<4;k++)pixel(x+(k&1?1:-1)*(t+3),y+(k&2?1:-1)*(t/2+3),119);
-  }
-  if(t<16)draw(169,43,(shooting?kkShot:kkSwat)+1920*(t/4),48,40);
-  x+=side*17-6;y=51-t*(34-t)/12;
-  if(hitValue>=10){
-   num(x+1,y+1,hitValue,112);num(x-1,y-1,hitValue,112);num(x,y,hitValue,119);
-  }else{
-   char digit[]={char('0'+hitValue),0};
-   text(x+1,y+1,digit,112);text(x-1,y-1,digit,112);text(x,y,digit,119);
-  }
-  if(hits>=2){
-   x=114-side*(30+t);y=63-2*t;
-   int c=hits%2?62:94;
-   rect(x,y,5,3,c);rect(x+4,y-7,1,8,c);rect(x+5,y-6,3,2,c);
-  }
- }
+ if(mode==RHYTHM&&hitAge<28)contact_art::connect(hitAge);
  if(mode!=RESULT||ran)return;
- if(hits>1&&age<36){
-  int x=163+age/2,y=46-age*(36-age)/18;
-  num(x+1,y+1,damage,112);num(x-1,y-1,damage,112);num(x,y,damage,119);
- }
+ int age=resultAge();
+ if(hits>1)fight_type::pop(174+age/2,45,damage,age,1);
+ if(sipping&&healed)fight_type::pop(49,71,healed,age,3);
  if(!win){
-  // Feedback stays clear of the glass and of the moving damage number.
   int t=age-impactAge();
-  if(guarded&&t>=0&&t<12){
-   for(int k=-1;k<=1;k++){
-    int x=91+27*k,y=74-k*k*5-t/2;
-    glint(x,y,1+(12-t)/3,94);
+  if(stun&&t>=0){
+   fight_type::pop(55,69,stun,t,guarded?0:2);
+   if(guarded&&t<12){
+    for(int k=-1;k<=1;k++)glint(91+27*k,74-k*k*5-t/2,1+(12-t)/3,86);
    }
   }
   return;
  }
- if(!blade&&age>=18&&age<60){
+ // Organic enemies already play their own burrow / release sequences.
+ if(!blade&&!arsenal()&&age>=18&&age<60){
   int n=clampI((age-18)/8,4);
   int u=age-18;
-  draw(96+u/4,31-u*(56-u)/70,(patrol?flyGuard:flyDrone)+1920*n,48,40);
+  draw(96+((u/4)&~1),31-u*(56-u)/70,(patrol?flyGuard:flyDrone)+1920*n,48,40);
  }
- if(age>=15&&age<49){
-  int t=age-15;
-  for(int i=0;i<7;i++){
-   int x=121+(i-3)*t*2/3,y=54+(t*(t-22-(i%4)*5))/14;
-   if(y<24||y>79)continue;
+ if(age>=12&&age<48){
+  int t=age-12;
+  if(t<8&&!arsenal())draw(102,33,contact_art::spark.cells[t<5],36,34);
+  for(int i=0;i<9;i++){
+   int x=121+(i-4)*t*2/3,y=54+(t*(t-22-(i%4)*5))/14;
+   if(y<12||y>82)continue;
    int c=i&1?62:116;
    if(t<17){rect(x-1,y-1,4,3,112);rect(x,y,2,1,c);pixel(x+i%3,y-1,119);}
    else if(t<29)pixel(x,y,c);
   }
  }
- if(age>=58&&age<73)glint(131,43,7-(age-58)/2,119);
+ if(age>=58&&age<73&&!arsenal())glint(131,43,7-(age-58)/2,119);
 }
 void scanner(){
  int age=resultAge(),cycle=frameNo%174;
  int pose=cycle<22?0:cycle<35?1:cycle<61?7:cycle<73?1:cycle<110?0:cycle<122?6:cycle<147?8:cycle<160?6:0;
  int dx=(sineLut[(frameNo*2)&255]-127)/30;
  int dy=(sineLut[(frameNo*3)&255]-127)/56;
- if(mode==RHYTHM){pose=2;if(hitAge<8)dx+=hits%2?-4:4;}
+ dx+=contact_art::entrance();
+ if(mode==RHYTHM){pose=2;dx+=contact_art::kick();dy-=clampI(6-hitAge,5);}
  if(mode==FIGHT&&enemyMove==enemy_intent::Move::Flash){
   pose=2;dy=0;
  }
  if(mode==RESULT){
   if(ran){pose=age<12?6:8;dx+=age/2;}
-  else if(age<18){
+  else if(age<18&&hits){
    pose=age<7?0:2;
    dx=(18-age)/3*(age%6<3?1:-1);dy=-clampI(age/4,3);
   }else if(stun>0&&!win){
@@ -160,7 +241,7 @@ void scanner(){
  }
  if(!(win&&age>=18)){
   fighterShadow(120+dx,83,15+dy);
-  draw(88+dx,24+dy,battleDrone+3584*pose,64,56);
+  draw((88+dx)&~1,24+dy,battleDrone+3584*pose,64,56);
  }
  impactFx();
 }
@@ -177,11 +258,13 @@ void batonEnemy(){
   }else if(enemyMove==Move::Sweep)key=1;
  }
  if(!(win&&age>=18)){
-  int x=76+(mode==RESULT&&!ran&&age<12?(age%6<3?3:-3):0);
+  int x=76+(mode==RESULT&&!ran&&hits&&age<12?(age%6<3?3:-3):0);
   if(mode==RESULT&&guarded&&age>=impactAge())x-=clampI(impactAge()+9-age,8);
-  if(mode==RHYTHM&&hitAge<8)x+=hits%2?-3:3;
-  fighterShadow(120,79,21);
-  draw(x,18,patrolBattle+5632*key,88,64);
+  x+=contact_art::entrance()+contact_art::kick();
+  int advance=mode==RESULT&&!win&&!ran&&stun?clampI(7-distanceI(age-impactAge()),7):0;
+  int lift=mode==RHYTHM?clampI(6-hitAge,4):0;
+  fighterShadow(x+44,79+advance/2,21+advance);
+  draw(x&~1,18+advance/2-lift,patrolBattle+5632*key,88,64);
  }
  impactFx();
 }

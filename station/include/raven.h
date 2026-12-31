@@ -86,14 +86,15 @@ void receive(){
 }
 const char* help(){
  if(isKitchen())return "Check the table and the thermos.\nThe rug marks the way back out.";
- if(site==Lane)return got(Door)?"East to the switchyard. Hold ~ to\nrecall the saw. @ Launch   { Lower":"~ Pull the blade. Face east, @ to fire.\nCut through the boards by the mill.\nLook for a lit door near the start.";
- if(site==Yard13)return got(PowerOff)?"Head east through the fence.":"Shoot the tank at the red lock.\nThen use the switch to the west.\n~ Pull    @ Launch    { Lower";
+ if(site==Lane)return got(Door)?"East to the switchyard.\n~ Recall the saw.   { Lower\nHold @ to aim. Release to throw.":"~ Pull the blade. Face east.\nHold @ to aim. Release to throw.\nCut through the boards by the mill.\nLook for a lit door near the start.";
+ if(site==Yard13)return got(PowerOff)?"Head east through the fence.":"Shoot the tank at the red lock.\nThen use the switch to the west.\n~ Pull    { Lower\nHold @ to aim. Release to throw.";
  if(site==Roofs)return got(Gift)?"East to the lift. The shotgun stops a\nleaping enemy in one hit.":"Go to the tower. Hold ~ to catch.\nIf you miss, pick it up with @.";
  if(site==Crossing)return got(Crossed)?"The path east leads to the graves.":"Use the red handle by the edge.\nGet on the platform with @.";
  if(site==Graves)return "Walk with Grigori to the east gate.\n{ Guard as a blow is coming.\n@ Talk or check a grave";
  return got(Cart)?"Follow the rails toward daylight.":"Release the brake by the trolley.\nStand to its left and press @ to push.\nKeep clear of the tracks.";
 }
 void battleStart(int n){
+ gun.aim.clear();
  cur=n;auto& e=enemies[n];buck=shells()!=0;
  fight(false,false,e.wait>0);
  enemyKind=enemy_intent::Kind(int(enemy_intent::Kind::Zombie)+e.type);
@@ -139,31 +140,42 @@ void threat(int n){
  if(site==Shaft&&!cartRolling&&e.x<190)e.x=190;
  if(near(e.x,e.y,14,12)&&e.offset<6)battleStart(n);
 }
-void shot(bool soft){
+int rightWall(){return site==Yard13?356:470;}
+workshop::Arc aimedArc(){
  auto d=field::direction[face];
- int reach=soft?38:236;
- int u=x+d.x*reach,v=y+d.y*(soft?29:64);
- if(!soft&&face==2&&site==Yard13&&x<315&&distanceI(y-111)<28&&u>292){
-  u=321;v=109;
+ int reach=gun.aim.reach(46,site==Lane?224:220);
+ int u=x+d.x*reach,v=y+d.y*gun.aim.reach(35,64);
+ if(face==2&&site==Yard13&&x<315&&distanceI(y-111)<28&&u>292){
+  // Keep the existing lock assist inside the selected range.
+  u=bound(u,293,321);v=bound(y,94,126);
  }
- gun.release(bound(u,10,470),bound(v,91,145),0,soft?6:14);
+ return {bound(u,10,470),bound(v,91,145),14};
+}
+bool stopsShot(int u,int v){
+ return (site==Lane&&u>=339&&!got(Door))||
+        (site==Yard13&&distanceI(u-315)<23&&distanceI(v-110)<22);
+}
+void shot(bool soft){
+ if(soft){
+  auto d=field::direction[face];
+  gun.release(bound(x+d.x*38,10,470),bound(y+d.y*29,91,145),0,6);
+ }else gun.launch(aimedArc());
  bladeOut=!soft;
  if(!soft){flame=7;FX(eject);}else FX(stepfx);
 }
 void prop(){
  if(!loose())return;
- if(holding()){gun.tether({x,y},face,13,site==Lane&&!got(Door)?342:468,true,time);return;}
+ if(holding()){gun.tether({x,y},face,13,site==Lane&&!got(Door)?342:rightWall()-2,true,time);return;}
  auto& b=gun.body;
  if(b.asleep)return;
- bool impact=gun.fly(10,470,true);
+ bool impact=gun.fly(10,rightWall(),true);
  int u=b.left(),v=b.foot();
  if(bladeOut){
   auto& e=enemies[0];
   if(!got(e.bit)&&distanceI(e.x-u)<19&&distanceI(e.y-v)<22)drop(e);
-  if(site==Lane&&u>=339&&!got(Door)){
-   pop(357,v-12);b.place(349,v,0);mark(Door);bladeOut=false;
-  }else if(site==Yard13&&distanceI(u-315)<23&&distanceI(v-110)<22){
-   pop(315,98);mark(Chain);FX(buckshot);return;
+  if(stopsShot(u,v)){
+   if(site==Lane){pop(357,v-12);b.place(349,v,0);mark(Door);bladeOut=false;}
+   else{pop(315,98);mark(Chain);FX(buckshot);return;}
   }
  }
  if(impact){
@@ -172,7 +184,7 @@ void prop(){
  }
 }
 void use(){
- if(holding()){shot(false);return;}
+ if(holding()){gun.aim.hold();idle=0;return;}
  if(isKitchen()){
   if(x>=166&&y<110)say(35);
   else if(x>=46&&x<139&&y<117){say(got(Toast)?29:28);mark(Toast);}
@@ -258,7 +270,7 @@ bool sequence(){
  }
 }
 bool tick(){
- if(keypad::start_pressed()){mode=MENU;FX(acceptfx);return true;}
+ if(keypad::start_pressed()){gun.aim.clear();mode=MENU;FX(acceptfx);return true;}
  if(keypad::select_pressed())glance=glance?0:65;
  else if(glance)--glance;
  ++time;++idle;if(pause)--pause;if(flame)--flame;if(hit)--hit;if(alarm)--alarm;
@@ -266,6 +278,15 @@ bool tick(){
  if(sequence()){sync();return true;}
  int dx=int(keypad::right_held())-keypad::left_held();
  int dy=int(keypad::down_held())-keypad::up_held();
+ if(gun.aim.active()){
+  idle=glance=0;
+  if(keypad::l_pressed()||!keypad::a_held())shot(keypad::l_pressed());
+  else{
+   int dir=heldDir();if(dir>=0)face=dir;
+   gun.aim.hold();
+  }
+  dx=dy=0;
+ }
  if(dx||dy){
   glance=0;
   face=dx?(dx>0?2:3):(dy>0?0:1);
@@ -398,7 +419,7 @@ void hints(){
  if(idle<20||idle>108||act==Ride||act==Board)return;
  const char* s=nullptr;
  if(site==Lane&&near(32,88,19,17))s="@ Go inside";
- else if(loose()&&holding())s="@ Launch    { Lower";
+ else if(loose()&&holding())s="Hold @ to aim    { Lower";
  else if(site==Lane&&!got(Door))s="~ Pull saw blade";
  else if(site==Yard13&&!got(Chain))s="~ Pull tank    Aim at the red lock";
  else if(site==Yard13&&!got(PowerOff))s="@ Switch off the power";
@@ -410,12 +431,16 @@ void hints(){
 void world(){
  // Let a fast launch lead the player for a moment. The shooter remains
  // inside the frame, except for a deliberate cutaway to the mine trolley.
+ bool aiming=mode==FIELD&&gun.aim.active();
+ Pt point{};
+ if(aiming)point=gun.firstContact(aimedArc(),10,rightWall(),true,stopsShot);
  if(mode==FIELD){
   int aim=x-100;
+  if(aiming)aim=(x+point.x)/2-120;
   if(bladeOut&&loose())aim=bound(gun.body.left()-113,aim,x-8);
   if(hit&&hitX>x)aim=bound(hitX-147,aim,x-4);
   if(cartRolling||(site==Shaft&&hit))aim=cartX-110;
-  pan+=bound(aim-pan,-6,cartRolling?9:12);
+  pan+=bound(aim-pan,aiming?-12:-6,cartRolling?9:12);
  }
  pan=bound(pan,0,240);
  camX=isKitchen()?0:pan&~1;camY=numPeople=0;
@@ -444,6 +469,7 @@ void world(){
   }
  }
  finishWorld();
+ if(aiming)landingMark(point,gun.aim,stopsShot(point.x,point.y));
  if(hit)east::debris(hitX-camX,hitY,17-hit,20);
  hints();
 }

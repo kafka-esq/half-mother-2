@@ -206,8 +206,8 @@ steps=[
 .######....#hhth#.
 ...........######.
 ..................`]
-// All clothing and direction sheets use one set of measured support poses.
-// The can interaction assembles its own grips in grasp.js from these feet.
+// Tool and vehicle composites still sample the original model sheet.
+// atelier.js installs the final movement art once those parts are built.
 for(const [id,sheet] of Object.entries(garb12.sheets()))emit(id,sheet)
 // Slumped night worker. The hat follows the head, the shoes stay on the floor.
 let seated=[]

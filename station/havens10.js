@@ -183,6 +183,7 @@
  // A blanket and an abandoned book on the crate.
  q(162,108,14,12,18);rows(164,116,10,[17,20]);paper(178,109,71)
  entry(66)
+ require('./kanal15')('Loft10',{a,w,h,p,r,l,o,b,q,cable,stamp})
  emit('kkLoft10')
 
  function stone(c){
@@ -279,6 +280,7 @@
  worktop(160,110,32,114);mug(183,114);paper(169,112,71)
  patch(161,101,12,13,113);r(163,94,1,8,112);rows(163,104,8,[19,20,112,113,114,112,114,112])
  entry(114)
+ require('./kanal15')('Depot10',{a,w,h,p,r,l,o,b,q,cable,stamp})
  emit('kkDepot10')
 
  function corrugation(c){
@@ -362,6 +364,7 @@
  worktop(160,110,32,50);patch(162,102,15,12,98);rows(163,108,13,[112,109]);r(168,108,4,3,115)
  mug(185,114);path(112,168,127,174,125,183,126,189,132,203,132,223,110)
  entry(66)
+ require('./kanal15')('Shop10',{a,w,h,p,r,l,o,b,q,cable,stamp})
  emit('kkShop10')
 
  // Spillway control house. Amber corrugated iron and the blue glow
@@ -418,6 +421,7 @@
  for(let x of [165,183])cols(x,115,10,[112,114,115,112])
  wheel(175,106,107);r(171,119,10,1,112);rows(171,120,10,[115,112,115])
  entry(114)
+ require('./kanal15')('Power10',{a,w,h,p,r,l,o,b,q,cable,stamp})
  emit('kkPower10')
 
  // Pontoon. The free-standing frame leaves 2 x 20px working bays.
@@ -512,6 +516,7 @@
  for(let x of [100,132])patch(x,143,8,20,114)
  for(let y=145;y<160;y+=4)rows(108,y,24,[69,67,65,112])
  exitMark()
+ require('./kanal15')('Pontoon10',{a,w,h,p,r,l,o,b,q,cable,stamp})
  emit('kkPontoon10')
 
  // Light keeper's lookout. A gap in the hills puts the setting sun and
@@ -610,6 +615,7 @@
  q(174,110,14,12,112);q(175,111,12,10,105)
  rows(176,117,10,[106,107,109]);r(178,111,1,6,107)
  entry(66)
+ require('./kanal15')('Lookout10',{a,w,h,p,r,l,o,b,q,cable,stamp})
  emit('kkLookout10')
 
  // Trawler cabin. Salt streaks, a dim reflection under each porthole
@@ -708,6 +714,7 @@
  }
  for(let x of [164,170,176,182]){disk(x,110,[112,108,107]);p(x-1,109,111)}
  entry(114)
+ require('./kanal15')('Wreck10',{a,w,h,p,r,l,o,b,q,cable,stamp})
  emit('kkWreck10')
 
  // East of the locks. Keep the water at (76,109) free for the boat.

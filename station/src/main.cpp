@@ -106,7 +106,7 @@ extern int cooldown;
 static_assert(sizeof(lines)/sizeof(lines[0])==272+sizeof(detailTitles)/sizeof(*detailTitles));
 int idx,last;
 bool revealed;
-const char* labels[]={"TRAIN","ARRIVALS","BACK ROOM","CHECKPOINT","PLAZA","COURTYARD","APARTMENT","ROOFTOPS","WAREHOUSE","LIFT","PASSAGE","KLEINER LAB","TRANSMITTER","SUBSTATION","RAIL SIDING","ROUTE KANAL","BOXCAR","DRAIN","SAFE HOUSE","PUMP ROOM","AIRBOAT","SPILLWAY","RIVER RUN","WATER HAZARD","BLACK MESA EAST","RAVENHOLM","HIGHWAY 17","AMBUSH","PRACTICE"};
+const char* labels[]={"TRAIN","ARRIVALS","BACK ROOM","CHECKPOINT","PLAZA","COURTYARD","APARTMENT","ROOFTOPS","WAREHOUSE","LIFT","PASSAGE","KLEINER LAB","TRANSMITTER","SUBSTATION","RAIL SIDING","ROUTE KANAL","BOXCAR","DRAIN","SAFE HOUSE","PUMP ROOM","AIRBOAT","SPILLWAY","RIVER RUN","WATER HAZARD","BLACK MESA EAST","RAVENHOLM","HIGHWAY 17","AMBUSH","PRACTICE","LOW TIDE"};
 const char* speaker(int i){
  if(i>=272)return detailTitles[i-272];
  if(i>=223){
@@ -179,20 +179,20 @@ void enter(int n){
  chart=false;
  if(mode==TITLE)found=rehearsal?0:save.met;
  if(n<=Rail||(n==Hazard&&from==River)||(n==Mesa&&from==Hazard)||(n==Raven&&from==Mesa))found=0;
- if(n==Highway&&from==Raven)found&=7<<24;
- if(n==Highway&&mode==TITLE&&rehearsal)found=3<<24;
+ if((n==Highway&&from==Raven)||(n==LowTide&&from==Highway))found&=7<<24;
+ if((n==Highway||n==LowTide)&&mode==TITLE&&rehearsal)found=3<<24;
  if(n==room&&mode!=TITLE){
   found=checkFound;
   if(mode==MENU){hp=checkHealth;tea=checkTea;}
  }
  // The room-entry inventory belongs to the checkpoint. Death and Reset
  // restore spent rounds, while the next room inherits the actual remainder.
- if(n<=Rail||n>Highway)ammo=0;
+ if(n<=Rail||(n>Highway&&n!=LowTide))ammo=0;
  else if(mode==TITLE)ammo=rehearsal?3:clampI(save.cleared-1,12);
  else if(n==room)ammo=checkAmmo;
  checkAmmo=ammo;
  if(n==0){BED(rails);}else if(n==Roof){BED(pursuit);}else if(n==1||n==4){SCORE(arrival);}else{BED(air);}
- returnLight=clockTime=0;flightTime=0;room=n;armed=n>=Rail;hasPistol=n>Rail&&n<=Highway;listening=false;pip={2,6};face=2;carrying=0;cleared=false;climbing=privacy=retreat=escort=whiteout=0;guardY=6;
+ returnLight=clockTime=0;flightTime=0;room=n;armed=n>=Rail;hasPistol=n>Rail&&(n<=Highway||n==LowTide);listening=false;pip={2,6};face=2;carrying=0;cleared=false;climbing=privacy=retreat=escort=whiteout=0;guardY=6;
  cells[0]={5,7};cells[1]={10,3};cells[2]=n==2?Pt{8,4}:Pt{-16,-16};revealed=called=motionFrame=false;
  if(n>=Yard)pip=n==Lift?Pt{6,6}:Pt{1,n==Loft?5:6};
  player.reset(pip,face);boxStep.reset({},0);contact=activeBox=queuedDir=-1;pending=gait=0;
@@ -210,7 +210,7 @@ void enter(int n){
 void advance(){
  if(idx<last){pageAge=0;++idx;if(idx==62){escort=1;FX(radio);}else if(idx==14){privacy=31;FX(unmask);}else ping(1740,1);return;}
  mode=FIELD;contact=-1;
- if(idx>=272){if(room==Raven)raven::advance();else if(room==Highway)coast::advance();return;}
+ if(idx>=272){if(room==Raven)raven::advance();else if(room==Highway)coast::advance();else if(room==LowTide)tide::advance();return;}
  if(room==Lab)return;
  if(redRoom()){advanceRed();return;}
  if(inKanal()){advanceKanal();return;}
@@ -245,6 +245,7 @@ bool obstacle(Pt p){
  if(p.x<1||p.x>13||p.y<3||p.y>8)return true;
  if(room<2&&(p==Pt{5,5}||p==Pt{9,7}))return true;
  if(room==2&&(p==Pt{3,4}||p==Pt{11,3}||boxAt(p)>=0||(p.y==6&&p.x>=6&&p.x<=9)))return true;
+ if(room==3&&p.y<4)return true;
  if(room==3&&(p==Pt{11,guardY}||p==Pt{10,4}))return true;
  return false;
 }
@@ -336,7 +337,7 @@ int detailAt(Pt p){
   if(p.y==7&&(p.x==16||p.x==17))return 4;
  }else if(room==1){
   if(p.y==4){
-   if(p.x==1||p.x==2)return 6;
+   if(p.x>=6&&p.x<=8)return 6;
    if(p.x==21||p.x==22||p.x==23)return 5;
   }
   if(p.y==11){
@@ -346,7 +347,7 @@ int detailAt(Pt p){
   if(p.y==12&&p.x>=17&&p.x<=20)return 8;
   if(p.y==9&&(p.x==12||p.x==27||p.x==36))return 9;
  }else if(room==2&&called&&p==Pt{11,3})return 11;
- else if(room==3&&!carrying&&p.y==2&&p.x>=11)return 10;
+ else if(room==3&&!carrying&&p.y==3&&p.x>=11)return 10;
  else if(room==Research&&p==Pt{12,8})return 12;
  return -1;
 }
@@ -517,8 +518,9 @@ void tick(){
  switch(mode){
  case TITLE:
   armed=false;rehearsal=false;
-  if(keypad::r_pressed()||keypad::l_pressed()||b){
-   previewRoom=b?0:(previewRoom+(keypad::r_pressed()?1:Count))%(Count+1);
+  if(keypad::down_pressed()){previewRoom=LowTide+1;FX(cursorfx);}
+  else if(keypad::r_pressed()||keypad::l_pressed()||b){
+   previewRoom=b?0:(previewRoom+(keypad::r_pressed()?1:Count-1))%Count;
    FX(cursorfx);
   }else if(previewRoom&&a){
    rehearsal=true;hp=48;tea=1;enter(previewRoom-1);
@@ -553,11 +555,12 @@ void tick(){
   break;
  case FIELD:if(!directed())walk();break;
  case DOWN:if(a){hp=48;tea=checkTea;enter(room);}break;
- case ENDING:if(room==Raven&&a){enter(Highway);break;}if(s){mode=TITLE;music::stop();}break;
+ case ENDING:if(room==Highway&&a){enter(LowTide);break;}if(room==Raven&&a){enter(Highway);break;}if(s){mode=TITLE;music::stop();}break;
  default:combat();
  }
 }
 void world(){
+ if(room==LowTide){tide::world();return;}
  if(room==Highway){coast::world();return;}
  if(room==Raven){raven::world();return;}
  const auto feet=player.foot();int x=feet.x-8,y=feet.y-16;
@@ -565,7 +568,7 @@ void world(){
  if(room<2){
   stage(x,y,pose);return;
  }
- const u8* bg[]={carriage,terminal0,terminal1,terminal2,square,courtyard,flat,rooftops,warehouse,liftCab,passageRed,labRed,teleportRoom,substationRed,trackRed,kkYard,kkCar,kkDrain,kkShelter,kkSluice,kkDock,kkReach,kkRiver,kkLoft10,kkAirlock11,kkLane13,kkLaunch14,testFloor,testFloor};
+ const u8* bg[]={carriage,terminal0,terminal1,terminal2,square,courtyard,flat,rooftops,warehouse,liftCab,passageRed,labRed,teleportRoom,substationRed,trackRed,kkYard,kkCar,kkDrain,kkShelter,kkSluice,kkDock,kkReach,kkRiver,kkLoft10,kkAirlock11,kkLane13,kkLaunch14,testFloor,testFloor,kkTide15};
  static_assert(sizeof(bg)/sizeof(*bg)==Count);
  camX=camY=numPeople=0;
  if(room==Reach)reachBase();else if(room==River)riverBase();else if(room==Hazard)hazBase();else if(room==Mesa)eastBase();else backdrop(bg[room]);
@@ -583,7 +586,11 @@ void world(){
   if(phase&&!live)draw(180,2,privacyDark,52,30);
   else drawCallScreen(180,2,frameNo,live?(speaking?2:1):0);
   bool masked=idx<=13||(idx>=60&&idx<=62);
-  put(42,80,28,28,(masked?warden:mate)+784*(mode==TALK&&idx==15?3:mood));
+  if(masked)put(42,80,28,28,warden+784*mood);
+  else{
+   int key=mode==TALK&&idx==15?7:mode==TALK&&idx==16?3:mode==TALK&&idx==17?6:blink<5?1:0;
+   put(42,80,28,28,quiet15+784*key);
+  }
   put(96,112,64,20,barrier);
   for(int i=0;i<3;i++){
    bool moving=i==activeBox;
@@ -604,8 +611,17 @@ void world(){
  }
  if(canRoom())renderTin(x,y);
  if(room==3){
+  // An arrival bay has overhead patrols, but this one belongs to
+  // the officer. Here the camera simply follows the course of the can.
+  int t=clockTime%400,drift=distanceI(t-200);
+  int hx=40+drift/2,hy=61+(sineLut[(clockTime*3)&255]-127)/40;
+  int lensKey=t<12||t>387||distanceI(t-200)<12?0:t<200?3:4;
+  if(tinAction!=Still&&tinAction!=ReachTin)lensKey=tin.left()<hx?3:4;
+  put(hx-14,hy,28,24,overheadDrone+672*lensKey,500);
+  put(hx-6,hy+43,12,4,smallContact,-256);
   int gy=guardY*16+16+(6-guardY)*retreat;
-  put(170,gy,28,28,retreat?passenger(4,(guardY==7?10:15)+(retreat/4&3)):warden+784*(mode==TALK&&!cleared?3:mood));
+  int baton=mode==TALK&&idx==21?1+clampI(pageAge/3,9):mode==TALK&&!cleared?1:0;
+  put(170,gy,28,28,retreat?passenger(4,(guardY==7?10:15)+(retreat/4&3)):baton15+784*baton);
  }
  if(room==Arena)trialArt();
  if(room==Lab){labStage();labTools();}
@@ -670,9 +686,10 @@ void render(){
     text(75,115,"POINT INSERTION",62);
     text(15,131,"@ New game",94);
     text(119,131,hasSave?"^ Continue":"^ Skip intro",94);
-    text(15,146,"{ } Explore",85);text(119,146,music::playing()?"% Stop":"% Suit cue",85);
+    text(15,146,"{ }",85);text(49,146,"Down Shore",62);text(119,146,music::playing()?"% Stop":"% Suit cue",85);
    }
   }else{
+   if(room==LowTide){tide::ending();return;}
    if(room==Highway){coast::ending();return;}
    if(room==Raven){
     backdrop(kkDawn13);
@@ -699,21 +716,33 @@ void render(){
  if(mode==FIELD||mode==TALK||mode==MENU){
   world();
   if(chart){paintChart();return;}
-  if(mode==FIELD&&room!=Raven&&room!=Highway&&!climbing&&!glance){fieldHints();ambientSpeech();}
+  if(mode==FIELD&&room!=Raven&&room!=Highway&&room!=LowTide&&!climbing&&!glance){fieldHints();ambientSpeech();}
   chargeMeter();focusBrackets();
   if(mode==TALK){
    if(whiteout||(room==Lift&&ride<27))return;
    const char* speech=lines[idx];
-   int portrait=room==Highway?coast::portrait():idx>=272?(room==Raven&&raven::speaking()?9:-1):idx>=223?eastPortrait():idx>=132?-1:idx>=83?redPortrait():(idx>=28&&idx<=31)||(idx>=73&&idx<=75)?4:idx==3||idx==4||idx==5||idx==9?0:idx==10?1:idx==11||idx==12||idx==13||(idx>=60&&idx<=62)||idx==66||(idx>=18&&idx<=21)?2:idx==14||idx==15||idx==16||idx==17||idx==22||idx==24||idx==27||(idx>=47&&idx<59&&idx!=50&&idx!=52&&idx!=56)?3:-1;
+   int portrait=room==LowTide?(idx<=380||idx>=387?11:-1):room==Highway?coast::portrait():idx>=272?(room==Raven&&raven::speaking()?9:-1):idx>=223?eastPortrait():idx>=132?-1:idx>=83?redPortrait():(idx>=28&&idx<=31)||(idx>=73&&idx<=75)?4:idx==3||idx==4||idx==5||idx==9?0:idx==10?1:idx==11||idx==12||idx==13||(idx>=60&&idx<=62)||idx==66||(idx>=18&&idx<=21)?2:idx==14||idx==15||idx==16||idx==17||idx==22||idx==24||idx==27||(idx>=47&&idx<59&&idx!=50&&idx!=52&&idx!=56)?3:-1;
    int height=34,pageSize=0;
    for(auto ptr=speech; *ptr; ++ptr){++pageSize;if(*ptr=='\n')height+=11;}
    if(portrait>=0&&height<54)height=54;
-   int top=room==Raven&&raven::site==raven::Roofs?157-height:((room==Reach||room==River||room==Hazard||room==Mesa||room==Raven||room==Highway)&&feetForText()>96)?3:(redRoom()||inKanal())?157-height:(room==3||(room>=Yard&&pip.y>=6)||((room==0||room==1)&&pip.y>=6&&idx>=3&&idx!=6&&idx!=7&&idx!=8))?3:157-height;
+   int top=room==Raven&&raven::site==raven::Roofs?157-height:((room==Reach||room==River||room==Hazard||room==Mesa||room==Raven||room==Highway||room==LowTide)&&feetForText()>96)?3:(redRoom()||inKanal())?157-height:(room==3||(room>=Yard&&pip.y>=6)||((room==0||room==1)&&pip.y>=6&&idx>=3&&idx!=6&&idx!=7&&idx!=8))?3:157-height;
    panel(4,top,232,height,94);
    int left=portrait<0?13:62;
    if(portrait>=0){
-    const u8* art[]={port0,port1,port2,port3,rescuePortrait,kleinerPortrait,kkEliPortrait11,kkMossPortrait11,kkDogPortrait11,kkPriestPortrait13,kkColonelFace14};
-    draw(10,top+(height-44)/2,art[portrait]+1936*(frameNo%189<4?2:pageAge<pageSize/2+5&&pageAge%8<4?1:0),44,44);
+    const u8* art[]={port0,port1,port2,port3,rescuePortrait,kleinerPortrait,kkEliPortrait11,kkMossPortrait11,kkDogPortrait11,kkPriestPortrait13,kkColonelFace14,kkLookout15};
+    int expression=frameNo%189<4?2:pageAge<pageSize/2+5&&pageAge%8<4?1:0;
+    // These six heads have acting keys, not universal blink and jaw
+    // channels. Keep a pose across a phrase instead of flashing a grin.
+    if(portrait>=1&&portrait<=6){
+     bool opening=pageAge<8,talking=pageAge<pageSize/2+3;
+     if(portrait==1)expression=opening?2:talking?1:3;
+     if(portrait==2)expression=opening?2:talking?1:3;
+     if(portrait==3)expression=(idx==15||idx==14)?(opening?1:2):idx==16||idx==17||idx==24||idx==27?3:talking?1:0;
+     if(portrait==4)expression=idx==250||idx==251||idx==252?(opening?1:2):idx>=259||idx==74||idx==75?3:talking?1:0;
+     if(portrait==5)expression=idx>=103&&idx<=131?3:idx==86?2:talking?1:0;
+     if(portrait==6)expression=idx==233?2:idx>=253?3:talking?1:0;
+    }
+    draw(10,top+(height-44)/2,art[portrait]+1936*expression,44,44);
     rect(57,top+6,1,height-12,49);
    }
    rect(left,top+15,225-left,1,49);rect(left,top+15,16,1,60);
@@ -741,7 +770,7 @@ void render(){
  battleScreen();
 }
 int main(){
- core::init();mmSetVBlankHandler(sampleBeat); sram::read(save);hasSave=save.magic==0x115701&&save.room>=0&&save.room<Arena&&save.hp>0&&save.hp<=48;
+ core::init();mmSetVBlankHandler(sampleBeat); sram::read(save);hasSave=save.magic==0x115701&&save.room>=0&&(save.room<Arena||save.room==LowTide)&&save.hp>0&&save.hp<=48;
 
  for(int i=0;i<int(sizeof(colors)/2);i++)((volatile u16*)0x5000000)[i]=colors[i];
  for(int n=0x20;n<=0x2e;n+=2)IO(n)=(n==0x20||n==0x26)?256:0;

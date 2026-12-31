@@ -69,7 +69,7 @@ def miss():
     assert val('foe') == 7 and flag('guarded') and val('hp') == 47
     inventory(2, 4)
     play('4:b 24')
-    assert val('selected') == 2
+    assert val('selected') == 4  # Escape follows Guard and the tea flask.
     play('4:A 130')
     scene('escape', ROOFS, FIELD)
     assert flag('ran') and not got(RUNNER) and rv('pause') > 0

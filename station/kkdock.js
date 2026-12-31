@@ -253,6 +253,7 @@
   path(113,0,146,32,146,39,152,68,152,77,158)
   bag(8,144,49);box(25,149,19,15);drum(205,147);box(222,142,20,18)
   rows(0,156,240,[112,48,113,112])
+  require('./kanal15')('Shelter',{a,w,h,p,r,l,o,b,q,cable,stamp})
   emit('kkShelter')
  }
  function dock(){
@@ -406,6 +407,7 @@
   box(3,142,23,20);box(25,149,19,15);drum(45,146,true)
   rows(0,154,159,[112,67,66,72,113,112])
   for(let i=10;i<155;i+=19){p(i,155,69);p(i,156,112)}
+  require('./kanal15')('Dock',{a,w,h,p,r,l,o,b,q,cable,stamp})
   emit('kkDock')
  }
  // Boat frames are layered over a fixed waterline. The propeller is seen

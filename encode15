@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Four continuous sections of controller-only footage. Raw frames stay in tmp.
+set -euo pipefail
+cd "$(dirname "$0")"
+: "${MGBA_CORE:?Set MGBA_CORE to the mGBA libretro shared library}"
+dest="${1:-/tmp/Half-Mother-2-0.15-4x.mp4}"
+root="${CAPTURE_DIR:-$(mktemp -d)}"
+mkdir -p "$root"
+root=$(cd "$root" && pwd)
+: >"$root/clips"
+rate=$(python3 capture_rate.py)
+film() {
+    local id=$1 start=$2
+    shift 2
+    local dir="$root/$id"
+    CAPTURE_DIR="$dir" python3 record.py +film "$@"
+    ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgb24 -s 240x160 -framerate 16777216/280896 -i "$dir/movie.rgb" \
+        -f s16le -ar "$rate" -ac 2 -i "$dir/film.pcm" -ss "$start" -vf 'scale=iw*4:ih*4:flags=neighbor' \
+        -vcodec libx264 -threads 4 -preset veryfast -crf 14 -pix_fmt yuv420p -ar 48000 -c:a aac -b:a 128k -movflags +faststart "$dir/out.mp4"
+    echo "file '$dir/out.mp4'" >>"$root/clips"
+}
+film arrivals 2.60 80 4:R 16 4:R 16 4:A 30 4:A 12 4:A 12 4:A 40 '!hall' 95 90:r '!window' 32 108:r '!queue' 30 79:r '!papers' 71
+film checkpoint 2.87 80 4:R 15 4:R 15 4:R 15 4:R 15 4:A 109 '!order' 4:A 26 41:r 20 4:A 6 '!pickup' 110 '!carry' 4:A 16 28:A '!aim' 9 '!throw' 11 '!flight' 45 '!landed' 22:r 24 4:A 87 4:A 17 3:r 20 56:A '!bullseye' 16 '!release' 82 '!cop' 4:A 170 '!return'
+CAPTURE_DIR="$root/probe" python3 test_cascade15.py chain > "$root/chain.log"
+read -ra keys <<<"$(grep '^chain ' "$root/chain.log"|cut -d' ' -f2-)"
+film cascade 2.02 "${keys[@]}" 85
+CAPTURE_DIR="$root/coast" WRITE_TIDE="$root/quiet.in" python3 test_tide15.py >"$root/tide.log"
+read -ra keys <<<"$(cat "$root/quiet.in")"
+film low-tide 1.81 "${keys[@]}"
+ffmpeg -loglevel error -y -f concat -safe 0 -i "$root/clips" -c copy -movflags +faststart "$dest"
+echo "$dest"

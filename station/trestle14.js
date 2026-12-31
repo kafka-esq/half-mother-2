@@ -280,6 +280,22 @@
   }
   for(let x of [3,89,155,262,427,510])mooring(x,149)
   opening()
+  // The jaundiced reflection of the boom falls in broken slabs across
+  // the apron. The raised ramp and striping keep their original edges.
+  for(let u=0;u<143;u++){
+   const x=u+143,y=115-Math.floor(u/11)
+   for(let dy=0;dy<12;dy++){
+    if(dy>1&&dy<10&&Math.abs((u%18)-9)!==dy-1)continue
+    const k=x+(y+dy)*w
+    if(a[k]>=66&&a[k]<=69)a[k]--
+   }
+  }
+  for(const [x,t] of [[21,28],[186,51],[370,39],[520,33]]){
+   for(let j=0;j<7;j++)for(let i=0;i<t;i++){
+    const k=x+i+j+(87+j)*w
+    if(a[k]>=66&&a[k]<=69)a[k]--
+   }
+  }
   emit('kkSalvage14')
  }
  salvage()
@@ -516,6 +532,18 @@
   rows(x+6,58,15,48,68,66,48);rows(x+6,81,15,48,68,66,48)
   for(let j=66;j<80;j++)r(x+11+(j>>2)%2,j,4,1,j%6<3?61:48)
   r(x+29,62,w-x,1,89);r(x+29,65,w-x,1,48)
+  // Wires and the glow of the caged inspection lights are visible
+  // between cars. Keep them behind the entire moving consist.
+  for(let i=x+34;i<w;i+=22){
+   for(let k=0;k<21;k++){
+    const Y=55+k,n=k<5?5:3+(k>>1)
+    for(let t=i-n;t<=i+n&&t<w;t++){
+     if(a[t+Y*w]===112)p(t,Y,Math.abs(i-t)<(n>>1)?41:113)
+    }
+   }
+   cable(i,51,i+22,51,4,114)
+   rows(i-7,77,15,113,48);r(i-3,78,5,1,65)
+  }
   for(let i=x+34;i<w;i+=22)troubleLight(i,55)
  }
  function roadway(){

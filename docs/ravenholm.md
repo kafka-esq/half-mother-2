@@ -12,8 +12,8 @@ Walk up to the lit door near the start and press **A**. In the kitchen, check th
 
 | Place | What to try |
 | --- | --- |
-| Mill | Tap **B** to pull the saw blade. Walk with it suspended, face right and press **A**. Line up the zombie with the boards to get both in one throw. Missed the boards? Tap **B** to recall the blade. **L** puts it down. |
-| Switchyard | Follow the chain from the switch to the red lock. Pull the fuel tank with **B** and launch it east with **A**. Once the lock breaks, press **A** at the switch to kill the current. |
+| Mill | Tap **B** to pull the saw blade. Walk with it suspended, face right and hold **A**. Release when the [ring](throws.md) reaches the boards. Line up the zombie with the boards to get both in one throw. Missed the boards? Tap **B** to recall the blade. **L** puts it down. |
+| Switchyard | Follow the chain from the switch to the red lock. Pull the fuel tank with **B** and face east. Hold **A** and release when the ring reaches the lock. Once the lock breaks, press **A** at the switch to kill the current. |
 | Rooftops | Hold **B** as you finish Grigori’s dialogue and keep holding through his throw. Catching the shotgun gives you five shells. If you miss, walk over and press **A** to pick it up with four. |
 | Cable lift | Walk to the red lever at the edge and press **A**. Finish the conversation to board. Watch the far end of the crossing as the platform slows. |
 | Graveyard | Keep pace with Grigori. He can drop the first zombie and wound the carrier. Take a moment to speak to him twice along the way. Check the headstone near the back of the path, then listen to what he remembers about the gate. |

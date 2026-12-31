@@ -128,6 +128,25 @@
  rows(0,146,480,82,49,115,114,113,112)
  for(let x=-4;x<480;x+=38)cols(x,145,15,112,115,114,113,112)
  for(let x of [55,228,359,445]){tyre(x,160,11);tyre(x+14,158,8)}
+ // The fence throws broken shadows into the yard. Leave the middle
+ // lane clear for the crate, the dog and the ball's real-time shadow.
+ for(let j=0;j<27;j++)for(let x=245;x<479;x++){
+  const k=x+480*(69+j), t=x+Math.floor(.45*j), c=a[k]
+  const post=t%54<3||t>=411&&t<=414
+  if(c>=82&&c<=84&&(j<4||post||j===12||j===13))a[k]=c-1
+ }
+ // One bent run of faded court paint, with a chalk tally scratched
+ // beside the return line. The scrap yard has seen this game before.
+ for(let y=87;y<139;y++)for(let i=0;i<2;i++){
+  const x=361-Math.floor(y/6)+i,k=x+y*480,c=a[k]
+  if(c>=82&&c<85&&(y<108||y>112)&&y!==126)p(x,y,c+1)
+ }
+ for(let x of [306,309,312,315,323,326])l(x,53,x-1,59,109)
+ l(304,58,317,54,109)
+ for(let x of [47,67,97])for(let j=0;j<17;j++){
+  let u=x-Math.floor(j*.65),v=70+j,c=a[u+480*v]
+  if(c===83||c===84)r(u,v,2,1,c-1)
+ }
  emit('kkScrap11')
  // Side of the concrete partition. Breakable boards only occupy the opening.
  start(21+1,94,0)

@@ -225,6 +225,7 @@
  // The low-facing signal is at the edge of the pedestrian crossing.
  cols(102,59,10,[113,91,115,113]);r(102,64,4,2,114)
  rows(99,68,9,[113,115,114,113])
+ require('./kanal15')('Yard',{a,w,h,p,r,l,o,b,q,cable,stamp})
  emit('kkYard')
  // Signal lenses share a small warm glass reflection, with separate states.
  let lamps=[]
@@ -558,6 +559,7 @@
   cols(x,88,32,[40,65,66,65,64,40,65,66,65,64,40,65,66,65,64])
   for(let y of [90,117])for(let i of [2,7,12])p(x+i,y,40)
  }
+ require('./kanal15')('Car',{a,w,h,p,r,l,o,b,q,cable,stamp})
  emit('kkCar')
  // Long-limbed inhabitant of the wagon. Horn-colored shoulders, hocks bent
  // back, one big garnet eye set low under the crest. Feet at (16,32).

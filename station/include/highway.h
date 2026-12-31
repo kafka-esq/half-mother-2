@@ -428,7 +428,20 @@ void car(){
    rect(u-camX-dir*(22+n),v-4-n/4+(i%3),4-n/8,1+(i&1),i&1?69:68);
   }
  }
- east::shadow(u,v,26,h);put(u-28,v-h,56,36,(dir<0?kkBuggyWest14:kkBuggy14)+2016*f,h);
+ east::shadow(u,v,26,h);
+ // A hanging car casts only its broad floor shadow. At rest the ground
+ // darkens under the tire flats or the inverted cage, before body sorting.
+ if(!h){
+  if(f==5){
+   for(int i=-13;i<=7;i++)shadePixel(u-camX+dir*i,v,1);
+  }else if(f!=6&&f!=7){
+   for(int axle:{-17,16}){
+    for(int i=-5;i<=5;i++)shadePixel(u+axle-camX+i,v,distanceI(i)<4?2:1);
+    for(int i=-3;i<=3;i++)shadePixel(u+axle-camX+i,v+1,1);
+   }
+  }
+ }
+ put(u-28,v-h,56,36,(dir<0?kkBuggyWest14:kkBuggy14)+2016*f,h);
 }
 void shore(){
  int sx=522-camX,t=age%71;
@@ -526,8 +539,8 @@ void ending(){
  camX=108;camY=0;landscape(kkRailway14,640);
  draw(98,88,kkBuggy14+2016*8,56,36);
  panel(8,118,224,38,110);
- text(18,125,"08  /  SANDTRAPS",62);
- text(18,139,"End of this build       ^ Title",94);
+ text(18,125,"08  /  SANDTRAPS     LOW TIDE",62);
+ text(18,139,"@ Continue         ^ Title",94);
 }
 void wake(int k){
  int t=frameNo;

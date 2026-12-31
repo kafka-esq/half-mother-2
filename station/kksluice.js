@@ -189,6 +189,7 @@
  }
  for(let x of [5,12,20,70,76,168,180,213,224,228])debris(x,140+roll(4))
  for(let x of [15,84,172,218]){r(x,144,8,2,65);r(x+1,143,5,1,91);p(x+4,143,92)}
+ require('./kanal15')('Drain',{a,w,h,p,r,l,o,b,q,cable,stamp})
  emit('kkDrain')
  // Suckers and scar tissue spread across the underside of the beam.
  // At (center−12,26), draw the retractable tongue before the mouth,
@@ -465,6 +466,7 @@
   abutment(x,63,31);abutment(x,116,31)
   for(let y of [97,110])stripe(x-1,y,14,[48,115,49])
  }
+ require('./kanal15')('Sluice',{a,w,h,p,r,l,o,b,q,cable,stamp})
  emit('kkSluice')
  // A floating section's top fills exactly one cell. Front pontoons
  // show through the gap below the decking. Do not bake in a shadow.

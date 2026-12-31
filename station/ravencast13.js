@@ -237,12 +237,12 @@ const spider=`
 ##.........##..`
 const widow=`
 .....####....
-...##giik##..
-..#iginknkk#.
-.#ggiinnnknk#
-.#iinnknnkzk#
-#igkzzzznknz#
-#igz#rd#zknz#
+...##CIik##..
+..#cCInknkk#.
+.#Cgiinnnknk#
+.#Iinnknnkzk#
+#cgkzzzznknz#
+#Igz#rd#zknz#
 #ik#.#d#.#nz#
 #z#.......#z#
 ##.........##`
@@ -300,6 +300,9 @@ function bone(x,y,X,Y,d,s,m,h,edge=1){
  if(d>2)l(x-1,y-1,X-1,Y-1,h)
 }
 const armTones=[[115,117,54],[121,123,108],[113,50,51]]
+// A bent forearm passes in front of the sternum. The cyan edge of a
+// carrier and the pale tendon on a runner stay on the leading limb.
+const nearArm=[[115,118,54],[122,108,109],[114,51,52]]
 function shamble(k,pose){
  const fast=k===1,poison=k===2,attack=pose===4,hurt=pose===5
  let X=(fast?14:poison?12:15)+(attack?-1:hurt?(poison?1:2):0),
@@ -326,9 +329,10 @@ function shamble(k,pose){
   if(poison&&!attack&&!hurt){y+=fg?1:2;x++}
   if(fg&&hurt){x+=2;y-=6}
   let e=fg?s+(attack?3:2):s-3,j=attack?t+2:t+4
-  bone(s,t,e,j,2,...armTones[k])
-  bone(e,j,x,y,2,...armTones[k])
-  draw(x-3,y-1,poison?`..###. .#iii# #kink# #inkk# #nk#k# ##..#.`:nails)
+  const colors=fg?nearArm[k]:armTones[k]
+  bone(s,t,e,j,2,...colors)
+  bone(e,j,x,y,2,...colors)
+  draw(x-3,y-1,poison?`..###. .#Cgi# #Iink# #inkk# #nk#k# ##..#.`:nails)
  }
  hand(false)
  draw(X-6,Y,[ribcage,ribs,mass][k])
@@ -339,7 +343,9 @@ function shamble(k,pose){
  hand(true)
  const dx=hurt?1:attack?-1:(pose===1?-1:0),
    dy=attack?0:hurt?-1:[0,1,-1,0][pose]
- draw(X-(fast?11:poison?8:10)+dx,Y-(fast?4:poison?6:9)+dy,[shell,spider,widow][k])
+ const sx=X-(fast?11:poison?8:10)+dx,sy=Y-(fast?4:poison?6:9)+dy
+ draw(sx,sy,[shell,spider,widow][k])
+ if(poison)draw(sx+5,sy+6,attack?'yO .R':'oR .D')
  if(fast){
   // Bone hooks flank the low head. The travel keys arch the spine.
   draw(X+3,Y-3,'###.. #Pr## .#dr# ..#R# ...#.')
@@ -406,11 +412,11 @@ const hood=`
 .......................#.....`
 const behemoth=`
 ..........########.......
-.......###gIIiinnk##.....
-.....##gCcgIIiiinnnk#....
-....#gcCgIgiiniiiinnk#...
-...#gCcgIiiiiinniiinkk#..
-..#gIgiiiniiinknkkinzk#..
+.......###CcIiinnk##.....
+.....##CgGCIIiiinnnk#....
+....#cCGgIgiiniiiinnk#...
+...#gCCgIiiiiinniiinkk#..
+..#cIgiiiniiinknkkinzk#..
 ..#gIiniiiiiinkkknnkkzk#.
 .#gIinnknninnkkkzznnkzz#.
 .#gIinzzzzkkzzzzzzknknz#.
@@ -592,7 +598,7 @@ function horde(k,f){
   if(poison&&f<2){v+=3;y+=near?1:14;x+=near?8:1}
   if(poison&&prep){u=near?65:21;v=35;x=near?59:10;y=near?15:23}
   if(fast&&jump){u=near?59:15;v=27;x=near?65:10;y=near?30:25}
-  const pal=poison?[113,50,51]:fast?[121,122,108]:near?[115,117,118]:[50,115,117]
+  const pal=poison?(near?[114,51,52]:[113,50,51]):fast?(near?[121,123,109]:[121,122,108]):near?[115,117,118]:[50,115,117]
   bone(X+(near?10:-10),Y+4,u,v,poison?6:fast?3:5,...pal)
   bone(u,v,x,y,fast?3:4,...pal)
   if(!fast)draw(u-4,v-2,poison?'inkkkkiii niiinknnk .kiiinkkk':'mLLmCCCgg .CgggCmCg ..LLmmCg.')
@@ -607,7 +613,7 @@ function horde(k,f){
     draw(Math.round((x+u)*.5)-2,Math.round((y+v)*.5)-2,'..M. .MR. PrRr .Rd. .d..',near)
   }
   if(jump&&near&&!poison) draw(x-8,y-3,swipe)
-  else draw(x-6,y-1,poison?`...######... .##gIiiin##. #IIiikninzz# #Iiikiikink# #iikiiikikz# #ik#ink#ikz# #i##ikz##kz# ##.#iz#..##. ...###......`:fast||jump?hook:claw,near)
+  else draw(x-6,y-1,poison?`...######... .##CgIIin##. #ccIikninzz# #CIikiikink# #gikiiikikz# #Ik#Ink#ikz# #i##ikz##kz# ##.#iz#..##. ...###......`:fast||jump?hook:claw,near)
  }
  legs(false);legs(true);arm(false)
  draw(X-[13,12,15][k],Y,[vest,sinew,swell][k])

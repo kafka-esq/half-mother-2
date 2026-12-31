@@ -55,6 +55,60 @@ for(let i=0;i<4;i++){r(0,3+i*3,240,2,i==2?65:64);r(0,4+i*3,240,1,40)}
 cable(0,12,119,8,10,1);cable(120,10,239,13,5,1)
 r(118,0,3,36,40);o(119,39,8,5,66);o(119,39,5,4,61);o(119,38,3,4,63)
 r(116,32,7,4,40);r(114,34,11,4,57);r(111,36,17,2,40);r(112,38,15,1,60)
+// Caged lamp. Two overlapping colour ramps keep the seams in the
+// masonry and the relief of the old cylinders visible through the light.
+{
+ const spill={40:41,41:64,49:65,50:66,64:65,65:66,66:67}
+ const core={40:56,41:65,49:66,50:67,64:66,65:67,66:68}
+ for(let y=42;y<99;y++)for(let x=79;x<160;x++){
+  const k=y*w+x,d=Math.abs(x-119),u=9+Math.floor((y-42)*.61)
+  if(d>=u)continue
+  const ramp=d<u*.63?core:spill
+  a[k]=ramp[a[k]]??a[k]
+ }
+ r(112,39,1,4,73);r(126,39,1,4,73)
+ r(114,44,11,1,72);r(116,44,7,1,75);r(118,45,3,1,76)
+ r(116,39,1,5,75);r(122,39,1,5,75)
+ // Perimeter of the working map, surveying ticks and the plotted route.
+ for(let t=24;t<67;t+=5){
+  r(t,24,1,t%2?3:2,43);r(t,60,1,2,43)
+ }
+ for(let j=31;j<59;j+=6)r(23,j,2,1,51)
+ stamp(60,28,'..d.. .dhd. ddhdd .g.g. ..d.. ..d..',{d:49,g:50,h:93})
+ stamp(24,52,'....... .h.h.h. .ddddd. .ddddd. .h.h.h.',{h:86,d:50})
+ for(const [x,y] of [[42,55],[55,44],[44,30]]){
+  o(x,y,2,2,105);o(x,y-1,1,1,59);p(x,y-2,62)
+ }
+ // Blown sky beyond the high windows, striped light on the floorboards.
+ for(const x of [124,168,197]){
+  r(x+2,21,9,3,86);r(x+13,21,9,3,86)
+  l(x+2,28,x+7,23,84);l(x+4,28,x+9,23,84)
+  r(x+13,28,9,2,84);r(x+17,27,5,1,84)
+  r(x+2,36,19,1,115)
+ }
+ for(let y=96;y<149;y++){
+  const start=183+Math.floor((y-96)*.38)
+  for(let x=start;x<start+39&&x<w;x++){
+   if((x-start)%21>16||y===122||y===123)continue
+   const i=y*w+x
+   a[i]=({64:89,65:90,66:91})[a[i]]??a[i]
+  }
+ }
+ for(let t=0;t<49;t++){
+  const x=65+t*2
+  r(x,141,1,2,67);r(x,142,1,2,t%3?68:65)
+ }
+ // Recessed shelves and a row of field manuals.
+ b(32,68,40,11,49,1);r(32,78,40,2,64)
+ for(let n=0;n<7;n++){
+  const x=34+n*5,y=68+n%3
+  r(x,y,4,10-n%3,[73,50,107,49][n%4]);r(x,y+1,1,8-n%3,65)
+  r(x+1,75,3,1,n%2?53:69)
+ }
+ // Ivory switch labels and the coiled receiver lead.
+ r(195,65,9,1,115);r(195,67,3,1,84);r(201,67,3,1,45)
+ for(let x=188;x<=195;x+=2){r(x,72-(x-188)/2,1,3,40);p(x,73-(x-188)/2,49)}
+}
 // Table as a foreground sprite so the Colonel can stand behind it
 emit('kkCellar14')
 start(74,24,0)

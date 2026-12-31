@@ -30,10 +30,10 @@ Ground position, height, and an actor's drawing order are separate. The shared B
 
 | Object | Hand interaction | Motion |
 | --- | --- | --- |
-| Can | A or L lifts, L sets down, A throws | Normal walking speed. Three tiles of reach with six tumble drawings, a rim sound or a bounce off the officer. |
+| Can | A or L lifts, L sets down. Hold A to aim and release to throw. | Normal walking speed. [One to five tiles of reach](throws.md) with six tumble drawings, a rim sound or a bounce off the officer. |
 | Wooden crate | A or R pushes, L pulls | Half speed. Both footprints move together and ease into a legal final cell. |
 | Iron weight in Practice | L beside it lifts or sets it down. A gives it a short toss. | Half speed, held against the chest. A toss gains at most one tile beyond the set-down position. |
-| Same weight with gravity gun | Hold B in the orange lane. Press A while holding B to launch. | Normal walking speed. The object follows at a distance, rises clear of the floor and flies to the right stop. |
+| Same weight with gravity gun | Hold B in the orange lane. Keep B down, hold A to aim and release A to launch. | Normal walking speed. The object follows at a distance, rises clear of the floor and flies up to the right stop. |
 
 This is a small, deterministic system for authored interactions. It has no continuous rigid-body rotation, free stacking or general 3D collision solver. The puzzle reserves tile destinations and checks blocked steps before it moves anything. A bad angle cannot move a crate partway into a wall. The gravity gun exercise still runs on a horizontal lane. Future free movement would need a footprint check along the entire sweep, including corners and other actors.
 

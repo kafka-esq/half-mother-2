@@ -24,7 +24,7 @@ void cutterEnemy(){
     }
    }else if(enemyMove==Move::Spin)pose=2;
   }
-  if(mode==RHYTHM&&hitAge<8)x+=hits%2?-4:4;
+  x+=contact_art::entrance()+contact_art::kick();
   // The rotor loses momentum, pitches and sheds its two blades first.
   if(win){
    int u=age<6?2:age<12?-3:1;
@@ -32,7 +32,7 @@ void cutterEnemy(){
    pose=age<8?(age/4)&1:0;
   }
   fighterShadow(x+32,83,18+(y-24));
-  draw(x,y,kkBlade+3584*pose,64,56);
+  draw(x&~1,y,kkBlade+3584*pose,64,56);
   if(win&&age>=12)glint(x+31,y+20,age-10,119);
  }else if(age<52){
   int t=age-18;
@@ -117,37 +117,68 @@ void reelDigit(int x,int y,int value,int shift,int color){
   for(int i=0;i<5;++i)if(bits&(16>>i))pixel(x+i+2,y+j+3,color);
  }
 }
-void gordonCard(){
- ivory(5,123,117,36);
- bool falling=rolling();
- bool hurt=hunterFight?(mode==RESULT&&stun&&gunAge>=62&&gunAge<72):
-      (mode==RESULT&&!ran&&!win&&stun&&resultAge()>=impactAge()&&resultAge()<impactAge()+10);
- bool brace=!hunterFight&&((guardReady&&guardWindow)||(braking&&falling));
- auto art=suited?(hurt||brace?hevWindup+560*int(hurt):frameNo%181<4?hevBlink:hevSteps):stepsArt;
- rect(11,153,18,1,92);rect(14,152,12,1,92);
- draw(10,127,art,20,28);
- text(34,129,"Gordon",40);
- text(34,144,"HP",41);
- int d=falling?(hunterFight?frameNo%6*10/6:reelPhase*10/16):0;
- int ink=hp<13?125:falling?62:95;
- reelDigit(49,139,hp/10,hp%10?0:d,ink);reelDigit(60,139,hp%10,d,ink);
- text(72,144,"/48",64);
- if(hunterFight){
-  text(79,129,braced?"Boost":"HEV",braced?99:65);
-  if(plated)text(94,144,"+4",50);
- }else if(room==Highway&&coast::flying){text(82,129,"RPG",64);}
- else if(hasPistol){
-  text(76,129,arsenal()&&raven::armedShot()?"Shells":"Ammo",64);num(104,129,arsenal()&&raven::armedShot()?raven::shells():ammo,40);
+// A fifteen-row strip wraps from the displayed digit to its predecessor.
+// Both drums advance during the same carry, including the last 10 -> 09.
+namespace gauge {
+struct Strip {
+ alignas(4) u8 ink[3][10][30*12]{};
+ constexpr Strip(){
+  for(int tint=0;tint<3;tint++)for(int digit=0;digit<10;digit++)
+   for(int y=0;y<30;y++){
+    int row=y%15-2,glyph=y<15?digit:(digit+9)%10;
+    int bits=row>=0&&row<10?fight_type::figures[glyph][row]:0;
+    for(int x=0;x<12;x++){
+     bool mark=x>=2&&x<10&&(bits&(512>>x));
+     ink[tint][digit][12*y+x]=mark?(tint==2?126:tint==1?62:95):112;
+    }
+   }
  }
- if(!coast::flying&&arsenal()&&mode==FIGHT&&selected==1&&ammo&&raven::shells()&&!falling)text(93,144,"} Swap",65);
+};
+constexpr Strip strip{};
+void drum(int x,int y,int digit,int phase,int tint){
+ draw(x,y,strip.ink[tint][digit]+12*phase,12,15);
+ rect(x,y,12,1,113);rect(x,y+14,12,1,113);rect(x,y+15,12,1,95);
+ rect(x,y,1,15,113);rect(x+11,y,1,15,113);
+}
+}
+void gordonCard(){
+ bool boss=hunterFight||coast::flying;
+ bool falling=rolling();
+ bool hurt=mode==RESULT&&!ran&&!win&&stun&&
+    (hunterFight?unsigned(gunAge-62)<10:coast::flying?unsigned(coast::clock-47)<10:unsigned(resultAge()-impactAge())<10);
+ bool brace=!boss&&mode==RESULT&&!ran&&!win&&(bracing||guarded);
+ bool focus=!boss&&focusReady;
+ ivory(5,123,117,36);
+ // A small suit lamp, never a second timing display.
+ int lamp=hurt?125:focus?61:falling?107:83;
+ if(!boss&&hearing&&sound_battle::phase(pulseTick)<5)lamp=85;
+ rect(8,127,1,28,lamp);
+ rect(12,153,17,1,92);rect(15,152,11,1,92);
+ auto art=suited?(hurt||brace?hevWindup+560*int(hurt):frameNo%181<4?hevBlink:hevSteps):
+      frameNo%181<4?stepsBlink:stepsArt;
+ draw(10,127+int(hurt),art,20,28);
+ text(33,128,"Gordon",40);
+ text(33,144,"HP",41);
+ int phase=falling?(hunterFight?(frameNo%6)*15/6:(reelPhase*15)>>4):0;
+ int tint=hp<13||(!boss&&falling&&target<=0)?2:falling?1:0;
+ gauge::drum(48,139,hp/10,hp%10?0:phase,tint);
+ gauge::drum(62,139,hp%10,phase,tint);
+ text(77,144,"/48",64);
+ if(hunterFight){
+  text(78,128,braced?"Boost":"HEV",braced?99:65);
+  if(plated)text(100,144,"+4",50);
+ }else if(coast::flying)text(82,128,"RPG",64);
+ else if(hasPistol){
+  bool heavy=arsenal()&&raven::armedShot();
+  text(72,128,heavy?"Shells":"Ammo",64);num(104,128,heavy?raven::shells():ammo,40);
+ }else if(suited)text(91,128,"HEV",65);
  if(!hunterFight&&falling){
-  // Keep the number legible. Tiny chevrons indicate that damage is still rolling.
-  if(braking)text(93,144,"Slow",50);
-  else{
-   int y=142+(frameNo/5)%3;
-   for(int n=0;n<2;n++)for(int k=0;k<3;k++)
-    rect(99+k,y+n*4+k,6-k*2,1,target<=0?122:107);
-  }
+  int y=141+(frameNo/5)%3;
+  if(braking){rect(101,144,3,7,50);rect(106,144,3,7,50);}
+  else for(int n=0;n<2;n++)for(int k=0;k<3;k++)
+   rect(102+k,y+n*4+k,6-k*2,1,target<=0?122:107);
+ }else if(focus){
+  glint(105,147,4,99);pixel(105,147,62);
  }
 }
 // 12x12 native silhouettes. The same glyphs stay readable on both paper
@@ -225,14 +256,50 @@ constexpr char signs[][145]={
  "....#..#...."
  "............"
  "............"
+ "............",
+ "............"
+ "...######..."
+ ".##******##."
+ ".#**++++**#."
+ ".#*++++++*#."
+ ".#*++++++*#."
+ ".#**++++**#."
+ "..#**++**#.."
+ "...#****#..."
+ "....#**#...."
+ ".....##....."
+ "............",
+ "....####...."
+ "...#++++#..."
+ "...#****#..."
+ "..#******#.."
+ "..#*#****#.."
+ "..#++++++#.."
+ "..#++**++#.."
+ "..#++++++#.."
+ "..#*#****#.."
+ "..#******#.."
+ "...######..."
+ "............",
+ "............"
+ "............"
+ "....#######."
+ ".###******##"
+ "#********##."
+ ".#######*#.."
+ "...#++#*#..."
+ "..#++#.##..."
+ ".#++#......."
+ "..##........"
+ "............"
  "............"
 };
 constexpr auto icons(){
- struct Sheet{alignas(4) u8 c[2][6][144]{};};
+ struct Sheet{alignas(4) u8 c[3][9][144]{};};
  Sheet sheet;
- for(int a=0;a<2;a++)for(int n=0;n<6;n++)for(int i=0;i<144;i++){
+ for(int a=0;a<3;a++)for(int n=0;n<9;n++)for(int i=0;i<144;i++){
   char ch=signs[n][i];
-  sheet.c[a][n][i]=ch=='#'?(a?40:113):ch=='+'?(a?107:62):ch=='*'?(a?51:86):0;
+  sheet.c[a][n][i]=ch=='#'?(a==1?40:112):ch=='+'?(a==2?83:a==1?108:62):ch=='*'?(a==2?84:a==1?83:86):0;
  }
  return sheet;
 }
@@ -253,28 +320,124 @@ void orderRow(const char* first,const char* second,const char* third){
   text(a+15,109,i==0?first:i==1?second:third,focus?40:94);
  }
 }
-void monitor(){
- if(hunterFight||!((mode==FIGHT&&selected==0)||(mode==RHYTHM&&!shooting)))return;
- if(!hearing){
-  if(!turn&&mode==FIGHT)text(80,8,"} Listen",86);
-  return;
+// The text is centred by the same proportional advances as the field UI.
+int battleWidth(const char* s){
+ int w=0;
+ for(;*s;s++)w+=advanceBy[int(*s)];
+ return w-1;
+}
+void actionStrip(){
+ bool heavy=arsenal()&&raven::armedShot();
+ const char* titles[]={"Crowbar",heavy?"Shotgun":!hasPistol?"-":"Pistol","Brace","Pocket","Run"};
+ const int marks[]={0,heavy?8:1,6,7,2};
+ rect(0,100,240,23,112);
+ for(int i=0;i<5;i++){
+  int x=i*48;
+  bool active=selected==i,locked=(i==1&&!gunAvailable())||(i==3&&!tea);
+  bool primed=i==0&&focusReady;
+  if(active){
+   int paper=locked?92:primed?62:94;
+   rect(x+1,103,46,17,paper);rect(x+3,101,42,1,paper);rect(x+3,121,42,1,paper);
+   rect(x+2,102,44,1,95);rect(x+2,120,44,1,locked?90:primed?60:92);
+   for(int j=0;j<3;j++)rect(x+7+j,105+j,1,5-2*j,locked?65:107);
+  }else{
+   rect(x+1,102,46,19,80);
+   rect(x+2,101,44,1,primed?62:82);
+   rect(x+2,121,44,1,81);
+  }
+  if(i!=1||hasPistol)draw(x+18,101,orders::atlas.c[locked?2:int(active)][marks[i]],12,12);
+  int ink=active?(locked?65:40):primed?62:locked?84:94;
+  text(x+24-battleWidth(titles[i])/2,113,titles[i],ink);
+  if(primed)glint(x+35,106,2+(frameNo/11)%2,active?107:62);
  }
- int phase=sound_battle::phase(pulseTick);
- int pulse=phase<4?3:phase<8?2:phase>20?1:0;
- int x=88,y=9;
- int c=pulse>1?126:125;
- for(int k=0;k<4;++k)rect(x+k,y+2+k,8-2*k,1,c);
- rect(x,y,3,2,c);rect(x+5,y,3,2,c);
- for(int k=0;k<3;k++){
-  rect(x-4-3*k,11-k,2,1+2*k,k<pulse?86:82);
-  rect(x+10+3*k,11-k,2,1+2*k,k<pulse?86:82);
+}
+void battleHeader(const char* name,int remaining){
+ rect(0,0,240,2,112);rect(0,18,240,3,112);
+ rect(0,2,2,16,112);rect(238,2,2,16,112);
+ rect(2,2,236,16,80);rect(4,1,232,1,83);rect(4,18,232,1,82);
+ rect(3,2,1,16,82);rect(236,2,1,16,82);
+ // Sight brackets and a warm centre pin.
+ for(int s:{-1,1}){
+  int x=14+s*5;
+  rect(x,7,1,6,85);
+  rect(x-(s>0?2:0),6,3,1,85);rect(x-(s>0?2:0),13,3,1,85);
  }
+ rect(13,9,3,2,62);
+ text(26,6,name,95);
+ text(111,6,"HP",85);
+ rect(128,6,80,8,112);
+ int w=(76*remaining+base-1)/base;
+ if(mode==RHYTHM&&hitAge<16){
+  int before=clampI(foe-damage+hitValue,base);
+  int lost=(76*before+base-1)/base-w;
+  rect(130+w,7,lost*(16-hitAge)/16,5,hitAge<4?95:61);
+ }
+ if(remaining){
+  bool danger=remaining<=base/4;
+  rect(130,7,w,5,danger?125:84);
+  rect(130,7,w,1,danger?126:86);rect(130,11,w,1,danger?123:83);
+ }
+ for(int i=1;i<4;i++)rect(129+i*19,10,1,2,112);
+ num(214,6,remaining,94);
+}
+void battleDetails(){
+ int risk=enemy_intent::power(enemyMove);
+ if(selected==0||selected==1){
+  bool gun=selected==1;
+  if(gun&&!gunAvailable()){
+   text(131,130,hasPistol?"Out of ammo":"No pistol",126);
+  }else{
+   const char* label=focusReady&&!gun?"Critical ready":
+      (room==Highway||room==LowTide)?(gun?(raven::armedShot()?"Buckshot":"Carapace"):"Stagger"):
+      room==Raven?raven::attackName():gun?(blade?"Deflected":patrol?"Piercing":"Lens shot"):
+      (blade?"Jam blades":patrol?"Blunt":"Short reach");
+   text(131,130,label,62);
+   if(!gun&&focusReady)num(213,130,2*primaryDamage(false),62);
+   else num(213,130,primaryDamage(gun),94);
+  }
+ }else if(selected==2)text(131,130,risk?"Block for focus":"No attack due",62);
+ else if(selected==3){
+  if(!tea||target>=48)text(131,130,!tea?"Empty flask":"Full health",tea?86:126);
+  else{
+   text(131,130,"Tea",94);text(181,130,"+",86);
+   num(188,130,clampI(48-target,24),86);text(205,130,"HP",86);
+  }
+ }else text(131,130,"Leave safely",86);
+ if(selected==1&&arsenal()&&ammo&&raven::shells()){
+  text(131,143,raven::armedShot()?"} Use pistol":"} Use shotgun",86);
+ }else if(risk){
+  const char* danger=(room==Highway||room==LowTide)?"Sting":room==Raven?raven::riskName():
+    blade?(risk==8?"Dive":"Flyby"):patrol?(risk==6?"Sweep":"Baton"):"Flash";
+  text(131,143,danger,94);
+  text(208,143,"-",126);num(213,143,risk,126);
+ }else text(131,143,enemyMove==enemy_intent::Move::Caught?"Surprise attack!":arsenal()?"Catching breath":blade?"Blades snagged":patrol?"Recharging":"Focusing",86);
+}
+void impactCard(){
+ if(ran){text(131,136,"Escaped!",86);return;}
+ if(bracing||sipping){
+  text(131,130,sipping?"Hot tea":"Braced",62);
+  if(sipping){text(192,130,"+",86);num(198,130,healed,86);}
+ }else if(hits>1){
+  num(131,130,hits,86);text(146,130,"hits",86);
+  num(189,130,damage,62);text(205,130,"DMG",94);
+ }else{
+  text(131,130,"Damage",94);num(213,130,damage,62);
+ }
+ if(mode==RHYTHM){
+  text(131,143,hits==sound_battle::limit?"Perfect!":finishedBlow()?"Finishing blow!":hits>=matchup::file(enemyKind).stability?"Off balance!":critical?"Critical hit!":shooting?"Direct hit":"Solid hit",hits==sound_battle::limit?62:86);
+ }else if(win)text(131,143,"Clear!",86);
+ else if(interrupted)text(131,143,"Interrupted!",86);
+ else if(stun&&resultAge()>=impactAge()){
+  text(131,143,bracing&&focusReady?"Focused":guarded?"Guarded":"HP loss",94);
+  num(213,143,stun,guarded?86:126);
+ }else if(stun)text(131,143,bracing?"Standing firm":"Counterattack",126);
+ else text(131,143,"No counter",86);
 }
 void battleScreen(){
  if(mode==INTERLUDE){surprise();return;}
  if(room==Highway&&coast::flying){coast::skyScreen();return;}
  if(hunterFight)hunterArt();
- else if(room==Highway)coast::antScreen();
+ else if(room==Highway||room==LowTide)coast::antScreen();
  else if(room==Raven)raven::battle();
  else{
   interference();
@@ -282,15 +445,9 @@ void battleScreen(){
   if(blade)cutterEnemy();else if(patrol)batonEnemy();else scanner();
   screen-=14*120;
  }
- panel(5,2,230,19,92);
- text(13,8,hunterFight?"Hunter-Chopper":room==Highway?"Antlion":room==Raven?raven::enemyName():blade?"Manhack":patrol?"Metrocop":"City Scanner",94);
+ const char* name=hunterFight?"Hunter-Chopper":(room==Highway||room==LowTide)?"Antlion":room==Raven?raven::enemyName():blade?"Manhack":patrol?"Metrocop":"City Scanner";
  int left=mode==RHYTHM?clampI(foe-damage,base):foe;
- monitor();
- rect(131,9,76,5,112);
- if(left)rect(131,9,(76*left+base-1)/base,5,left<=base/4?125:52);
- if(left)rect(131,9,(76*left+base-1)/base,1,left<=base/4?126:86);
- for(int i=1;i<4;i++)pixel(130+i*19,13,112);
- num(214,8,left,94);
+ battleHeader(name,left);
  gordonCard();
  panel(123,123,112,36,92);
  if(hunterFight){
@@ -310,43 +467,13 @@ void battleScreen(){
   return;
  }
  if(mode==FIGHT){
-  bool gun=hasPistol&&(ammo||(arsenal()&&raven::shells()));
-  orderRow("Crowbar",gun?(arsenal()&&raven::armedShot()?"Shotgun":"Pistol"):"Escape",gun?"Escape":nullptr);
-
-  if(selected==(gun?2:1))text(131,130,"Leave safely",86);
-  else{
-   text(131,130,room==Highway?(selected?(raven::armedShot()?"Buckshot":"Carapace"):"Stagger"):room==Raven?raven::attackName():selected?(blade?"Deflected":patrol?"Piercing":"Lens shot"):(blade?"Jam blades":patrol?"Blunt":"Short reach"),62);
-   num(213,130,primaryDamage(selected),94);
-  }
-  int risk=enemy_intent::power(enemyMove);
-  if(risk){
-   text(131,143,room==Highway?"Sting":room==Raven?raven::riskName():blade?(risk==8?"Dive":"Flyby"):patrol?(risk==6?"Sweep":"Baton"):"Flash",94);
-   num(167,143,risk,126);text(183,143,"{ Guard",86);
-  }else text(131,143,enemyMove==enemy_intent::Move::Caught?"Surprise attack!":arsenal()?"Catching breath":blade?"Blades snagged":patrol?"Recharging":"Focusing",86);
-  return;
- }
- if(mode==RHYTHM){
-  // Give the strike the stage. The command row is gone and the damage
-  // travels with the contact, with the total retained on the lower card.
-  text(131,130,hits>1?"Combo":shooting?"Shot":"Strike",94);
-  num(170,130,damage,62);
-  if(hits>1){
-   num(192,130,hits,86);text(205,130,"hits",86);
-   text(131,143,hits==16?"Perfect!":finishedBlow()?"Finishing blow!":hits>=matchup::file(enemyKind).stability?"Off balance!":"In step!",hits==16?62:86);
-  }else text(131,143,shooting?(arsenal()&&raven::armedShot()?"Shotgun":"Pistol"):"Crowbar",86);
-  return;
+  actionStrip();battleDetails();return;
  }
  panel(5,102,229,20,92);
- text(13,109,note,94);
- if(ran){text(131,136,"Escaped!",86);return;}
- text(131,130,"Damage",94);num(170,130,damage,62);
- if(hits>1){num(192,130,hits,86);text(205,130,"hits",86);}
- if(win)text(131,143,"Clear!",86);
- else if(mode==RESULT&&guardWindow)text(131,143,guardReady?"Guard ready":"{ Guard",guardReady?86:94);
- else if(mode==RESULT&&stun){
-  if(rolling()&&!guarded){text(131,143,braking?"HP slowing":"Hold { Slow HP",86);num(212,143,stun,125);}
-  else{text(131,143,guarded?"Guarded":"HP loss",94);num(185,143,stun,guarded?86:125);}
- }
- else if(interrupted)text(131,143,"Interrupted!",86);
- else if(mode==RESULT)text(131,143,"No counter",86);
+ if(mode==RHYTHM){
+  const char* line=hits==sound_battle::limit?"All sixteen hits connected!":
+   hits>1?"Another hit!":shooting?(shotgunBlast?"Gordon fires the shotgun.":"Gordon fires the pistol."):"Gordon swings the crowbar.";
+  text(13,109,line,cascadeMoment()?62:94);
+ }else text(13,109,note,94);
+ impactCard();
 }

@@ -10,11 +10,17 @@
    u:22,v:23,V:24,H:25,A:15,U:14,q:74,Q:75,N:76
  }
  const draw=(x,y,s,m=ink)=>stamp(x,y,s,m)
+ function ride(f){return f===2?1:f===4?-1:0}
  function series(name,X,Y,N,paint){
    const sheet=[]
    for(let f=0;f<N;f++){start(X,Y,0);paint(f);sheet.push(a)}
    emit('kk'+name+'14',Buffer.concat(sheet))
    if(name==='Buggy'||name==='Ant'){
+     // Mirror the geometry but keep the painted "17" legible both ways.
+     if(name==='Buggy')for(const f of [0,1,2,3,4,8]){
+       const top=24+ride(f)
+       for(let y=top;y<top+4;y++)sheet[f].subarray(y*X+24,y*X+31).reverse()
+     }
      for(const cel of sheet)for(let y=0;y<Y;y++)
        cel.subarray(y*X,(y+1)*X).reverse()
      emit(name==='Buggy'?'kkBuggyWest14':'kkAntEast14',Buffer.concat(sheet))
@@ -64,42 +70,48 @@
  ......011110....
  .......0000.....`
  const skin={0:1,1:97,2:98,3:99,4:100,5:79,6:78,7:77,8:75,9:119,'!':112}
+ // The hub spins inside a stationary sidewall. Only the road tires carry
+ // a broad, compressed contact patch. The wheels hang round in the flip.
  const tread=`
  .....zzzzz.....
- ...zzgnngnzz...
- ..znnkkknnknz..
- .zgnkzzzzzknnz.
- .znkzngGGnzkzz.
- zgnzggnnnggzkzz
- znkzGnkzknnzknz
- zkkzGnzTzknzknz
- zknzgnkzknnzkkz
- zknzngnnngnznkz
- .zknzngggnzkzz.
- .zknkzzzzzknkz.
- ..zknkkkknkkz..
- ...zznkkknzz...
+ ...zzgnnnnzz...
+ ..zgnnkkkknnz..
+ .zgnkzzzzzkknz.
+ .znkzgmGGgzkzz.
+ zgnzgknnnkkzkzz
+ znkzmnkkknkzknz
+ znkzGnkkknkzkzz
+ zkkzgnkkknkzkzz
+ zkkznknnnkkzkzz
+ .zkzzgnnnnzkzz.
+ .zkkzzzzzzkkzz.
+ ..zkkkzzkkkzz..
+ ...zzkkkkkzz...
  .....zzzzz.....`
  function tire(x,y,f){
    draw(x-7,y-7,tread)
-   const i=f&3
-   // Alternate rubber lugs catch a cool glint on the top edge.
-   for(const [u,v] of [[[0,-6],[-5,-4]],[[2,-6],[-3,-5]],[[3,-5],[-2,-6]],[[5,-4],[-1,-6]]][i])p(x+u,y+v,115)
-   const [u,v]=[[3,0],[3,1],[2,2],[1,3]][i]
-   for(let [dx,dy] of [[u,v],[-v,u],[-u,-v],[v,-u]]){
+   if(y===28)r(x-4,y+7,9,1,112)
+   const phase=f&3
+   // Raised tread flashes only across the crown. A dark rim around
+   // the warm spindle keeps the spokes separate at every angle.
+   for(const [u,v] of [[[0,-6],[-5,-4]],[[2,-6],[-3,-5]],[[3,-5],[-2,-6]],[[5,-4],[-1,-6]]][phase])
+     p(x+u,y+v,115)
+   const [u,v]=[[3,0],[3,1],[2,2],[1,3]][phase]
+   for(const [dx,dy] of [[u,v],[-v,u],[-u,-v],[v,-u]]){
      p(x+dx,y+dy,dx+dy<0?117:115)
-     p(x+Math.round(dx*.67),y+Math.round(dy*.67),116)
+     p(x+Math.round(dx*.67),y+Math.round(dy*.67),dx+dy<0?116:114)
    }
-   p(x,y-1,75);p(x,y,61);p(x+1,y,99)
+   r(x-1,y-1,3,3,112)
+   r(x-1,y,3,1,99);p(x,y-1,61);p(x,y,62);p(x,y+1,98)
  }
  function beam(x,y){
    draw(x,y,`
    .....#######....
-   ..###Ggggggg##..
-   .#Wmgnnnnnnknn#.
-   #gnk#Oo#n#Oo#k#z
-   #nkkkgnnnnnkkk##
-   .#############..`)
+   ..###mgGgggg###.
+   .#Wmggnnnnnnnnk#
+   #gknzOOznzOOznkz
+   #nkkzoozkzoozkk#
+   .##############.`)
  }
  series('Buggy',56,36,9,f=>{
    const drive=f>0&&f<5, step=drive?f-1:0
@@ -156,36 +168,47 @@
      tire(11,under?17:27,2);tire(44,under?17:27,0)
      return
    }
-   const y=[0,1,0,-1][step]
-   // Distant tires and linked axles stay steady under the bouncing rail.
-   for(const x of [8,41]){q(x-6,20,13,13,112);q(x-4,22,8,8,113);r(x-1,27,6,3,112)}
+   const y=ride(f)
+   // Far tires, axle and floor. The ground contacts stay still while
+   // the seat, the driver's grip and the gun ride on the suspension.
+   for(const x of [8,41]){
+     q(x-6,20,13,13,112);q(x-4,22,9,9,113)
+     r(x-4,29,8,2,112);r(x-5,23,1,3,114)
+   }
    r(1,23+y,53,5,1);r(4,24+y,46,2,114);r(17,27+y,22,2,113)
    pipe(115,5,20+y,14,5+y,18,3+y,31,3+y,41,19+y,48,22+y)
    pipe(74,13,22+y,14,6+y,17,2+y,32,2+y,35,5+y,42,20+y)
-   r(16,1+y,18,2,1);r(17,1+y,16,1,100);r(18,1+y,5,1,102)
-   // Engine and rear gas tin.
-   draw(1,12+y,`
-   ....######....
-   .###nGgggn####
-   #GggzknnnzQto#
-   #nggzgnnnzbqQ#
-   #ggnzknnnzQto#
-   #nkkzkgngzbbb#
-   #R##zkkknz#Qq#
-   #R##nnnngn#Qq#
-   .####z###zz##.`)
+   // Folded lip of the roll cage, with a short sunlit edge.
+   draw(14,1+y,`
+   ..##################..
+   .#fFFFFTTTTtttBBBBbb#.
+   #tbhhhhhhhhhhbbbbbbbt#
+   #bz#################b#`)
+   // The dark cooling fins sit behind the top of the wheel housing.
+   draw(0,11+y,`
+   .....######.....
+   ...##Gggnkn####.
+   ..#gnnkzzkn#TTb#
+   .#mGgggggkn#Oob#
+   .#nnzzzznkn#oob#
+   .#gnggggnkn#Ttb#
+   ##nnzzzznkn#oob#
+   #R#nggggnkn#bbh#
+   #o#kkkkkkkn####.
+   #r##tttBBBBbb#..
+   .############...`)
    draw(15,9+y,`
    .####....
-   #gnnn#...
-   #nknk#...
-   #ggnn#...
-   .#knn#...
-   .#gnnn#..
-   .#ngkn#..
+   #Ggnn#...
+   #gnkk#...
+   #gnkk#...
+   .#nnk#...
+   .#gnnk#..
+   .#gnkk#..
+   ..#nnkk#.
    ..#gnnn#.
-   ..#nnkg#.
-   ..#nnngg#
-   ...#gkkk#
+   ..#gnnng#
+   ...#nkkk#
    ...#kkkn#
    ....####.`)
    pipe(113,32,18+y,36,22+y,41,22+y)
@@ -202,23 +225,32 @@
      ...############`)
      draw(f===8?16:17,4+y,profile,skin)
    }
-   // Wheel and hand, horn, and Tau barrel.
    pipe(115,31,16+y,34,21+y)
    if(f!==0)draw(25,17+y,`...####.. .##ggng#. #yyonmg#. #Ooonnk#. .#QQ###.. ..##.....`)
    pipe(115,37,21+y,43,16+y,50,16+y)
    beam(40,11+y)
-   // Angled near strut and side-impact rail.
-   pipe(75,4,22+y,14,17+y,22,24+y,32,24+y,42,20+y,51,21+y)
-   line(101,14,17+y,21,23+y)
-   r(15,25+y,24,3,1);r(16,25+y,22,1,75);r(19,26+y,13,1,99)
-   draw(37,17+y,`
-   ..##########......
-   .#ffTTtoootb###...
-   #tQbqqqqbbbb#Yy#..
-   #bb##hhhbhhh#yy##.
-   .##..##########kn#
-   ...............##.`)
-   b(23,23+y,8,6,69,1);r(24,24+y,6,1,71);p(25,25+y,97);r(27,25+y,2,2,98)
+   // Amber upper rail against the dark seat. A double lip runs under
+   // the door number and into the forward fender.
+   pipe(99,4,22+y,14,17+y,22,24+y,32,24+y,42,20+y,51,21+y)
+   line(61,14,17+y,21,23+y)
+   r(15,25+y,24,4,1);r(16,25+y,22,1,100);r(19,26+y,17,1,98)
+   draw(36,17+y,`
+   ...############.....
+   ..#FffTOOOootbb##...
+   .#tTttBBBBBbbhh#yY#.
+   #tbhhhhhhhhhhzh#yy#.
+   #h##############Oo##
+   ##.............##gn#
+   .................##.`)
+   draw(21,22+y,`
+   .###########.
+   #TyyyyyyOOOt#
+   #OOOhOOhhhOB#
+   #OOhhOOOOhOB#
+   #OOOhOOOhOOb#
+   #OOhhhOhOOob#
+   #tBbbbbbbbbh#
+   .###########.`)
    tire(11,28,step);tire(44,28,step+1)
  })
  // The antlion's hips carry a pair of green shell plates, divided by a

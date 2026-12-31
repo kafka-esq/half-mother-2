@@ -14,7 +14,7 @@ def held():
 def missed_catches():
     # Approach the boards with a drop and a second lift. Reset in motion.
     play(' '.join(t for t in route.split('!eYard')[0].split() if t[0] not in '+!'))
-    play('4:b 46 4:L 48 4:b 32 4:A 74')
+    play('4:b 46 4:L 48 4:b 32 56:A 74')
     assert val('idx')==248 and mode()==TALK
     play('4:A 24 4:b 34 22:r 19 4:S 29')
     assert mode()==3

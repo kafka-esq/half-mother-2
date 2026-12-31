@@ -429,6 +429,7 @@
   weeds(x-3,y-8,true,true)
   weeds(x+47,y-22,false)
  }
+ require('./kanal15')('Reach',{a,w,h,p,r,l,o,b,q,cable,stamp})
  emit('kkReach')
  // Stacked steel trunks. The warm metal is close in hue to the helmets and
  // bridge warning paint, but darker than the flares on operable equipment.

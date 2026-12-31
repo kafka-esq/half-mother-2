@@ -15,6 +15,13 @@ bool patrol,blade,win,ran,shooting,early,hasPistol;
 enemy_intent::Kind enemyKind;
 enemy_intent::Move enemyMove;
 bool guarded,interrupted;
+bool critical,focusReady,bracing,sipping,shotgunBlast;
+int healed,battleAge;
+bool cascadeMoment(){return (critical&&hits==1)||hits==sound_battle::limit;}
+void clearAction(){
+ critical=bracing=sipping=shotgunBlast=shooting=early=false;
+ healed=hits=damage=stun=hitAge=hitValue=0;
+}
 int impactAge(){return enemy_intent::contact(enemyMove);}
 // The odometer starts on actual contact, never on a global frame boundary.
 // Using half-ticks keeps the same fractional progress when L changes state.
@@ -54,6 +61,8 @@ void hazardReturn();
 void trialReturn();
 void kanalReturn();
 void fight(bool cop,bool saw=false,bool surpriseAttack=false){
+ listening=false;guardWindow=false;guardReady=false;
+ clearAction();battleAge=0;focusReady=false;
  hunterFight=false;patrol=cop;blade=saw;ran=win=shooting=false;
  using enemy_intent::Kind;
  enemyKind=saw?Kind::Manhack:cop?Kind::Officer:Kind::Scanner;
@@ -67,8 +76,9 @@ void fight(bool cop,bool saw=false,bool surpriseAttack=false){
  readHead=writeHead;listening=true;FX(hitfx);
 }
 namespace coast {extern bool flying;void returnFromFight();void airCombat();}
-bool arsenal(){return room==escape::Raven||room==escape::Highway;}
+bool arsenal(){return room==escape::Raven||room==escape::Highway||room==escape::LowTide;}
 namespace raven {void returnFromFight();bool armedShot();int shells();void spend();void swap();}
+bool gunAvailable(){return hasPistol&&(ammo>0||(arsenal()&&raven::shells()>0));}
 int primaryDamage(bool gun){
  auto profile=matchup::file(enemyKind);
  if(arsenal()&&gun&&raven::armedShot()){
@@ -77,9 +87,11 @@ int primaryDamage(bool gun){
  }
  return matchup::primary(profile,gun);
 }
+namespace tide { void returnFromFight(); }
 void leaveFight(){
  listening=false;guardWindow=false;
- if(room==escape::Highway)coast::returnFromFight();
+ if(room==escape::LowTide)tide::returnFromFight();
+ else if(room==escape::Highway)coast::returnFromFight();
  else if(room==escape::Raven)raven::returnFromFight();
  else if(room==escape::Arena){BED(air);trialReturn();}
  else if(room==escape::Hazard)hazardReturn();
@@ -95,7 +107,7 @@ void resolve(){
  foe-=damage;win=foe<=0;delay=win?88:50;stun=0;
  interrupted=guarded=false;
  guardWindow=false;guardReady=false;
- if(win){foe=0;note=room==escape::Highway?"It tunnels back into the sand!":room==escape::Raven?"The headcrab loses its grip.":blade?"The blades fly apart!":patrol?"The officer drops his baton!":"The scanner shorts out!";FX(hitfx);}
+ if(win){foe=0;note=(room==escape::Highway||room==escape::LowTide)?"It tunnels back into the sand!":room==escape::Raven?"The headcrab loses its grip.":blade?"The blades fly apart!":patrol?"The officer drops his baton!":"The scanner shorts out!";FX(hitfx);}
  else if(!enemy_intent::power(enemyMove)){
   note=enemy_intent::forecast(enemyMove);
  }else if(hits>=matchup::file(enemyKind).stability){
@@ -103,9 +115,11 @@ void resolve(){
   note="Combo! The attack is interrupted.";FX(ding);
  }else{
   stun=enemy_intent::power(enemyMove);
-  guardReady=keypad::l_held();guardWindow=true;
+  guardReady=bracing||keypad::l_held();guardWindow=true;
   note=arsenal()?enemy_intent::forecast(enemyMove):blade?"The blades close in!":patrol?"The baton crackles!":"The lens flares!";
  }
+ if(sipping)note="The tea is still warm.";
+ if(bracing)note=stun?"Gordon plants his feet.":"Nothing to catch this time.";
  ++turn;mode=RESULT;
 }
 void enemyContact(){
@@ -113,18 +127,24 @@ void enemyContact(){
  guarded=guardReady;
  stun=enemy_intent::incoming(enemyMove,hits,guarded);
  target-=stun;
- if(guarded){
-  note=room==escape::Highway?"You turn aside the claws!":room==escape::Raven?"You catch it on the crowbar!":patrol?"You parry the blow!":blade?"You deflect the blades!":"You shield your eyes!";
+ if(bracing){
+  focusReady=true;
+  note="The crowbar hums in your hands.";
+  FX(barclang);FX(ding);
+ }else if(guarded){
+  note=(room==escape::Highway||room==escape::LowTide)?"You turn aside the claws!":room==escape::Raven?"You catch it on the crowbar!":patrol?"You parry the blow!":blade?"You deflect the blades!":"You shield your eyes!";
   FX(barclang);
  }else{
   note=enemy_intent::impact(enemyMove);
-  if(room==escape::Raven||room==escape::Highway)FX(growl);else if(patrol)FX(zap);else if(blade)FX(cutter);else FX(shutter);
+  if(room==escape::Raven||room==escape::Highway||room==escape::LowTide)FX(growl);else if(patrol)FX(zap);else if(blade)FX(cutter);else FX(shutter);
  }
 }
 void strikeNow(){
  ++hits;hitAge=0;hitTick=pulseTick;
  hitValue=hits==1?primaryDamage(shooting):sound_battle::strike(hits);
+ if(critical&&hits==1)hitValue*=2;
  damage+=hitValue;
+ if(cascadeMoment()){FX(crack);FX(hitfx);}
  if(shooting){
   if(arsenal()&&raven::armedShot()){raven::spend();FX(buckshot);}
   else{--ammo;FX(sidearm);}
@@ -137,13 +157,14 @@ void strikeNow(){
  }
 }
 void combat(){
+ ++battleAge;
  if(room==escape::Highway&&coast::flying){coast::airCombat();return;}
  if(hunterFight){gunCombat();return;}
  if(mode==INTERLUDE){
   ++encounter;
   if(encounter==26){if(patrol)FX(rattle);else FX(cursorfx);}
   if(encounter==52){if(patrol)FX(wash);else FX(tickfx);}
-  if(encounter==68){if(room==escape::Raven||room==escape::Highway)FX(growl);else if(patrol)FX(zap);else FX(shutter);}
+  if(encounter==68){if(room==escape::Raven||room==escape::Highway||room==escape::LowTide)FX(growl);else if(patrol)FX(zap);else FX(shutter);}
   if(encounter==78){
    if(patrol){cleared=true;carrying=0;guardY=(pip==Pt{11,7}?5:7);retreat=16;}
    else{releaseAir(false);cooldown=420;}
@@ -153,7 +174,7 @@ void combat(){
  }
  if(mode!=RESULT||(!win&&!ran)){
   monitorBeat();
-  braking=rolling()&&keypad::l_held();
+  braking=rolling()&&(keypad::l_held()||bracing);
   if(rolling()){
    reelPhase+=braking?1:2;
    if(reelPhase>=16){--hp;reelPhase=hp==target?0:reelPhase-16;}
@@ -169,12 +190,13 @@ void combat(){
    readHead=writeHead;mode=FIGHT;note=enemy_intent::forecast(enemyMove);
    if(arsenal()&&!raven::shells()&&raven::armedShot())raven::swap();
    if(arsenal()&&!ammo&&!raven::armedShot()&&raven::shells())raven::swap();
-   if(!ammo&&!(arsenal()&&raven::shells()))selected=0;
+   if(selected>=2||(selected==1&&!gunAvailable()))selected=0;
+   bracing=sipping=critical=false;
   }return;
  }
  if(mode==RHYTHM){
   hitAge=sound_battle::wrap(pulseTick-hitTick)*5/4;
-  if(shooting||hits==sound_battle::limit){if(hitAge>=16)resolve();return;}
+  if(shooting||hits==sound_battle::limit){if(hitAge>=(hits==sound_battle::limit?30:16))resolve();return;}
   int t=pulseTick;bool pressed=readHead!=writeHead;
   if(pressed){t=edgeTicks[readHead];readHead=(readHead+1)&7;}
   using namespace sound_battle;
@@ -186,18 +208,33 @@ void combat(){
   return;
  }
  if(arsenal()&&keypad::r_pressed()&&selected==1&&ammo&&raven::shells()){raven::swap();FX(clickfx);}
- int commands=hasPistol&&(ammo||(arsenal()&&raven::shells()))?3:2;
+ constexpr int commands=5;
  if(keypad::left_pressed()||keypad::up_pressed()){selected=(selected+commands-1)%commands;ping(1650);}
  if(keypad::right_pressed()||keypad::down_pressed()){selected=(selected+1)%commands;ping(1650);}
  if(keypad::b_pressed())selected=commands-1;
  if(readHead!=writeHead){
   int pressedAt=edgeTicks[readHead];readHead=writeHead;
-  hits=damage=stun=0;early=false;
+  if((selected==1&&!gunAvailable())||(selected==3&&(!tea||target>=48))){FX(clickfx);return;}
+  clearAction();
+  if(selected==2||selected==3){
+   bracing=selected==2;sipping=!bracing;
+   if(sipping){
+    // Apply the dose to the balance after outstanding damage, including
+    // overkill. Only the excess appears on top of the rolling display.
+    --tea;healed=target<=24?24:48-target;target+=healed;
+    if(target>=hp){hp=target;reelPhase=0;}
+    FX(ding);
+   }else FX(tickfx);
+   resolve();return;
+  }
   if(selected==commands-1){
    ran=true;delay=38;mode=RESULT;FX(closefx);
-   note=room==escape::Highway?"You outrun the shifting sand.":room==escape::Raven?"You slip past the reaching hands.":patrol?"You duck under the baton and run!":"You slip out of its sights.";return;
+   note=(room==escape::Highway||room==escape::LowTide)?"You outrun the shifting sand.":room==escape::Raven?"You slip past the reaching hands.":patrol?"You duck under the baton and run!":"You slip out of its sights.";return;
   }
   shooting=selected==1;
+  shotgunBlast=shooting&&arsenal()&&raven::armedShot();
+  critical=!shooting&&focusReady;
+  if(critical)focusReady=false;
   mode=RHYTHM;beatDue=sound_battle::after(pressedAt);strikeNow();
  }
 }

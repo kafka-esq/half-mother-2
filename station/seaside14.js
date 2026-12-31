@@ -202,6 +202,50 @@
   }
   wear(90,60)
  }
+ // Backlit poles and trusses project onto the ground plane. Remap the
+ // existing sand and road marks once, preserving their wear and seams.
+ function groundLight(kind){
+  const shadow=kind===1?{90:89,91:90,92:91,93:92,68:67,89:64}:
+                        {67:66,68:67,69:68,70:69,71:70}
+  const shade=(x,y)=>{
+   if(x<0||x>=w||y<86||y>=149)return
+   const k=x+w*y
+   a[k]=shadow[a[k]]??a[k]
+  }
+  const shafts=[[94,175],[86,242,383],[132,314]][kind]
+  for(const x of shafts){
+   const len=kind===1?45:33
+   for(let t=0;t<len;t++){
+    const u=x+Math.round(t*.61),y=86+t
+    for(let i=0;i<3;i++)shade(u+i,y)
+    if(t>len-5&&t<len-2)for(let i=-7;i<11;i++)if(i<0||i>2)shade(u+i,y)
+   }
+  }
+  for(const [x,end,length] of [[[0,115,17],[124,196,14],[215,354,7],[406,479,9]],
+     [[2,77,12],[244,367,15],[551,639,10]],
+     [[0,102,17],[153,297,17],[335,364,7],[438,475,7]]][kind]){
+   for(let t=0;t<length;t++)for(let u=x;u<end;u++)shade(u+(t>>1),86+t)
+  }
+  // Near the slipway the arm casts a shallow lattice, broken into
+  // trapezoids to read as shadow even when the buggy crosses it.
+  if(!kind){
+   for(let i=0;i<106;i++){
+    const y=102+Math.floor(i/9),x=184+i
+    const dy=i%12<6?i%12:12-i%12
+    for(let j of [0,1,2+dy,9,10])shade(x,y+j)
+   }
+  }
+  // Dry gravel seams and sand collected beside the faded wheel marks.
+  if(kind!==1){
+   for(let n=0;n<12;n++){
+    const x=(n*137+33)%w,y=110+(n*29)%33
+    const c=kind===2?68:69
+    line(c,x,y,x+5,y,x+9,y-2,x+20,y-2)
+    r(x+4,y+1,6,1,c+2);r(x+13,y-1,4,1,c+2)
+    p(x+24,y-3,c);r(x+26,y-3,3,1,c)
+   }
+  }
+ }
  function path(asphalt=false){
   r(0,82,w,78,asphalt?69:68)
   if(!asphalt){
@@ -488,6 +532,7 @@
   }
   for(let j=0;j<12;j++)rock(363+pick(131),155+pick(6),10+pick(16),6+pick(6))
   for(let x of [364,383,423,459,477])grass(x,156)
+  groundLight(0)
   emit('kkLaunch14')
  }
  shorepoint()
@@ -635,6 +680,7 @@
   for(let j of [500,505,534,539])l(j,89,j+2,91,49)
   for(let x of [83,154,237,254,360,397,437,484,552,583,604])grass(x,88+pick(3))
   verge()
+  groundLight(1)
   emit('kkShore14')
  }
  road()
@@ -828,6 +874,7 @@
    }
   }
   verge()
+  groundLight(2)
   emit('kkHarbor14')
  }
  odessa()

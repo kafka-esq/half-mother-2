@@ -52,6 +52,7 @@
   for(let j=0;j<H;j++){
    let X=x+Math.floor(slant*j/H)
    for(let i=0;i<W;i++){
+    if(X+i<0||X+i>=240)continue
     let k=X+i+240*(y+j)
     if(colors[a[k]]!=null)a[k]=colors[a[k]]
    }
@@ -83,8 +84,90 @@
  }
  // Airlock. Slatted viewing windows, decontamination manifolds, and the
  // single eye of the operator watching over the speaking grille.
+ // Recessed wash deck. The rolled lip is flush with the walking surface.
+ // One pair of damp boots has already passed from the shower to the lab.
+ function washDeck(){
+  for(let y=62;y<145;y++)for(let x=16;x<224;x++){
+   const sx=Math.abs(x-120),sy=Math.abs(y-104)
+   let c=a[x+y*w]
+   if(c<89||c>91)continue
+   if(sx>95||y<68||y>140)c--
+   if(sx<68&&sy<34){
+    const d=Math.max(sx-59,sy-27,sx+sy-77)
+    if(d<6)c=d>=4?89:d===3?88:d===2?115:d===1?89:d===0?88:
+              (x===91||x===149||y===81||y===128)?89:90
+   }
+   p(x,y,c)
+  }
+  for(let x of [63,172])for(let y of [85,121]){
+   r(x,y,4,2,89);p(x+1,y,88);r(x+1,y+1,2,1,91)
+  }
+  for(let x of [74,138])for(let y of [74,133]){
+   for(let j=0;j<6;j++)for(let k=0;k<3;k++)
+    r(x+j*6-k,y+k,3,1,j===3&&k===2?89:67)
+  }
+  for(let x of [41,181])for(let y of [86,124])r(x,y,19,1,91)
+  // Soft reflection of the blue camera housing in the water.
+  for(const [x,y,len] of [[108,86,17],[102,87,30],[104,88,28],[95,89,40],[99,90,30],
+     [109,91,28],[112,92,15],[122,93,15],[119,94,14],[99,96,8],[130,95,6],
+     [86,115,9],[78,116,21],[81,117,11],[84,118,11],[72,119,9],[151,112,9],[154,113,11]]){
+   r(x,y,len,1,115);r(x+2,y,Math.floor(len*.45),1,90)
+  }
+  for(const [x,y,n] of [[110,86,16],[91,89,10],[113,89,5],[134,93,6],[78,116,5],[155,112,4]])
+   r(x,y,n,1,116)
+  // A worn boot heel followed by two separated tread blocks.
+  for(const [x,y] of [[121,110],[137,104],[151,111],[169,105],[189,112]]){
+   const c=x<170?89:90
+   r(x,y,2,3,c);r(x+3,y-1,3,4,c);r(x+6,y,1,2,c)
+   p(x+4,y,90);p(x-2,y+2,c)
+  }
+  for(let x of [16,180])for(let j=0;j<4;j++){
+   const xx=x+3+j*11
+   const light={88:65,89:66,90:68,91:69,115:67,116:69}
+   shaft(xx,62,9,20,-10,light)
+   shaft(xx-12,86,9,38,-19,light)
+   shaft(xx-33,128,9,14,-7,light)
+  }
+ }
+ function washStation(){
+  // A loop of orange wash hose left on the rail with the nozzle tucked in.
+  for(let i=0;i<3;i++){
+   const x=56+i*3
+   for(const [j,c] of [[0,112],[1,97],[2,99],[3,112]])
+    pen(c,x+j,159,x+j,146,x+3+j,142,x+10+j,142,x+14+j,146,x+14+j,159)
+   r(x+3,143,8,1,101)
+  }
+  pen(112,78,159,85,152,95,152,99,147)
+  pen(99,78,158,85,151,95,151,99,146)
+  for(let j=0;j<4;j++)l(97,147+j,105,141+j,[112,116,114,112][j])
+  r(104,140,5,4,112);r(105,141,3,1,116)
+  // Bracket of filter cylinders and the bent copper feed line.
+  for(let x of [171,184]){
+   q(x+3,138,7,8,112);r(x+4,139,5,2,76)
+   q(x,143,13,22,112);q(x+1,144,11,20,49)
+   cols(x+2,146,14,[50,52,53,52,51,50,50,50,49])
+   rows(x+1,148,11,[49,67,66,65,49])
+   rows(x+1,155,11,[112,115,114,112])
+  }
+  pen(112,177,138,177,135,186,135,190,138)
+  pen(75,178,138,178,136,186,136,189,138)
+  // Maintenance card clipped over the grille.
+  b(47,39,14,17,72,112);r(49,41,10,13,69);r(51,39,6,3,114);r(52,40,4,1,116)
+  for(let j=0;j<3;j++){r(52,44+j*3,5,1,66);p(50,44+j*3,j===2?58:50)}
+  // Chimneys silhouetted in the high windows, beyond the slats.
+  for(let [x,y] of [[22,20],[49,22],[196,12],[200,19],[218,24]]){
+   r(x,y,3,30-y,105);r(x-1,y,5,1,104);r(x,y+2,3,1,108)
+   if(x===196){r(197,9,3,2,108);r(199,7,7,2,109);r(204,6,7,1,109)}
+  }
+  for(let x of [16,180]){
+   rows(x,15,44,[112,113]);rows(x,30,44,[112,113])
+   for(let i=0;i<3;i++)cols(x+9+i*10,6,29,[112,114])
+  }
+  for(let x of [18,51,182,212]){l(x+3,7,x,12,110);l(x+5,7,x+4,9,110)}
+ }
  function airlock(){
   plaster(89,88);floor(90,89,91)
+  washDeck()
   for(let x of [16,180]){
    b(x-3,2,50,37,114,112);b(x,5,44,31,78,112)
    r(x+1,6,42,9,109);r(x+1,15,42,4,110);r(x+1,26,42,9,79)
@@ -94,7 +177,6 @@
    }
    for(let j=0;j<3;j++)cols(x+9+j*10,6,29,[112,114])
    rows(x,15,44,[112,113]);rows(x,30,44,[112,113]);rows(x-4,36,52,[91,114,113,112])
-   for(let i=0;i<4;i++)shaft(x+4+i*11,62,8,36,-17,{89:66,90:68,91:69})
    for(let i=0;i<3;i++){
     rim(x+2+i*14,40,12,18);r(x+4+i*14,43,8,9,112)
     for(let y=44;y<52;y+=3)r(x+5+i*14,y,6,1,115)
@@ -123,6 +205,7 @@
   for(let x of [31,202]){b(x,78,7,56,114,89);for(let y=80;y<133;y+=4)r(x+2,y,3,2,113)}
   edge(false,true);edge(true,true);rail()
   for(let x of [18,198]){rim(x,142,23,24,82);r(x+4,146,15,8,112);for(let y=147;y<154;y+=2)r(x+5,y,13,1,114)}
+  washStation()
   emit('kkAirlock11')
  }
  airlock()
@@ -189,6 +272,46 @@
   // A second bench crops the near edge.
   bench(16,151,64);books(28,151);paper(50,144,19,8);mug(18,143)
   bench(164,151,58);plant(208,151);rim(171,139,23,12);r(174,142,17,6,112);r(176,144,8,1,85);r(176,146,5,1,52)
+  // Low sun breaks at the lower sash. The last patch runs up to the
+  // worktop. Fade the far end by a step before it hits the sill.
+  for(let x of [26,79,132])for(let i=0;i<3;i++){
+   shaft(x-31+i*12,113,10,20,-11,{65:66,66:67,67:68})
+  }
+  // Mats worn smooth where the crew stand at the bench. The central
+  // insert has a nick at the right corner and one missing brass tack.
+  for(let x of [49,98,169]){
+   const width=x===98?47:36
+   for(let j=0;j<23;j++){
+    let off=j===0||j===22?2:0
+    for(let i=off;i<width-off;i++){
+     const u=x+i,v=66+j,lit=a[u+240*v]>=68
+     const edge=!j||j===22||i===off||i===width-off-1
+     const rib=j%3===1&&i>3&&i<width-4&&(j<7||j>16)
+     if(j>19&&i>width-4&&x===98)continue
+     p(u,v,edge?(lit?66:64):lit?(rib?66:67):(rib?64:65))
+    }
+   }
+   for(let u of [x+2,x+width-4])for(let v of [68,86])if(x!==98||u<140||v===68)p(u,v,68)
+  }
+  // Survey clock clipped to the intake. The mains lead dips behind
+  // the bench, emerging at the chair before returning to the conduit.
+  o(13,22,11,11,112);o(13,21,10,10,66);o(13,21,9,9,48);o(13,21,8,8,93)
+  for(let n=0;n<12;n++)p(13+Math.round(7*Math.cos(n*Math.PI/6)),21+Math.round(7*Math.sin(n*Math.PI/6)),65)
+  pen(49,9,19,13,21,16,15);r(12,20,2,2,97)
+  pen(64,27,60,27,70,34,76,39,76,43,72,43,66,39,64,35,68,35,73,40,79,49,79,51,76)
+  pen(65,28,61,28,70,34,75,39,75)
+  b(48,75,6,4,114,64);r(49,75,3,1,91)
+  // An open receiver under repair on the near worktop. Its tuning
+  // dial and the spring of loose solder catch the last window light.
+  bench(81,151,81)
+  b(92,139,23,13,66,112);b(94,141,19,9,49,112)
+  for(let u of [96,100,104])cols(u,142,6,[74,76,73])
+  r(108,143,3,4,85);r(95,149,11,1,115)
+  pen(98,90,141,85,137,81,141,84,145,91,145,94,148)
+  o(134,147,7,3,112);q(128,139,13,9,74)
+  for(let y of [139,142,145])rows(128,y,13,[98,100,97])
+  o(134,138,7,2,114);o(134,137,6,1,116);r(132,137,5,1,48)
+  pen(116,134,138,136,135,143,135,146,138,146,144,151,147,157,147)
   emit('kkLab11')
  }
  lab()
@@ -224,6 +347,57 @@
   for(let x of [35,194])bell(x,6,false)
   edge(false,true);edge(true,true);rail();rows(0,149,240,[112,52,50,49,48,112])
   for(let x of [10,57,176,224])rim(x,146,6,11)
+  // Old yellow no-storage hatching along the swing of the service
+  // doors. Keep both the moving panels and the debris footprint clear.
+  for(let j=0;j<31;j++){
+   const off=Math.floor(j/3)
+   for(let i=0;i<56+2*off;i++){
+    let u=92+i-off,v=65+j,k=u+240*v,c=a[k]
+    if(i<2||i>=54+2*off||j>=29)c=65
+    else if((i-off*2+Math.floor(j*.8)+64)%14<4)c=c===88?64:65
+    else if(c===89)c=114
+    if((i*37+j*13)%43>1)a[k]=c
+   }
+  }
+  // Wall-hung shop coat, its sleeves left folded over a peg.
+  b(166,28,27,3,73,112);r(178,26,3,6,112)
+  stamp(169,29,`
+      .......#rr#........
+      .......#rs#........
+      ......#ssss#.......
+      ....##shhhhs##.....
+      ..##mmswwssmmm##...
+      .#hhhmmswsmmmms#...
+      .#hmmmswsmmmsmms#..
+      #hmmsmmsmmhhsmmms#.
+      #hmmsmmsmmmmssmmms#
+      #hmssmmsmmmms.smm#.
+      #hmssmmsmmmms.mms#.
+      #hms#hmsmmmmsmms#..
+      #hmshhmsmssshms#...
+      #hmsmhhsmshhmss#...
+      #smsmhhsmmhhmms#...
+      #sssmmmsmmmmms#....
+      .#s#mmmsmmhmms#....
+      ...#hmmsmmhmms#....
+      ...#hmmsmmhmms#....
+      ...#hmmsmmhmms#....
+      ...#hmmsmmhmms#....
+      ...#hmmssmhmms#....
+      ...#hmmssmhmmm#....
+      ...#hmmssmmhmm#....
+      ...#ssssssssss#....
+      ....##########.....
+  `,{'#':112,m:82,h:83,s:81,w:116,r:75})
+  // Hasty grease-pencil diagram on the left service window.
+  for(let u of [61,66,71,76])l(u,26,u+3,23,52)
+  pen(53,63,21,69,21,73,25,82,21);p(82,22,53)
+  // A spliced power lead runs back to the west wall. A channel
+  // under the raised pipe catches one last stripe of reflected light.
+  for(let j=0;j<5;j++)pen([88,112,115,114,112][j],22,159-j,39,142-j,57,142-j,64,148-j,80,148-j,93,159-j)
+  cols(46,137,6,[112,75,74,112,98,100,98,112])
+  rows(148,139,61,[88,114,89])
+  for(let i=0;i<7;i++)r(153+8*i,140,4,1,115)
   emit('kkHall11')
  }
  hall()
@@ -275,6 +449,17 @@
   for(let i=0;i<52;i++){
    let x=pick(2)?17+pick(36):175+pick(43),y=64+pick(75)
    o(x,y,3,1,48);r(x-2,y-1,4,1,pick(2)?50:114)
+  }
+  // Cast the ladder rungs through the low mist. Boot scuffs and
+  // rainwater pick out the exit without adding another usable prop.
+  for(let j=0;j<6;j++){
+   const y=65+j*8,x=108-Math.floor(j*3.3)
+   for(let i=0;i<18;i++)for(let k=0;k<2;k++){
+    let c=a[x+i+(y+k)*240];if(c>=50&&c<=52)p(x+i,y+k,c-1)
+   }
+  }
+  for(const [x,y,n] of [[82,118,14],[91,119,19],[93,120,12],[108,117,5],[115,119,5],[127,123,4],[110,90,7],[112,91,12]]){
+   p(x-1,y+1,50);r(x,y,n,1,51);r(x+1,y,n>>2,1,52)
   }
   emit('kkWay11')
  }

@@ -227,6 +227,7 @@
  for(let y of [100,104,107])r(165,y,22,1,43)
  o(176,103,5,3,14);o(176,103,3,2,40);r(173,105,7,1,45)
  for(let x of [165,186]){p(x,102,40);p(x,103,69)}
+ require('./kanal15')('Workshop',{a,w,h,p,r,l,o,b,q,cable,stamp})
  emit('kkWorkshop')
  start(16,12,112)
  stamp(0,0,`
@@ -394,6 +395,7 @@
   ........ddd...d.....
  `,{T:52,d:22,l:23,h:24,t:50})
  sill(115)
+ require('./kanal15')('Nest',{a,w,h,p,r,l,o,b,q,cable,stamp})
  emit('kkNest')
  start(16,12,112)
  b(0,0,16,12,113,112);b(1,1,14,5,49,114)
@@ -585,6 +587,7 @@
  strips(108,153,24,[116,115,114,113,113,114,113])
  for(let x of [109,125])r(x,154,6,3,100)
  for(let x of [101,132]){r(x,156,6,2,49);r(x,156,6,1,116)}
+ require('./kanal15')('LockHouse',{a,w,h,p,r,l,o,b,q,cable,stamp})
  emit('kkLockHouse')
  emit('kkBreaker',active)
 })()

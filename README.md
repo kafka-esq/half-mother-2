@@ -1,8 +1,14 @@
 # Half-Mother 2
 
-A work-in-progress Game Boy Advance RPG built with Butano. Build 0.14 runs from Point Insertion through **Highway 17**. The demo ends at the tunnel after the train crossing. Sandtraps appears on the end card only. This is an unofficial fan project.
+A Game Boy Advance RPG built with Butano. Version **0.15** runs from the train to the lighthouse at the end of [Low Tide](docs/low-tide.md), the opening stretch of Sandtraps. This is an unofficial fan project.
 
-**Try Highway 17.** Press **B** at the title to clear any selection, tap **L three times**, then press **A**. Check in at Leon’s radio, then head right to the buggy. After the drop, stand beside it and press **B** to flip it. Press **A** to get in. [Highway 17 guide](docs/highway-17.md) · [Watch the 4× mGBA recording](videos/0.14/Half-Mother-2-0.14-4x.mp4?raw=1)
+**Try the new section** by pressing **Down, then A** at the title. **B** pulls a hatch cover. Turn with the D-pad. Tap **A** to lay it nearby, or hold and release to throw it farther.
+
+**Try the combat** by tapping **L twice, then A**. Wind up with B as you approach the guard. When he raises his baton, pick Brace, then Crowbar on the next turn. Keep tapping A with the percussion after the first hit.
+
+[Build notes and QA](docs/revision-15.md) · [Art integration](docs/art15.md) · [Throw controls](docs/throws.md) · [4× gameplay recording](videos/0.15/Half-Mother-2-0.15-4x.mp4?raw=1)
+
+**Try Highway 17.** Press **B** at the title to clear any selection, tap **L three times**, then press **A**. Check in at Leon’s radio, then head right to the buggy. After the drop, stand beside it and press **B** to flip it. Press **A** to get in. [Highway 17 guide](docs/highway-17.md)
 
 **Start one chapter earlier.** Tap **L four times** at the title, then press **A** for [Ravenholm](docs/ravenholm.md). Before taking the saw blade, check the lit door behind you. At the railway end card, press **A** to continue to the coast with your remaining shells.
 
@@ -23,6 +29,7 @@ Open the compiled ROM in mGBA with integer scaling. The native picture is 240 ×
 | L in a conversation or by a person | Talk or advance the page where a tool action has no priority |
 | Select while on foot | Quick HP card where available. Move to dismiss. |
 | Start, then left or right | Switch Notes and Pocket. A drinks tea for up to 24 HP. |
+| Hold A with an object | Turn with the D-pad and release at the mark. Tap for minimum range. |
 | L by the can | Pick up or set down |
 | L / R near a crate | Pull / push the crate you face |
 | Start, then Select | Restart the room |
@@ -39,7 +46,7 @@ Open the compiled ROM in mGBA with integer scaling. The native picture is 240 ×
 | Crane controls | Move the magnet with Left or Right. A picks up or lowers a load. |
 | Rooftop toss | Hold B as the shotgun flies. If it lands, walk up to it and press A. |
 | R with a firearm selected in Ravenholm or against an antlion | Switch between the pistol and shotgun when both have ammunition. |
-| B in a regular armed encounter | Highlight Escape. A confirms. |
+| B in a regular armed encounter | Highlight Run. A confirms. |
 | R at the checkpoint padlock | Shoot the suspended red drum |
 | R afloat after the upgrade | Hold for pulse fire. The gun tracks nearby mines. |
 | R facing a barnacle | Spend one pistol round |
@@ -49,7 +56,7 @@ The station scanner can be dodged by moving. If it locks on, its close-up plays 
 
 ### Jump to a test room
 
-Press B to return to the default title selection before counting taps. Press A to enter. Test progress stays separate from the story save. These shortcuts apply to build 0.14.
+Press B to return to the default title selection before counting taps. Press A to enter. Test progress stays separate from the story save. These shortcuts apply to build 0.15.
 
 | Room | Title shortcut |
 | --- | --- |
@@ -73,6 +80,7 @@ Press B to return to the default title selection before counting taps. Press A t
 | Highway 17 | L three times |
 | Ambush | L twice |
 | Practice | L once |
+| Low Tide | Down |
 
 Read the [field and battle review](docs/field-review.md), [playtest routes](docs/playtest.md), [lab notes](docs/red-letter-day.md) and [Route Kanal design notes](docs/route-kanal.md). Select on the main title previews the original suit cue.
 
@@ -90,7 +98,7 @@ bash tools/assets.sh
 make -C station -j4 LIBBUTANO=/absolute/path/to/butano/butano
 ```
 
-Load `station/station.gba`. Regenerate the assets after editing JavaScript, sound sources or dialogue in `station/script.txt`, `station/red.txt`, `station/kanal.txt`, `station/delta.txt`, `station/hazard.txt`, `station/east.txt`, `station/details.txt`, `station/raven.txt` or `station/highway.txt`. Each dialogue line maps to a numeric dialogue ID. The intro captions live in `station/include/projection.h`. Keep those IDs stable when extending the script.
+Load `station/station.gba`. Regenerate the assets after editing JavaScript, sound sources or dialogue in `station/script.txt`, `station/red.txt`, `station/kanal.txt`, `station/delta.txt`, `station/hazard.txt`, `station/east.txt`, `station/details.txt`, `station/raven.txt`, `station/highway.txt` or `station/tide.txt`. Each dialogue line maps to a numeric dialogue ID. The intro captions live in `station/include/projection.h`. Keep those IDs stable when extending the script.
 
 ## Test and record
 
@@ -100,8 +108,9 @@ Use a C++20 host compiler for the path and crate checks. For the emulator tests 
 bash tools/test.sh
 export MGBA_CORE=/absolute/path/to/mgba_libretro.so
 bash tools/emulator.sh
-python3 test_highway.py
-python3 test_highway.py extra
+python3 test_story15.py
+node tests/sheets15.js /tmp/poses
+bash encode15 Half-Mother-2-0.15-4x.mp4
 bash encode14
 bash encode13 Half-Mother-2-0.13-4x.mp4
 bash encode12 Half-Mother-2-0.12-4x.mp4
@@ -111,9 +120,11 @@ bash encode09 Spillway-0.9-4x.mp4
 bash encode09 River-Run-0.9-4x.mp4 river
 ```
 
-The first Highway 17 test follows the recording route. The `extra` run tries detours and alternative approaches to the gunships and railway. Run `bash encode14` for the Highway 17 recording. It uses FFmpeg with libx264, scripted button presses in mGBA and 4× nearest-neighbour scaling. Allow temporary space for uncompressed audio and video. Older numbered capture scripts target earlier ROMs. Keep the [video index](videos/README.md) current when publishing a new build.
+The new recording script reads the audio rate reported by the loaded core. It records arrivals, the checkpoint, a charged fight and a quiet crossing. The first Highway 17 test follows the recording route. The `extra` run tries detours and alternative approaches to the gunships and railway. Run `bash encode14` for the Highway 17 recording. It uses FFmpeg with libx264, scripted button presses in mGBA and 4× nearest-neighbour scaling. Allow temporary space for uncompressed audio and video. Older numbered capture scripts target earlier ROMs. Keep the [video index](videos/README.md) current when publishing a new build.
 
 ## Source guide
+
+- `station/art15` supplies the updated field sprites, faces and station. `district15.js` and `kanal15.js` refine the city and waterways. `precision.h` controls aim strength. `tide.h` and `tide_layout.h` define the beaches, with scenery in `lowtide15.js`, `shoals15.js` and `tideprops15.js`.
 
 - `station/include/highway.h` handles the coast, buggy, crane, gunship encounters and checkpoints. `seaside14.js` draws the docks, road, cottage and outpost. `highway14.js` draws the cellar. `trestle14.js` supplies the bridge and rails. `roadcast14.js` draws the buggy and coastal cast.
 

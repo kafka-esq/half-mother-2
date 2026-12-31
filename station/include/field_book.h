@@ -1,12 +1,12 @@
 #pragma once
 const char* fieldAdvice(){
  if(room==Arena)return "Hold ~ to wind up. Move as you charge.\nRelease beside the officer. Watch left!\n% Lv 1 / Lv 3     ^ Help";
- if(room==Lab)return "Hold ~ then release to dash. ~ stops.\n{ Hold / drop    @ Use    } Push\nOrange lane   { Lift by hand\nHold ~ for the gun. @ Launch.";
+ if(room==Lab)return "Hold ~ then release to dash. ~ stops.\n{ Hold / drop    @ Use    } Push\nOrange lane   { Lift or hold ~ for gun\nHold @ for range. Release to throw.";
  if(inKanal())return kanalHelp();
  if(redRoom())return redHelp();
  if(room>=Yard)return districtHelp();
  if(room==4)return "Follow the road east. Keep moving\nwhen the scanner starts to focus.";
- if(room==3)return cleared?"The gate is open. Head east.":"Face the can and press @ to pick it up.\nFace bin or officer. @ Toss   { Drop";
+ if(room==3)return cleared?"The gate is open. Head east.":"Face the can and press @ to pick it up.\nAim at the bin or the officer.\nHold @ for range. Release to throw.\nD-pad to turn.   { Put down";
  if(room==2)return !called?"Go to Barney by the back wall.\nFace him and press @ to talk.":"Build steps under the open window.\n@ Push onto a crate     { Pull the top\nFace the low step. @ Climb";
  if(room==1)return "Head east. @ Talk. Move to dodge.\nHold ~ then release to dash.";
  return "@ or { Talk / examine\nHold ~ then release to dash.\nTap % for a quick HP check.";

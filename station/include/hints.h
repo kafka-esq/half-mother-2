@@ -63,7 +63,7 @@ Tip context(){
   if(carrying==1){
    if(p==binTile)return {Toss,"@ Toss in bin",14};
    if(p==Pt{11,6})return {Toss,"@ Throw at guard",14};
-   if(!obstacle(p))return {Drop,"{ Put down",42};
+   if(!obstacle(p))return {Drop,"Hold @ to aim    { Put down",22};
   }
  }
  return {};
@@ -111,7 +111,7 @@ void fieldHints(){
  if(s.lastFrame!=frameNo-1)s.close(); // A menu, dialogue or fight interrupted us.
  s.lastFrame=frameNo;
  if(motionFrame||player.active()||boxStep.active()||dash.running||dash.charge||
-    tool!=Free||tinAction!=Still||retreat||returnLight||swing||keypad::a_pressed()||keypad::b_pressed()){
+    tool!=Free||tinAction!=Still||fieldAim.active()||retreat||returnLight||swing||keypad::a_pressed()||keypad::b_pressed()){
   s.close();return;
  }
  Tip tip=context();

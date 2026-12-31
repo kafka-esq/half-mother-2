@@ -168,12 +168,12 @@ void showRescue(){
   for(int j=0;j<52-all;++j)draw(143,12+j,warehouse+(12+all+j)*240+143,52,1);
   rect(132,44,2,3,86);
  }
- put(u-14,v,28,28,rescueWalk+784*pose);
+ put(u-14,v,28,28,visitor15+784*pose);
 }
 void showLift(){
  int dist=clampI(ride-18,128);
  draw(72,18,liftShaft+96*dist,96,60);draw(72,18,liftGate,96,60);
- put(122,112,28,28,rescueWalk+784*(ride<38?19:9));
+ put(122,112,28,28,visitor15+784*(ride<38?19:9));
 }
 void roofHUD(){
  int t=clockTime%period;

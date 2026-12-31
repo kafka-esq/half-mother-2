@@ -72,32 +72,43 @@ void catchLoad(){
  if(fetching()&&!gun.body.asleep&&!gun.body.impacts&&gun.body.elevation()>5)caught=true;
  gun.take();FX(siphon);idle=0;
 }
+workshop::Arc aimedArc(){
+ auto d=field::direction[face];
+ int x=gun.body.left(),y=gun.body.foot();
+ if(fetching()){
+  int u=x+gun.aim.reach(22,114)*d.x,v=y+gun.aim.reach(14,64)*d.y;
+  // Help line up a return only once the ball can reach the paw.
+  if(face==2&&distanceI(dogY-y)<30&&dogX>x+26&&u>=dogX-26){
+   u=dogX-26;v=dogY;
+  }
+  return {workshop::bound(u,227,414),workshop::bound(v,78,143),14};
+ }
+ // The loose-crate shove is still a single press. It teaches the gun
+ // before the player has ever tethered a load.
+ int range=gun.aim.active()?gun.aim.reach(16,126):126;
+ return {x+range*d.x,y+range*d.y,12};
+}
+Pt aimPoint;
+Pt impactPoint(){
+ int lo,hi;borders(lo,hi);
+ if(fetching())hi=414;
+ return gun.firstContact(aimedArc(),lo,hi,fetching(),[](int,int){return false;});
+}
 void send(bool soft){
- auto& b=gun.body;auto d=field::direction[face];
+ auto& b=gun.body;
  int x=b.left(),y=b.foot();
  missed=true; // The trigger must re-arm after a release.
  if(obstacleLive()){
   if(!gun.held&&!gun.pulling){FX(tickfx);return;}
   int side=face==3?101:192;
   gun.release(side,136,0,soft?12:9);set(Open);flame=soft?0:7;
- }else if(fetching()){
-  if(soft){gun.release(x,y,0,5);missed=true;}
-  else{
-   int targetX=workshop::bound(x+114*d.x,238,403);
-   int targetY=workshop::bound(y+64*d.y,86,138);
-   if(face==2&&distanceI(dogY-y)<30&&dogX>x+20){
-    targetX=dogX-26;targetY=dogY;
-   }
-   gun.release(targetX,targetY,0,14);set(Retrieve);flame=7;
-  }
+ }else if(soft&&!fetching()&&got(Broken)&&distanceI(x-152)<=26&&distanceI(y-112)<=18){
+  gun.release(152,112,19,9);set(Stack);
+ }else if(soft){
+  gun.release(x,y,0,5);flame=0;
  }else{
-  if(soft&&got(Broken)&&distanceI(x-152)<=26&&distanceI(y-112)<=18){
-   gun.release(152,112,19,9);set(Stack);
-  }else{
-   int velocity=soft?0:126;
-   gun.release(x+velocity*d.x,y+velocity*d.y,0,soft?5:12);
-   flame=soft?0:7;
-  }
+  gun.launch(aimedArc());flame=7;
+  if(fetching())set(Retrieve);
  }
  FX(clickfx);if(!soft)FX(eject);
 }
@@ -147,7 +158,14 @@ bool action(Pt p,int key,bool walking){
   }
   if(key==3||use){
    idle=0;
-   if((gun.pulling||gun.held)&&canPull()){send(key==3);return true;}
+   if((gun.pulling||gun.held)&&canPull()){
+    if(use&&!obstacleLive()){
+     gun.aim.hold();
+     if(!keypad::a_held())send(false);
+    }
+    else send(key==3);
+    return true;
+   }
    if(use&&canAim(67)&&!obstacleLive()){send(false);return true;}
    if(use&&got(Attack)&&site==Scrap){say(259);return true;}
    if(use&&site==Scrap&&!got(Fetch))say(got(Broken)?249:247);
@@ -191,6 +209,15 @@ void advance(){
 bool tick(){
  ++time;
  if(flame)--flame;
+ if(gun.aim.active()){
+  if(keypad::start_pressed())gun.aim.clear();
+  else if(keypad::l_pressed()||!keypad::a_held()){
+   send(keypad::l_pressed());return true;
+  }else{
+   int dir=heldDir();if(dir>=0)face=dir;
+   gun.aim.hold();idle=0;
+  }
+ }
 
  if(spinCue)--spinCue;
  if(player.active()||motionFrame)idle=0;else if(idle<300)++idle;
@@ -218,6 +245,7 @@ bool tick(){
    }else if(!spinCue){spinCue=4;FX(tin);}
   }
  }
+ if(gun.aim.active())return true;
  if(act==FreePlay){
   if(player.active())return false;
   if(site==Lock&&!got(Clean)&&pip.x>=5){face=1;say(223);return true;}
@@ -344,7 +372,8 @@ void base(){
   if(act==Over)x+=(back?-1:1)*time*80/37;
   if(fetching()||act==Arrival||act==Show||act==Alarm||act==Retreat)
    x=workshop::bound((x+dogX)/2,x-86,x+86);
-  if(mode==FIELD)approach(pan,clampI(x-120,240),act==Arrival?3:4);
+  if(gun.aim.active()){aimPoint=impactPoint();x=(player.foot().x+aimPoint.x)/2;}
+  if(mode==FIELD)approach(pan,clampI(x-120,240),gun.aim.active()?10:act==Arrival?3:4);
   camX=pan&~1;
   landscape(kkScrap11,480);
  }else backdrop(site==Lock?kkAirlock11:site==Bench?kkLab11:site==Way?kkWay11:kkHall11);
@@ -521,15 +550,16 @@ void overlay(){
   }
  }
  if(mode!=FIELD||act!=FreePlay)return;
+ if(gun.aim.active()){landingMark(aimPoint,gun.aim);return;}
  if(site==Scrap&&!got(Steps)&&got(Broken)&&gun.held&&distanceI(gun.body.left()-152)<=26&&distanceI(gun.body.foot()-112)<=18){
   tipK("{ Stack",5);return;
  }
  if(idle<26||idle>128||(!gun.body.asleep&&!fetching()))return;
  if(site==Scrap){
   if(got(Attack))tipK("West to the airlock",5);
-  else if(fetching())tipK(gun.held?"@ Throw it back":"~ Catch",5);
+  else if(fetching())tipK(gun.held?"Hold @ to aim":"~ Catch",5);
   else if(got(Steps))tipK(pip.x<10?"Right over the boxes":"Follow Alyx east",5);
-  else if(gun.held)tipK(got(Broken)?"Walk to the lamp.   { Set down":"Face the boards.   @ Launch",5);
+  else if(gun.held)tipK(got(Broken)?"Walk to the lamp.   { Set down":"Face the boards. Hold @ to aim",5);
   else tipK(got(Broken)?"~ Pull the crate":"@ Shove the crate",5);
  }else if(site==Siege)tipK(got(Safe)?"Up through the gate":gun.held?"@ Throw   { Set down":"~ Pull the cabinet",5);
  else if(site==Way)tipK("Up the ladder",5);
@@ -543,9 +573,9 @@ const char* help(){
  if(site==Way)return "Walk up to the ladder.";
  if(site==Siege)return got(Safe)?"Up through the blast door.":"~ Pull the cabinet free.\n{ Drop it or launch with @.\nDog will lift the gate.";
  if(got(Attack))return "Go west to the airlock. Cross the\nboxes in the middle lane.";
- if(fetching())return "~ Catch   @ Throw   { Drop\nReturn the ball twice.\nYou can pick it up after a miss.";
+ if(fetching())return "~ Catch    { Drop\nHold @ to aim. Release to throw.\nReturn the ball twice.\nYou can pick it up after a miss.";
  if(got(Steps))return "Walk right over the two boxes.\nFollow Alyx out into the yard.";
- return got(Broken)?"~ Pull it back. Walk to the lamp.\nFace the low crate and use { to stack.":"Aim right at the boards. @ Shove\n~ Pull   @ Launch   { Set down";
+ return got(Broken)?"~ Pull it back. Walk to the lamp.\nFace the low crate and use { to stack.":"Aim right at the boards. @ Shove\n~ Pull    { Set down\nHold @ to aim. Release to throw.";
 }
 } // namespace east
 int eastPortrait(){
