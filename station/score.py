@@ -379,3 +379,89 @@ def pa_bank():
   syllable+=.43*pressure*breath*np.exp(-((x-consonant*.68)/(.007+consonant*.32))**2)
   emit(name,syllable,.49)
 pa_bank()
+
+# 0.17. Mechanical impacts, recorded as short mono events. The suit latch
+# opens and closes the same space. A pinned bar dies in the glove, while
+# a clean catch frees the steel to vibrate. One mixer voice per event.
+def contact_bank():
+ generator=np.random.default_rng(17034)
+ def grit(t,lo,hi):
+  return sosfilt(butter(2,[lo,hi],fs=R,btype='bandpass',output='sos'),generator.normal(size=len(t)))
+ def onset(t,seconds):
+  return np.minimum(1,t/seconds)
+ def body(offset,force,hz):
+  # A struck plate settles rapidly as the hand damps it. Its higher
+  # modes carry the strike on the original console's small speaker.
+  t=tm(.19)
+  phi=tau*(hz*t+.71*(1-np.exp(-t*45)))
+  a=s(phi)+.58*s(phi*2.24+.37)+.39*s(phi*3.55+.86)
+  felt=grit(t,165,975)*1.45*np.exp(-t*17)
+  mix(offset,force*np.tanh(1.12*(a+felt))*np.exp(-t*25)*onset(t,.002))
+ def latch(offset,force,hz=658):
+  t=tm(.067)
+  a=.68*grit(t,960,3860)+.64*s(tau*hz*t)+.38*s(tau*(2.54*hz)*t)
+  mix(offset,force*a*onset(t,.001)*np.exp(-77*t))
+ def steel(offset,force,hz,decay):
+  t=tm(.39)
+  modes=[(1,1,1),(1.143,.56,1.24),(1.733,.72,1.31),(2.54,.47,2.5),(3.17,.27,2.75)]
+  a=np.zeros_like(t)
+  for ratio,g,damping in modes:
+   phi=tau*hz*ratio*t+.07*s(tau*t*51)*np.exp(-t*23)
+   a+=g*s(phi+ratio)*np.exp(-t*damping*decay)
+  a+=.9*grit(t,1050,3870)*np.exp(-t*88)
+  mix(offset,a*force*onset(t,.0013))
+ def vent(offset,seconds,force,low,high):
+  # Descending band centre. Time-varying air pressure without a pitched tone.
+  t=tm(seconds);u=t/t[-1]
+  wind=grit(t,*high)*(1-u)+grit(t,*low)*u
+  mix(offset,np.sin(np.pi*u)**1.4*force*wind*(.91+.09*s(tau*t*37)))
+ def finish(name,peak):
+  # Small early reflection, no added channels. Fade to digital silence.
+  k=round(.017*R)
+  y[k:]+=.104*y[:-k]
+  y[:]=sosfilt(butter(2,[83,4190],btype='bandpass',fs=R,output='sos'),np.tanh(.96*y))
+  save('zq'+name,peak,.031)
+ start(19)
+ latch(0,.66,925)
+ vent(.002,.15,1.15,(135,1050),(1530,3760))
+ body(.093,.91,119)
+ latch(.103,.41,476)
+ steel(.107,.148,787,24)
+ finish('enter',.61)
+ start(13)
+ body(0,1.42,127)
+ latch(.004,.84,545)
+ steel(.007,.42,1007,40)
+ latch(.034,.3,442)
+ finish('guard',.61)
+ start(23)
+ body(0,.92,134)
+ latch(.002,.78,899)
+ steel(.002,.71,1132,10.6)
+ # A short scraping release and the snap of the displaced electrical arc.
+ vent(.014,.089,.62,(1750,3560),(460,1870))
+ for offset,force in ((.051,.41),(.057,.39),(.082,.28)):
+  t=tm(.034)
+  mix(offset,grit(t,1220,4300)*np.exp(-t*136)*force)
+ steel(.055,.21,881,18)
+ finish('counter',.71)
+ start(17)
+ body(.002,1.28,108)
+ latch(.001,.81,488)
+ steel(.006,.46,784,16.4)
+ mix(.008,grit(tm(.113),210,1390)*np.exp(-tm(.113)*27)*.71)
+ body(.035,.32,160)
+ finish('strike',.64)
+ start(12)
+ latch(0,.42,545)
+ vent(.002,.156,.84,(150,920),(740,2560))
+ latch(.086,.35,321)
+ body(.089,.29,125)
+ finish('exit',.35)
+ start(14)
+ vent(0,.098,1.17,(146,1620),(770,3060))
+ body(.02,1.16,89)
+ latch(.024,.52,387)
+ latch(.071,.24,596)
+ finish('dash',.54)
+contact_bank()

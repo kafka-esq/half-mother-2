@@ -10,6 +10,7 @@ volatile u16* screen;
 int page,frameNo;
 #define FAST __attribute__((section(".iwram"),target("arm"),long_call,noinline))
 #include "mix.h"
+#include "foley17.h"
 void backdrop(const u8* pic){
  screen=(volatile u16*)(0x6000000+page*0xa000);
  auto dma=(volatile unsigned*)0x40000d4;
@@ -210,7 +211,7 @@ void enter(int n){
 void advance(){
  if(idx<last){pageAge=0;++idx;if(idx==62){escort=1;FX(radio);}else if(idx==14){privacy=31;FX(unmask);}else if(room!=1||idx<6||idx>8)ping(1740,1);return;}
  mode=FIELD;contact=-1;
- if(idx>=272){if(room==Raven)raven::advance();else if(room==Highway)coast::advance();else if(room==LowTide)tide::advance();return;}
+ if(idx>=272){if(room==Raven)raven::advance();else if(room==Highway)coast::advance();else if(room==LowTide){if(late17::active())late17::advance();else tide::advance();}return;}
  if(room==Lab)return;
  if(redRoom()){advanceRed();return;}
  if(inKanal()){advanceKanal();return;}
@@ -518,10 +519,13 @@ void tick(){
  switch(mode){
  case TITLE:
   armed=false;rehearsal=false;
-  if(keypad::down_pressed()){previewRoom=LowTide+1;FX(cursorfx);}
+  if(keypad::up_pressed()){previewRoom=previewRoom<Count+1||previewRoom>=Count+4?Count+1:previewRoom+1;FX(cursorfx);}
+  else if(keypad::down_pressed()){previewRoom=LowTide+1;FX(cursorfx);}
   else if(keypad::r_pressed()||keypad::l_pressed()||b){
    previewRoom=b?0:(previewRoom+(keypad::r_pressed()?1:Count-1))%Count;
    FX(cursorfx);
+  }else if(previewRoom>Count&&a){
+   rehearsal=true;hp=48;tea=2;enter(LowTide);late17::skip(previewRoom-Count-1);
   }else if(previewRoom&&a){
    rehearsal=true;hp=48;tea=1;enter(previewRoom-1);
   }else if(s&&hasSave){previewRoom=0;hp=save.hp;tea=save.tea;enter(save.room);}
@@ -555,12 +559,12 @@ void tick(){
   break;
  case FIELD:if(!directed())walk();break;
  case DOWN:if(a){hp=48;tea=checkTea;enter(room);}break;
- case ENDING:if(room==Highway&&a){enter(LowTide);break;}if(room==Raven&&a){enter(Highway);break;}if(s){mode=TITLE;music::stop();}break;
+ case ENDING:if(room==LowTide&&a){late17::next();break;}if(room==Highway&&a){enter(LowTide);break;}if(room==Raven&&a){enter(Highway);break;}if(s){mode=TITLE;music::stop();}break;
  default:combat();
  }
 }
 void world(){
- if(room==LowTide){tide::world();return;}
+ if(room==LowTide){if(late17::active())late17::world();else tide::world();return;}
  if(room==Highway){coast::world();return;}
  if(room==Raven){raven::world();return;}
  const auto feet=player.foot();int x=feet.x-8,y=feet.y-16;
@@ -677,8 +681,8 @@ void render(){
    }
    if(previewRoom){
     text(14,114,"TEST",86);num(43,114,previewRoom,94);
-    text(72,114,labels[previewRoom-1],62);
-    text(14,129,"{ } Choose     @ Play    ~ Back",94);
+    text(72,114,previewRoom>Count?late17::quick[previewRoom-Count-1]:labels[previewRoom-1],62);
+    text(14,129,previewRoom>Count?"Up Chapter    @ Play    ~ Back":"{ } Choose     @ Play    ~ Back",94);
     text(14,145,"Your story save stays safe.",85);
    }else{
     rect(13,118,49,1,114);rect(178,118,49,1,114);
@@ -686,10 +690,10 @@ void render(){
     text(75,115,"POINT INSERTION",62);
     text(15,131,"@ New game",94);
     text(119,131,hasSave?"^ Continue":"^ Skip intro",94);
-    text(15,146,"{ }",85);text(49,146,"Down Shore",62);text(119,146,music::playing()?"% Stop":"% Suit cue",85);
+    text(15,146,"{ } Rooms",85);text(79,146,"Up Chapters",62);text(164,146,music::playing()?"% Stop":"% Suit cue",85);
    }
   }else{
-   if(room==LowTide){tide::ending();return;}
+   if(room==LowTide){if(late17::active())late17::ending();else tide::ending();return;}
    if(room==Highway){coast::ending();return;}
    if(room==Raven){
     backdrop(kkDawn13);
@@ -721,11 +725,11 @@ void render(){
   if(mode==TALK){
    if(whiteout||(room==Lift&&ride<27))return;
    const char* speech=lines[idx];
-   int portrait=room==LowTide?(idx<=380||idx>=387?11:-1):room==Highway?coast::portrait():idx>=272?(room==Raven&&raven::speaking()?9:-1):idx>=223?eastPortrait():idx>=132?-1:idx>=83?redPortrait():(idx>=28&&idx<=31)||(idx>=73&&idx<=75)?4:idx==3||idx==4||idx==5||idx==9?0:idx==10?1:idx==11||idx==12||idx==13||(idx>=60&&idx<=62)||idx==66||(idx>=18&&idx<=21)?2:idx==14||idx==15||idx==16||idx==17||idx==22||idx==24||idx==27||(idx>=47&&idx<59&&idx!=50&&idx!=52&&idx!=56)?3:-1;
+   int portrait=room==LowTide?(idx>=390?late17::portrait():idx<=380||idx>=387?11:-1):room==Highway?coast::portrait():idx>=272?(room==Raven&&raven::speaking()?9:-1):idx>=223?eastPortrait():idx>=132?-1:idx>=83?redPortrait():(idx>=28&&idx<=31)||(idx>=73&&idx<=75)?4:idx==3||idx==4||idx==5||idx==9?0:idx==10?1:idx==11||idx==12||idx==13||(idx>=60&&idx<=62)||idx==66||(idx>=18&&idx<=21)?2:idx==14||idx==15||idx==16||idx==17||idx==22||idx==24||idx==27||(idx>=47&&idx<59&&idx!=50&&idx!=52&&idx!=56)?3:-1;
    int height=34,pageSize=0;
    for(auto ptr=speech; *ptr; ++ptr){++pageSize;if(*ptr=='\n')height+=11;}
    if(portrait>=0&&height<54)height=54;
-   int top=room==Raven&&raven::site==raven::Roofs?157-height:((room==Reach||room==River||room==Hazard||room==Mesa||room==Raven||room==Highway||room==LowTide)&&feetForText()>96)?3:(redRoom()||inKanal())?157-height:(room==3||(room>=Yard&&pip.y>=6)||((room==0||room==1)&&pip.y>=6&&idx>=3&&idx!=6&&idx!=7&&idx!=8))?3:157-height;
+   int top=late17::active()&&pip.y<=6?157-height:room==Raven&&raven::site==raven::Roofs?157-height:((room==Reach||room==River||room==Hazard||room==Mesa||room==Raven||room==Highway||room==LowTide)&&feetForText()>96)?3:(redRoom()||inKanal())?157-height:(room==3||(room>=Yard&&pip.y>=6)||((room==0||room==1)&&pip.y>=6&&idx>=3&&idx!=6&&idx!=7&&idx!=8))?3:157-height;
    panel(4,top,232,height,94);
    int left=portrait<0?13:62;
    if(portrait>=0){
@@ -785,12 +789,15 @@ int main(){
   render();
   // Exactly two display refreshes per field update, even when the room is empty.
   bool combatCard=(mode==FIGHT||mode==RHYTHM||mode==RESULT)&&!hunterFight&&!(room==Highway&&coast::flying);
-  core::set_skip_frames(mode==FIELD||mode==TALK||mode==MENU||mode==INTRO||combatCard?1:0);
+  core::set_skip_frames(mode==FIELD||mode==TALK||mode==MENU||mode==INTRO||(mode==ENDING&&late17::active())||combatCard?1:0);
   core::update();IO(0)=0x404+16*page;
   // Single eased camera exposure, no repeated full-screen strobes.
   int surge=returnLight?returnLight:mode==INTERLUDE&&encounter>=68?clampI((encounter-67)*3,16):climbing?clampI(climbing-36,16):redRoom()&&mode==FIELD?redGlow():0;
-  IO(0x50)=surge||whiteout?0x84:0;
-  IO(0x54)=whiteout?clampI(whiteout<=25?whiteout*2:(55-whiteout)/2,16):surge;
+  // Iris closes over the result and opens on the field. No blocked input.
+  int dark=combatCard?(win||ran?clampI(17-delay*2,15):clampI(14-battleAge*2,14)):clearIris*2;
+  if(clearIris)--clearIris;
+  IO(0x50)=surge||whiteout?0x84:dark?0xc4:0;
+  IO(0x54)=whiteout?clampI(whiteout<=25?whiteout*2:(55-whiteout)/2,16):surge?surge:dark;
   page^=1;++frameNo;
  }
 }

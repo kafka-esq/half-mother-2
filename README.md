@@ -1,6 +1,8 @@
 # Half-Mother 2
 
-A Game Boy Advance RPG built with Butano. Version **0.16** runs from the train to the lighthouse at the end of [Low Tide](docs/low-tide.md), the opening stretch of Sandtraps. This is an unofficial fan project.
+A Game Boy Advance RPG built with Butano. Version **0.17** runs from the train through the end credits. The final eleven scenes are a playable, condensed pass from the lighthouse to Dark Energy. This is an unofficial fan project in development.
+
+**Play the new route.** Tap **Up, then A** for Sandtraps. Tap Up twice for Nova Prospekt, three times for the uprising, or four times for the Citadel. Press A to enter a rehearsal. These starts leave your story save alone. [Controls, combat and remaining work](docs/revision-17.md) · [Recordings](videos/README.md) · [Reproducible ARM build](docs/build-arm17.md)
 
 **See the opening.** Press **A** at the title and let it play. At the end of the train, listen to the three broadcast pages. **R twice, then A** goes straight to the announcement.
 
@@ -60,7 +62,7 @@ The station scanner can be dodged by moving. If it locks on, its close-up plays 
 
 ### Jump to a test room
 
-Press B to return to the default title selection before counting taps. Press A to enter. Test progress stays separate from the story save. These shortcuts apply to build 0.16.
+Press B to return to the default title selection before counting taps. Press A to enter. Test progress stays separate from the story save. These shortcuts apply to build 0.17.
 
 | Room | Title shortcut |
 | --- | --- |
@@ -85,6 +87,10 @@ Press B to return to the default title selection before counting taps. Press A t
 | Ambush | L twice |
 | Practice | L once |
 | Low Tide | Down |
+| Guard hollow | Up |
+| Nova Prospekt | Up twice |
+| Anticitizen One | Up three times |
+| Citadel | Up four times |
 
 Read the [field and battle review](docs/field-review.md), [playtest routes](docs/playtest.md), [lab notes](docs/red-letter-day.md) and [Route Kanal design notes](docs/route-kanal.md). Select on the main title previews the original suit cue.
 
@@ -102,7 +108,7 @@ bash tools/assets.sh
 make -C station -j4 LIBBUTANO=/absolute/path/to/butano/butano
 ```
 
-Load `station/station.gba`. Regenerate the assets after editing JavaScript, sound sources or dialogue in `station/script.txt`, `station/red.txt`, `station/kanal.txt`, `station/delta.txt`, `station/hazard.txt`, `station/east.txt`, `station/details.txt`, `station/raven.txt`, `station/highway.txt` or `station/tide.txt`. Each dialogue line maps to a numeric dialogue ID. The intro captions live in `station/include/projection.h`. Keep those IDs stable when extending the script.
+Load `station/station.gba`. Regenerate the assets after editing JavaScript, sound sources or dialogue in `station/script.txt`, `station/red.txt`, `station/kanal.txt`, `station/delta.txt`, `station/hazard.txt`, `station/east.txt`, `station/details.txt`, `station/raven.txt`, `station/highway.txt`, `station/tide.txt` or `station/end17.txt`. Each dialogue line maps to a numeric dialogue ID. The intro captions live in `station/include/projection.h`. Keep those IDs stable when extending the script.
 
 ## Test and record
 
@@ -112,7 +118,8 @@ Use a C++20 host compiler for the path and crate checks. For the emulator tests 
 bash tools/test.sh
 export MGBA_CORE=/absolute/path/to/mgba_libretro.so
 bash tools/emulator.sh
-python3 test_story15.py
+python3 test_late17.py story
+bash encode17 /tmp/recordings
 node tests/sheets15.js /tmp/poses
 bash encode16 /tmp/recordings
 bash encode14
@@ -124,9 +131,11 @@ bash encode09 Spillway-0.9-4x.mp4
 bash encode09 River-Run-0.9-4x.mp4 river
 ```
 
-The new recording script reads the audio rate reported by the loaded core. It records a continuous opening through the station and a separate reel of combat, can handling and target selection. The first Highway 17 test follows the recording route. The `extra` run tries detours and alternative approaches to the gunships and railway. Run `bash encode14` for the Highway 17 recording. It uses FFmpeg with libx264, scripted button presses in mGBA and 4× nearest-neighbour scaling. Allow temporary space for uncompressed audio and video. Older numbered capture scripts target earlier ROMs. Keep the [video index](videos/README.md) current when publishing a new build.
+The 0.16 recording script reads the audio rate reported by the loaded core. It records a continuous opening through the station and a separate reel of combat, can handling and target selection. The first Highway 17 test follows the recording route. The `extra` run tries detours and alternative approaches to the gunships and railway. Run `bash encode14` for the Highway 17 recording. It uses FFmpeg with libx264, scripted button presses in mGBA and 4× nearest-neighbour scaling. Allow temporary space for uncompressed audio and video. Older numbered capture scripts target earlier ROMs. Keep the [video index](videos/README.md) current when publishing a new build.
 
 ## Source guide
+
+- `station/include/late17.h` and `station/end17.txt` contain the post-lighthouse progression. The seven new indexed art generators in `station/*17.js` cover the backgrounds, props and larger actors. `station/baton.js` builds the officer poses. `foley17.h` triggers the new contact sounds.
 
 - `station/art15` supplies the updated field sprites, faces and station. `district15.js` and `kanal15.js` refine the city and waterways. `precision.h` controls aim strength. `tide.h` and `tide_layout.h` define the beaches, with scenery in `lowtide15.js`, `shoals15.js` and `tideprops15.js`.
 

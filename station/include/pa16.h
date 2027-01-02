@@ -42,7 +42,9 @@ inline void speak(const Cue(&phrase)[N],int age,bn::fixed pan){
  }
 }
 inline void update(){
- if(mode==TALK&&room==1){
+ if(mode==TALK&&room==LowTide&&idx==late17::line0+28){
+  speak(welcome,pageAge,bn::fixed(-0.10));
+ }else if(mode==TALK&&room==1){
   if(idx==6)speak(welcome,pageAge,0);
   else if(idx==7)speak(relocate,pageAge,0);
   else if(idx==8)speak(safer,pageAge,0);

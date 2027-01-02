@@ -32,3 +32,6 @@ python3 test_grab16.py
 python3 test_pa16.py
 python3 test_reversal16.py
 python3 test_cadence16.py
+python3 test_guard17.py
+python3 test_edges17.py
+python3 test_late17.py

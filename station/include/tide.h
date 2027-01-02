@@ -4,7 +4,7 @@
 // landscape generator reads. The only persistent states are stable arrivals.
 namespace tide {
 constexpr int line0=376;
-static_assert(sizeof(lines)/sizeof(*lines)==line0+14);
+static_assert(sizeof(lines)/sizeof(*lines)>=line0+14);
 enum Load { Free, Pulling, Holding, Throwing, Returning };
 int site,age,load,slot,travel,phase,flight,warning,blips,hitBell,flash,paused,errors,toast;
 int fresh,needed,lit;
@@ -317,6 +317,6 @@ void ending(){
  rect(132,29,2,2,62);rect(135,29,1,2,79);rect(142,30,3,2,62);
  panel(12,78,216,65,94);
  text(25,89,"LOW TIDE",62);text(25,105,"A light comes on downstairs.",94);
- text(25,124,"End of this build       ^ Title",86);
+ text(25,124,"@ Continue            ^ Title",86);
 }
 }

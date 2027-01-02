@@ -23,6 +23,7 @@ void kBegin(int a,int b){
 #include "raven.h"
 #include "highway.h"
 #include "tide.h"
+#include "late17.h"
 int turnsK;
 void startKanal(int from){
  turnsK=0;
@@ -43,7 +44,7 @@ void startKanal(int from){
  if(room==Mesa)startEast();
  if(room==Raven)raven::start();
  if(room==Highway)coast::start();
- if(room==LowTide)tide::start();
+ if(room==LowTide){if(late17::active())late17::load();else tide::start();}
  if(room==Drain)for(int i=0;i<3;i++){
   fed[i]=got(Mouth0<<i);shot[i]=got(Round0<<i);
   if(fed[i]&&!shot[i])drums[i]={-5,-5};
@@ -64,7 +65,7 @@ void kanalReturn(){
 const char* kanalHelp(){
  if(room==Reach)return reachHelp();
  if(room==River)return riverHelp();
- if(room==LowTide)return tide::help();
+ if(room==LowTide)return late17::active()?late17::help():tide::help();
  if(room==Highway)return coast::help();
  if(room==Raven)return raven::help();
  if(room==Mesa)return eastHelp();
@@ -175,7 +176,7 @@ void operate(){
  ++turnsK;kCue(KTurn);FX(rattle);
 }
 bool kanalTick(){
- if(room==LowTide)return tide::tick();
+ if(room==LowTide)return late17::active()?late17::tick():tide::tick();
  if(room==Highway)return coast::tick();
  if(room==Raven)return raven::tick();
  if(readingChart())return true;

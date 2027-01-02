@@ -40,7 +40,7 @@ void trialImpact(){
  int strength=initiative::power(chargeAtRelease,levelTrial);
  if(!scoutGone&&aimedAt(stalker))contactPause=-4;
  else if(!sentryGone&&aimedAt({136,112}))contactPause=4;
- if(contactPause){openingDamage=strength;FX(crack);}
+ if(contactPause){openingDamage=strength;foley17::dash();}
 }
 void trialTime(){
  if(mode!=FIELD)return;

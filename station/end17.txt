@@ -1,0 +1,50 @@
+Lookout|So that's why the gulls were walking.
+Lookout|There's a guard in the hollow. Take my shells. Save the flask for the walk back.
+Vortigaunt|This scent was its whole vocabulary. We will begin with one word.
+Vortigaunt|There.
+Vortigaunt|Hold B. Guide the scent with the pad. Release it over the two red drums.
+Vortigaunt|They hear you now. We have taught them nothing. We have taught you.
+Radio|Nova Prospekt. Two guns in the yard. Aim the scent at them before you cross.
+Alyx|I'm inside. Dad's here. So is Judith. Get the three locks green and meet me upstairs.
+Cell block|Each switch also flips the lamp on its right. The last one only flips itself.
+Prisoner|I slept through the alarm again. Is it morning?
+Prisoner|Here. Tea. If you see my brother outside, tell him I got up.
+Alyx|Judith, stop! That's the Citadel address. Dad's still in the pod!
+Mossman|I know. I'm sorry, Alyx.
+Alyx|She's gone. Our turn. Keep that thing off the panel while I get us a way home.
+Alyx|Got it. Gordon, stand very still.
+Alyx|Actually, come a little closer.
+Kleiner|Alyx? I kept your tea warm. For a week. Well, I made several teas.
+Alyx|A week? We were in there for a second.
+Barney|The whole city's up. Call both crews on the red radios. Dog's got the door.
+Citizen|My brother's still in there. He can sleep through anything.
+Citizen|He got up? Hah. Then he'll be wanting his slippers.
+Barney|Two snipers. Get under each window and lob a grenade. Mind the red sight.
+Barney|Nice throw. Once this is over I'm getting you a ball and a very short fence.
+Radio|Strider in the square! Load at the crate. Fire from both marked lanes.
+Radio|If the street goes red, get clear. It takes a second to line up a shot.
+Confiscation|The rack takes the pistol. The shells. The crowbar.
+Confiscation|It tries the gravity gun twice.
+Alyx|Gordon, that thing's blue. Pull a charge from each column. Fire it back into the lock.
+Breen|Tell me, Dr. Freeman. When the doors open, who will be standing on the other side?
+Eli|Judith. Look at me.
+Mossman|I thought I could bargain with him. I can still open the clamps.
+Alyx|Dad! Gordon, get to his release switch. I'll get the lift.
+Eli|Go. Get Breen off that roof. Both of you come back on the same day this time.
+Alyx|His pod's going up. Hold B at the live column. Fire with A when the core opens.
+Alyx|Got one! It's pulling from the other side now.
+Alyx|Gordon, we did it! Come on, we can still get to the...
+Lookout / Radio|The light's still on. Your boots are dry.
+Switchboard|A name scratched into the paint. Below it, the same name, in a smaller hand.
+Radio|Both crews in place. The street is ours.
+Radio|It's down! There's a gap in the wall. Follow the blue light.
+Citadel|The lock drops away. Somewhere above, a man is still talking.
+Alyx|I know that sound. I used to hear it every time he came home.
+Lookout|Two cups on the windowsill. One is full of screws.
+Supply bag|A flask, two rounds and a handwritten map. Someone drew in all the trees.
+Alyx|The stairs are open. Go right, past the old turnstile.
+Vortigaunt|That is the word.
+Radio|Guns down. The service entrance is on the right.
+Alyx|Gordon, if you're looking for my dad, he's the one waving.
+Radio|I can see it from here. Something's coming through the sand.
+Barney|You ought to see your face. You know, sometime. When we find a mirror.

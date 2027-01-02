@@ -360,7 +360,8 @@ void battleScreen(){
  if(mode==INTERLUDE){surprise();return;}
  if(room==Highway&&coast::flying){coast::skyScreen();return;}
  if(hunterFight)hunterArt();
- else if(room==Highway||room==LowTide)coast::antScreen();
+ else if(late17::guardFight())late17::guardScreen();
+ else if(bug17())coast::antScreen();
  else if(room==Raven)raven::battle();
  else{
   interference();
@@ -368,7 +369,7 @@ void battleScreen(){
   if(blade)cutterEnemy();else if(patrol)batonEnemy();else scanner();
   screen-=14*120;
  }
- const char* name=hunterFight?"Hunter-Chopper":(room==Highway||room==LowTide)?"Antlion":room==Raven?raven::enemyName():blade?"Manhack":patrol?"Metrocop":"City Scanner";
+ const char* name=hunterFight?"Hunter-Chopper":late17::guardFight()?"Antlion Guard":bug17()?"Antlion":room==Raven?raven::enemyName():blade?"Manhack":patrol?"Metrocop":"City Scanner";
  if(!hunterFight){stage16::paint(name);return;}
  int left=mode==RHYTHM?clampI(foe-damage,base):foe;
  battleHeader(name,left);

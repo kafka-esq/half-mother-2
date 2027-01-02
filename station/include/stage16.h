@@ -38,7 +38,9 @@ void label(int cx,int y,const char* s,int ink){
 }
 const char* tell(){
  using enum enemy_intent::Move;
+ if(guardOpen())return "Shell open";
  switch(enemyMove){
+  case Ram:return "Charging";
   case Caught:return "Caught off guard";
   case Recharge:return "Baton cooling";
   case Sweep:return "Low sweep";
@@ -90,6 +92,14 @@ void marquee(const char* name){
    }else{
     for(int a:{-1,1})for(int j=0;j<8;j++)rect(119+j*a,90-j/2,2,2,85);
    }
+  }
+ }
+ // A three-stroke fracture opens up as the guard reveals its joint.
+ if(mode==FIGHT&&guardOpen()){
+  int a=clampI(choiceAge,7);
+  for(int sign:{-1,1})for(int k=0;k<=3;k++){
+   int x=123+sign*(8+a-k),y=58+k;
+   pixel(x,y+1,112);pixel(x,y,62);pixel(x,64-k,62);
   }
  }
  if(mode==FIGHT&&foe*3<=base&&battleAge>8){
@@ -159,13 +169,13 @@ void ordersPanel(){
     rect(210+i*3,151-n/2,2,n?n:1,n>3?62:85);
    }
   }
-  text(115,148,focusReady?"Charged strike":hearing?"Suit pulse":"} Listen",focusReady?62:85);
+  text(115,148,focusReady?"Charged strike":guardOpen()?"Exposed joint":hearing?"Suit pulse":"} Listen",focusReady?62:85);
  }else if(at==1){
   if(!hasPistol)text(115,148,"Not equipped",84);
   else{
    int rounds=shotgun?raven::shells():ammo;
    if(rounds>=10)num(165,137,rounds,62);else numSingle(165,137,rounds,62);
-   text(115,148,!gunAvailable()?"No rounds":arsenal()&&ammo&&raven::shells()?"} Switch weapon":shotgun?"Wide burst":blade?"Dense armour":"Single shot",85);
+   text(115,148,!gunAvailable()?"No rounds":late17::guardFight()?(guardOpen()?"Exposed joint":"Armoured shell"):arsenal()&&ammo&&raven::shells()?"} Switch weapon":shotgun?"Wide burst":blade?"Dense armour":"Single shot",85);
   }
  }else if(at==2)text(115,148,enemy_intent::power(enemyMove)?"Catch it. Charge up.":"No blow to catch",86);
  else if(at==3){num(144,137,tea,62);text(115,148,!tea?"Empty flask":target>=48?"At full health":"Restore up to 24 HP",85);}
@@ -200,7 +210,7 @@ void exchange(){
   if(loaded)label(173,145,"Perfect chain!",62);
   else if(finishedBlow())text(116,145,"~ Finish",62);
   else if(hits>=2&&target<48)text(116,145,"~ Recover",86);
-  else if(hits>=matchup::file(enemyKind).stability)label(173,145,"Knocked off guard",86);
+  else if(hits>=breakCount())label(173,145,"Knocked off guard",86);
   else if(hearing)label(173,145,"Suit pulse",85);
   else if(hits>1)label(173,145,"In sync",86);
   else label(173,145,"Contact!",94);

@@ -3,7 +3,7 @@
 // plan around it. Only the NEXT move reacts to a parry or an interrupt.
 namespace enemy_intent {
 enum class Kind { Officer, Manhack, Scanner, Zombie, Runner, Carrier, Antlion };
-enum class Move { Caught, Baton, Recharge, Sweep, Clip, Spin, Coast, Focus, Flash, Lurch, Pounce, Venom, Breath, Sting };
+enum class Move { Caught, Baton, Recharge, Sweep, Clip, Spin, Coast, Focus, Flash, Lurch, Pounce, Venom, Breath, Sting, Ram };
 
 constexpr Move first(Kind who,bool surprised=false){
  if(surprised)return Move::Caught;
@@ -35,6 +35,7 @@ constexpr int power(Move move){
  case Move::Spin:return 8;
  case Move::Flash:return 5;
  case Move::Sting:return 8;
+ case Move::Ram:return 14;
  case Move::Lurch:return 9;
  case Move::Pounce:return 7;
  case Move::Venom:return 15;
@@ -44,7 +45,7 @@ constexpr int power(Move move){
 // In battle updates. The lens stays bright while the scanner winds up.
 // The heavy spin gives more time to react than the passing swipe.
 constexpr int contact(Move move){
- return move==Move::Flash?34:move==Move::Spin?28:21;
+ return move==Move::Ram?31:move==Move::Flash?34:move==Move::Spin?28:21;
 }
 constexpr int interruptAt=4;
 constexpr int incoming(Move move,int hits,bool guarded){
@@ -62,6 +63,7 @@ constexpr const char* forecast(Move move){
  case Move::Coast:return "The blades snag. Now's your chance!";
  case Move::Focus:return "Focusing... No flash this turn.";
  case Move::Flash:return "The scanner is about to flash!";
+ case Move::Ram:return "It lowers its shell. A charge!";
  case Move::Sting:return "Its forelegs fold for a strike.";
  case Move::Lurch:return "The dead man reaches for your collar.";
  case Move::Pounce:return "It crouches to spring!";
@@ -77,6 +79,7 @@ constexpr const char* impact(Move move){
  case Move::Clip:return "Blades scrape the suit!";
  case Move::Spin:return "The Manhack dives at you!";
  case Move::Flash:return "The flash blinds you!";
+ case Move::Ram:return "The shell slams into your chest!";
  case Move::Sting:return "A claw finds a seam in the suit!";
  case Move::Lurch:return "It grabs you by the collar!";
  case Move::Pounce:return "Claws rake across the visor!";

@@ -45,10 +45,10 @@ void fieldBook(){
  if(hasPistol){
   draw(133,26,orders::atlas.c[0][1],12,12);
   text(150,30,arsenal()&&raven::armedShot()?"Shells":"Ammo",93);num(209,30,arsenal()&&raven::armedShot()?raven::shells():ammo,86);
- }else text(135,30,armed?(room>=Arena?"Practice":"Melee"):"Unarmed",86);
+ }else text(135,30,armed?(late17::active()?"Charged":room>=Arena?"Practice":"Melee"):"Unarmed",86);
  panel(6,46,228,83,94);
  rect(14,65,212,1,82);rect(14,65,24,1,62);
- text(15,54,labels[room],62);
+ text(15,54,late17::active()?late17::title():labels[room],62);
  text(166,54,pocketOpen?"< Notes >":"< Pocket >",86);
  if(pocketOpen){
   ivory(14,72,30,30);flask(21,77,tea);

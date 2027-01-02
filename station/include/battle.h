@@ -87,13 +87,17 @@ void fight(bool cop,bool saw=false,bool surpriseAttack=false){
  enemyMove=enemy_intent::first(enemyKind,surpriseAttack);
  if(saw){BED(impeller);}else{BED(pursuit);}selected=0;mode=FIGHT;
  note=enemy_intent::forecast(enemyMove);
- readHead=writeHead;listening=true;FX(hitfx);
+ readHead=writeHead;listening=true;foley17::enter();
 }
 namespace coast {extern bool flying;void returnFromFight();void airCombat();}
 bool arsenal(){return room==escape::Raven||room==escape::Highway||room==escape::LowTide;}
 namespace raven {void returnFromFight();bool armedShot();int shells();void spend();void swap();}
 bool gunAvailable(){return hasPistol&&(ammo>0||(arsenal()&&raven::shells()>0));}
+namespace late17 { bool guardFight(); }
+bool guardOpen(){return late17::guardFight()&&enemyMove==enemy_intent::Move::Breath;}
+int breakCount(){return late17::guardFight()?3:matchup::file(enemyKind).stability;}
 int primaryDamage(bool gun){
+ if(late17::guardFight())return matchup::guardDamage(guardOpen(),gun,raven::armedShot());
  auto profile=matchup::file(enemyKind);
  if(arsenal()&&gun&&raven::armedShot()){
   // Buckshot breaks a leap, but only grazes the crabs on a carrier.
@@ -102,9 +106,13 @@ int primaryDamage(bool gun){
  return matchup::primary(profile,gun);
 }
 namespace tide { void returnFromFight(); }
+namespace late17 { bool active(); void resume(); }
+int clearIris;
+bool bug17(){return enemyKind==enemy_intent::Kind::Antlion;}
 void leaveFight(){
  listening=false;guardWindow=false;
- if(room==escape::LowTide)tide::returnFromFight();
+ clearIris=hunterFight?0:7;
+ if(room==escape::LowTide){if(late17::active())late17::resume();else tide::returnFromFight();}
  else if(room==escape::Highway)coast::returnFromFight();
  else if(room==escape::Raven)raven::returnFromFight();
  else if(room==escape::Arena){BED(air);trialReturn();}
@@ -121,10 +129,10 @@ void resolve(){
  foe-=damage;win=foe<=0;delay=win?88:50;stun=0;
  interrupted=guarded=false;
  guardWindow=false;guardReady=false;
- if(win){foe=0;note=(room==escape::Highway||room==escape::LowTide)?"It tunnels back into the sand!":room==escape::Raven?"The headcrab loses its grip.":blade?"The blades fly apart!":patrol?"The officer drops his baton!":"The scanner shorts out!";FX(hitfx);}
+ if(win){foe=0;note=bug17()?"It tunnels back into the sand!":room==escape::Raven?"The headcrab loses its grip.":blade?"The blades fly apart!":patrol?"The officer drops his baton!":"The scanner shorts out!";FX(hitfx);}
  else if(!enemy_intent::power(enemyMove)){
   note=enemy_intent::forecast(enemyMove);
- }else if(hits>=matchup::file(enemyKind).stability){
+ }else if(hits>=breakCount()){
   interrupted=true;
   note="Combo! The attack is interrupted.";FX(ding);
  }else{
@@ -144,17 +152,17 @@ void enemyContact(){
  target-=stun;
  if(reversed){
   focusReady=true;
-  note="Reversal!";FX(barclang);FX(ding);
+  note="Reversal!";foley17::counter();
  }else if(bracing){
   focusReady=true;
   note="The crowbar hums in your hands.";
-  FX(barclang);FX(ding);
+  foley17::guard();FX(ding);
  }else if(guarded){
-  note=(room==escape::Highway||room==escape::LowTide)?"You turn aside the claws!":room==escape::Raven?"You catch it on the crowbar!":patrol?"You parry the blow!":blade?"You deflect the blades!":"You shield your eyes!";
-  FX(barclang);
+  note=bug17()?"You turn aside the claws!":room==escape::Raven?"You catch it on the crowbar!":patrol?"You parry the blow!":blade?"You deflect the blades!":"You shield your eyes!";
+  foley17::guard();
  }else{
   note=enemy_intent::impact(enemyMove);
-  if(room==escape::Raven||room==escape::Highway||room==escape::LowTide)FX(growl);else if(patrol)FX(zap);else if(blade)FX(cutter);else FX(shutter);
+  if(room==escape::Raven||bug17())FX(growl);else if(patrol)FX(zap);else if(blade)FX(cutter);else FX(shutter);
  }
 }
 void strikeNow(){
@@ -167,7 +175,7 @@ void strikeNow(){
   if(arsenal()&&raven::armedShot()){raven::spend();FX(buckshot);}
   else{--ammo;FX(sidearm);}
  }
- else if(hits==1)FX(barclang);
+ else if(hits==1)foley17::strike();
  else {
   constexpr int pitch[8]={100,112,119,133,150,159,178,200};
   bn::sound_items::chime.play(1,bn::fixed(pitch[(hits-2)%8])/100,0);
@@ -184,7 +192,7 @@ void combat(){
   ++encounter;
   if(encounter==26){if(patrol)FX(rattle);else FX(cursorfx);}
   if(encounter==52){if(patrol)FX(wash);else FX(tickfx);}
-  if(encounter==68){if(room==escape::Raven||room==escape::Highway||room==escape::LowTide)FX(growl);else if(patrol)FX(zap);else FX(shutter);}
+  if(encounter==68){if(room==escape::Raven||bug17())FX(growl);else if(patrol)FX(zap);else FX(shutter);}
   if(encounter==78){
    if(patrol){cleared=true;carrying=0;guardY=(pip==Pt{11,7}?5:7);retreat=16;}
    else{releaseAir(false);cooldown=420;}
@@ -202,13 +210,16 @@ void combat(){
   if(hp<=0){mode=DOWN;listening=false;guardWindow=false;ping(720,7);return;}
  }
  if(mode==RESULT){
+  if(guardWindow&&delay==47&&enemyMove==enemy_intent::Move::Ram)FX(rattle);
   if(guardWindow&&delay==56-impactAge()&&!guardReady)
    bn::sound_items::clickfx.play(bn::fixed(0.68),bn::fixed(1.55),0);
   if(guardWindow&&delay==51-impactAge())enemyContact();
-  if(win&&delay==65){if(room==escape::Raven)FX(rattle);else if(patrol)FX(tin);else FX(shortout);}
+  if((win||ran)&&delay==12)foley17::exit();
+  if(win&&delay==(patrol?48:65)){if(room==escape::Raven)FX(rattle);else if(patrol)FX(tin);else FX(shortout);}
   if(--delay<=0){
    if(win||ran){leaveFight();return;}
-   enemyMove=enemy_intent::next(enemyKind,enemyMove,guarded||interrupted);
+   enemyMove=late17::guardFight()?matchup::guardNext(enemyMove,guarded||interrupted):
+             enemy_intent::next(enemyKind,enemyMove,guarded||interrupted);
    readHead=writeHead;mode=FIGHT;choiceAge=0;note=enemy_intent::forecast(enemyMove);
    if(arsenal()&&!raven::shells()&&raven::armedShot())raven::swap();
    if(arsenal()&&!ammo&&!raven::armedShot()&&raven::shells())raven::swap();
@@ -267,7 +278,7 @@ void combat(){
   }
   if(selected==commands-1){
    ran=true;delay=38;mode=RESULT;FX(closefx);
-   note=(room==escape::Highway||room==escape::LowTide)?"You outrun the shifting sand.":room==escape::Raven?"You slip past the reaching hands.":patrol?"You duck under the baton and run!":"You slip out of its sights.";return;
+   note=bug17()?"You outrun the shifting sand.":room==escape::Raven?"You slip past the reaching hands.":patrol?"You duck under the baton and run!":"You slip out of its sights.";return;
   }
   shooting=selected==1;
   shotgunBlast=shooting&&arsenal()&&raven::armedShot();

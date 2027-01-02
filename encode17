@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Get both takes from mGBA. No ROM patching, savestates or time stretching.
+set -euo pipefail
+cd "$(dirname "$0")"
+dest=${1:-/tmp}
+mkdir -p "$dest"
+dest="$(cd "$dest" && pwd)/Half-Mother-2-0.17"
+root="${CAPTURE_DIR:-$(mktemp -d)}"
+mkdir -p "$root"
+root=$(cd "$root" && pwd)
+rate=$(python3 capture_rate.py)
+if [[ -z ${TAPE17:-} ]];then
+    TAPE17="$root/tape"
+    CAPTURE_DIR="$root/captures" WRITE_LATE="$TAPE17" python3 test_late17.py film >"$root/log"
+fi
+CAPTURE_DIR="$root/arena" python3 test_reversal16.py >"$root/press"
+read -ra counter <<<"$(grep '^counter ' "$root/press" | cut -d' ' -f2-)"
+read -ra route <<<"$(cat "$TAPE17")"
+CAPTURE_DIR="$root/reversal" python3 record.py +film "${counter[@]}" 48
+CAPTURE_DIR="$root/story" python3 record.py +film "${route[@]}"
+render(){
+ local name="$1"
+ ffmpeg -hide_banner -loglevel error -y -f rawvideo -pix_fmt rgb24 -s 240x160 -framerate 16777216/280896 -i "$root/$name/movie.rgb" \
+   -f s16le -ar "$rate" -ac 2 -i "$root/$name/film.pcm" -vf 'scale=iw*4:ih*4:flags=neighbor' \
+   -c:v libx264 -threads 4 -preset veryfast -crf 15 -pix_fmt yuv420p -ar 48000 -c:a aac -b:a 128k -movflags +faststart "$2"
+}
+render story "$dest-Ending-4x.mp4"
+render reversal "$root/reversal.mp4"
+# A shorter, spoiler-light cut to share with testers.
+f="$root/cuts"
+: >"$f"
+cut_take(){
+  local id=$1 clip=$2 a=$3 n=$4
+  ffmpeg -hide_banner -loglevel error -y -ss "$a" -i "$clip" -t "$n" -af 'afade=t=in:st=0:d=0.08,afade=t=out:st='$(awk -v v="$n" 'BEGIN{print v-0.12}')':d=0.12' \
+    -c:v libx264 -crf 17 -threads 4 -preset veryfast -c:a aac -b:a 112k -pix_fmt yuv420p "$root/$id.mp4"
+  echo "file '$root/$id.mp4'" >> "$f"
+}
+cut_take a "$root/reversal.mp4" 2.27 9.2
+cut_take b "$dest-Ending-4x.mp4" 7.1 10.9
+cut_take c "$dest-Ending-4x.mp4" 32.2 8.7
+cut_take d "$dest-Ending-4x.mp4" 47.5 6.9
+cut_take e "$dest-Ending-4x.mp4" 64.2 5.9
+cut_take f "$dest-Ending-4x.mp4" 109.65 8.7
+cut_take g "$dest-Ending-4x.mp4" 150.75 9.6
+cut_take h "$dest-Ending-4x.mp4" 200.05 5.7
+ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i "$f" -map 0 -c copy -movflags +faststart "$dest-Gameplay-4x.mp4"
+# Preserve all frames in the smaller repository copies.
+ffmpeg -hide_banner -loglevel error -y -i "$dest-Ending-4x.mp4" -map 0 -c copy -f segment -segment_times 84.48,120.79 -segment_start_number 1 -reset_timestamps 1 "$dest-Route-%d-4x.mp4"

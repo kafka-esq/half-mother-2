@@ -2,6 +2,31 @@
 
 These mGBA recordings include game audio and use 4× integer scaling from 240 × 160. On a GitHub file page, use **Download raw file** if there is no player.
 
+## 0.17
+
+[Highlights with sound](0.17/Half-Mother-2-0.17-Gameplay-4x.mp4?raw=1) · about 1:06 · A metrocop reversal, the guard, scent control, prison and the last two field battles. Stops before the ending.
+
+The full run from the chapter selector to the credits takes 4:01. It is split at video keyframes for easier downloads. The clips retain every video frame, in order, with no change to play speed. The times below refer to the full run. Contains spoilers.
+
+1. [Guard hollow to Entanglement](0.17/Half-Mother-2-0.17-Route-1-4x.mp4?raw=1) · 0:00–1:24
+2. [The pod room and the uprising](0.17/Half-Mother-2-0.17-Route-2-4x.mp4?raw=1) · 1:24–2:01
+3. [Metrocop to the credits](0.17/Half-Mother-2-0.17-Route-3-4x.mp4?raw=1) · 2:01–4:01
+
+| Time | Scene |
+| --- | --- |
+| 0:08 | Guard hollow |
+| 0:33 | Scent lesson |
+| 0:48 | Prison yard |
+| 1:06 | Cell locks and the prisoner |
+| 1:18 | Entanglement |
+| 1:51 | Reunion and radios |
+| 2:17 | Rooftop snipers |
+| 2:32 | Strider square |
+| 2:51 | The charged gravity gun |
+| 3:10 | The office |
+| 3:21 | Dark Energy |
+| 3:35 | The last interruption |
+
 ## 0.16
 
 [Opening through the arrival broadcast](0.16/Half-Mother-2-0.16-Intro-4x.mp4?raw=1) · 0:59 · One continuous recording with sound.

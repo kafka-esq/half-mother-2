@@ -33,7 +33,7 @@ for(const line of fs.readFileSync("delta.txt","utf8").trim().split("\n")){let [r
 for(const line of fs.readFileSync("hazard.txt","utf8").trim().split("\n")){let [role,phrase]=line.split("|");roles.push(role);lines.push(phrase)}
 for(const line of fs.readFileSync("east.txt","utf8").trim().split("\n")){let [role,phrase]=line.split("|");roles.push(role);lines.push(phrase)}
 const detailTitles=[]
-for(const line of ["details.txt","raven.txt","highway.txt","tide.txt"].flatMap(k=>fs.readFileSync(k,"utf8").trim().split("\n"))){
+for(const line of ["details.txt","raven.txt","highway.txt","tide.txt","end17.txt"].flatMap(k=>fs.readFileSync(k,"utf8").trim().split("\n"))){
  const [title,phrase]=line.split('|')
  if(!title||!phrase||[...title+phrase].some(c=>!chars.includes(c)&&c!==" "))throw Error('Check glyphs '+line)
  detailTitles.push(title);lines.push(phrase)

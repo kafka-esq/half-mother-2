@@ -142,14 +142,14 @@ void impactFx(){
   return;
  }
  // Organic enemies already play their own burrow / release sequences.
- if(!blade&&!arsenal()&&age>=18&&age<60){
+ if(!blade&&(!arsenal()||patrol)&&age>=18&&age<60){
   int n=clampI((age-18)/8,4);
   int u=age-18;
   draw(96+((u/4)&~1),31-u*(56-u)/70,(patrol?flyGuard:flyDrone)+1920*n,48,40);
  }
  if(age>=12&&age<48){
   int t=age-12;
-  if(t<8&&!arsenal())draw(102,33,contact_art::spark.cells[t<5],36,34);
+  if(t<8&&(!arsenal()||patrol))draw(102,33,contact_art::spark.cells[t<5],36,34);
   for(int i=0;i<9;i++){
    int x=121+(i-4)*t*2/3,y=54+(t*(t-22-(i%4)*5))/14;
    if(y<12||y>82)continue;
@@ -158,7 +158,7 @@ void impactFx(){
    else if(t<29)pixel(x,y,c);
   }
  }
- if(age>=58&&age<73&&!arsenal())glint(131,43,7-(age-58)/2,119);
+ if(age>=58&&age<73&&(!arsenal()||patrol))glint(131,43,7-(age-58)/2,119);
 }
 void scanner(){
  int age=resultAge(),cycle=frameNo%174;
@@ -188,26 +188,55 @@ void scanner(){
  impactFx();
 }
 void batonEnemy(){
- int age=resultAge();
  using enemy_intent::Move;
- int u=battleAge%140;
- int key=u<24||u>122?0:1;
- if(mode==RHYTHM||ran)key=2;
- else if(!win){
-  if(enemyMove==Move::Recharge||enemyMove==Move::Caught||interrupted)key=0;
-  else if(mode==RESULT&&(stun||reversed)){
-   int t=age-impactAge();
-   key=t<-9?1:t<0?2:t<(guarded?5:11)?3:0;
-  }else if(enemyMove==Move::Sweep)key=1;
- }
- if(!(win&&age>=18)){
-  int x=76+(mode==RESULT&&!ran&&hits&&age<12?(age%6<3?3:-3):0);
-  if(mode==RESULT&&guarded&&age>=impactAge())x-=clampI(impactAge()+9-age,8);
-  x+=contact_art::entrance()+contact_art::kick();
-  int advance=mode==RESULT&&!win&&!ran&&(stun||reversed)?clampI(7-distanceI(age-impactAge()),7):0;
-  int lift=mode==RHYTHM?clampI(6-hitAge,4):0;
-  fighterShadow(x+44,79+advance/2,21+advance);
-  draw(x&~1,18+advance/2-lift,patrolBattle+5632*key,88,64);
+ int age=resultAge(),n=battleAge%112;
+ bool low=enemyMove==Move::Sweep;
+ // The feet stay planted. Glove, mask and rear hand absorb the blow.
+ int flinch=hits&1?21:22;
+ int key=0;
+ int x=76+contact_art::entrance(),y=18;
+ if(mode==FIGHT){
+  if(enemyMove==Move::Baton){
+   key=n<35?1:n<41?31:n<49?3:n<55?31:n<67?1:n<89?2:1;
+  }else if(low)key=n<34||n>85?15:16;
+  else key=n<20?30:0;
+ }else if(mode==RHYTHM){
+  key=hitAge<7?flinch:hitAge<13?23:hitAge<19?30:low?15:1;
+ }else if(win){
+  // Knees buckle, then both heels clear the ground at takeoff.
+  key=age<4?23:age<8?24:age<13?25:age<15?26:27;
+  if(age>=15)y-=2+(age-15)*2;
+ }else if(ran){
+  key=age<5?1:age<10?4:age<18?5:6;
+ }else if(stun||reversed){
+  // Both attacks reach the player at the same contact event. Only the
+  // bright arcs and their follow-through may come after that instant.
+  int t=age-impactAge();
+  if(t<0){
+   if(low)key=t<-17?15:t<-11?16:t<-2?17:18;
+   else key=t<-17?3:t<-14?4:t<-11?5:t<-4?6:t<-2?7:8;
+  }else if(guarded){
+   key=t<2?(low?19:9):t<5?28:t<9?29:t<12?21:t<17?23:t<21?30:0;
+  }else{
+   key=t<2?(low?19:9):t<5?(low?20:10):t<8?11:t<11?12:t<14?13:t<17?14:t<22?30:0;
+  }
+ }else if(interrupted){
+  key=age<5?23:age<10?26:age<23?24:age<32?26:age<39?30:0;
+ }else key=age<8&&hits?23:age<18?30:0;
+ if(!win||age<18){
+  fighterShadow(x+44,80,win&&age>=15?17:21);
+  draw(x,y,baton17+5632*key,88,64);
  }
  impactFx();
+ if(win&&age>=26&&age<63){
+  // Leaving the retreat cel's hand, then contacting the floor at 40.
+  int d=age-26;
+  static constexpr int tx[]={92,90,88,86,84,82,80,78,76,74,72,70,68,66,64,64,62,62,62,60,60};
+  static constexpr int ty[]={17,15,14,14,15,17,19,22,26,31,36,43,51,60,70,67,65,65,66,68,70};
+  int i=clampI(d,20);
+  int k=d<3?0:d<6?1:d<9?2:d<12?3:d<14?4:5;
+  fighterShadow(tx[i]+15,81,d<10?5:10);
+  draw(tx[i],ty[i],dropped17+768*k,32,24);
+  if(d>=14&&d<19)glint(88+d-14,79-(d-14),2-(d-14)/2,86);
+ }
 }

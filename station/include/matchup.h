@@ -14,6 +14,17 @@ constexpr Profile file(enemy_intent::Kind k){
         k==Kind::Manhack?Profile{36,0,16,2}:Profile{24,3,0,4};
 }
 constexpr int primary(Profile f,bool gun){return gun?24-f.armour:11-f.reachPenalty;}
+// The guard's low stance sheds buckshot. A stopped charge cracks the
+// stance for a single action. A single hit is still useful at all times.
+constexpr int guardDamage(bool exposed,bool gun,bool buck){
+ return exposed?(gun?(buck?36:24):18):(gun?(buck?14:10):11);
+}
+constexpr enemy_intent::Move guardNext(enemy_intent::Move move,bool stopped){
+ using enemy_intent::Move;
+ if(move==Move::Breath)return Move::Ram;
+ if(stopped||move==Move::Sting)return Move::Breath;
+ return Move::Sting;
+}
 enum Flight{Strafe, Mines, Vent};
 enum Fire{Burst,Bank,Sweep};
 constexpr int flight(int turn,int life,int previous){
